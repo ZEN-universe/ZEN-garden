@@ -107,59 +107,11 @@ class CarrierConversionConstraint(GenericConstraint):
             term_flow_dependent,
         )
         # reference carriers
-        flow_conversion_input = model_constructor.optimization_model.variables[
-            "flow_conversion_input"
-        ].broadcast_like(conversion_factor)
-        flow_conversion_output = model_constructor.optimization_model.variables[
-            "flow_conversion_output"
-        ].broadcast_like(conversion_factor)
-        rc_in = pd.Series(
-            {
-                (t, c): (
-                    True
-                    if c
-                    in model_constructor.optimization_model.sets[
-                        "set_reference_carriers"
-                    ][t]
-                    else False
-                )
-                for t, c in itertools.product(
-                    model_constructor.optimization_model.sets[
-                        "set_conversion_technologies"
-                    ],
-                    model_constructor.optimization_model.sets[
-                        "set_input_carriers"
-                    ].coordinate_values,
-                )
-            }
+        term_flow_reference = cls.get_flow_expression_conversion(
+            model_constructor,
+            model_constructor.optimization_model.sets["set_conversion_technologies"],
+            model_constructor.optimization_model.sets["set_nodes"],
         )
-        rc_out = pd.Series(
-            {
-                (t, c): (
-                    True
-                    if c
-                    in model_constructor.optimization_model.sets[
-                        "set_reference_carriers"
-                    ][t]
-                    else False
-                )
-                for t, c in itertools.product(
-                    model_constructor.optimization_model.sets[
-                        "set_conversion_technologies"
-                    ],
-                    model_constructor.optimization_model.sets[
-                        "set_output_carriers"
-                    ].coordinate_values,
-                )
-            }
-        )
-        rc_in.index.names = ["set_conversion_technologies", "set_input_carriers"]
-        rc_out.index.names = ["set_conversion_technologies", "set_output_carriers"]
-        rc_in = align_like(rc_in.to_xarray(), flow_conversion_input)
-        rc_out = align_like(rc_out.to_xarray(), flow_conversion_output)
-        term_flow_reference = flow_conversion_input.where(rc_in).sum(
-            "set_input_carriers"
-        ) + flow_conversion_output.where(rc_out).sum("set_output_carriers")
         # formulate constraint
         lhs = term_flow_dependent - conversion_factor * term_flow_reference
         rhs = 0
