@@ -59,6 +59,7 @@ class Scaling:
         # For Numerical Range Improvement
         self.last_lhs_range = 0
         self.last_rhs_range = 0
+        self._benchmarking_numerical_ranges: tuple[float, float] | None = None
         # For benchmarking
         self.scaling_time = 0
 
@@ -135,6 +136,7 @@ class Scaling:
         self.initiate_A_matrix()
         self.A_matrix.eliminate_zeros()
         self.print_numerics(0, True)
+        self._release_matrix_temporaries()
 
     def run_scaling(self):
         """Runs the scaling algorithm. Function called in runner.py."""
@@ -143,9 +145,30 @@ class Scaling:
         self.initiate_A_matrix()
         self.iter_scaling()
         self.overwrite_problem()
+        self._release_matrix_temporaries()
         t1 = time.perf_counter()
         self.scaling_time = t1 - t0  # for benchmarking
         logger.info(f"\nTime to Scale Problem: {t1 - t0:0.1f} seconds\n")
+
+    def _release_matrix_temporaries(self):
+        """Release matrix and right-hand-side data used only during scaling."""
+        del self.A_matrix
+        del self.A_matrix_copy
+        del self.rhs
+        del self.rhs_copy
+
+    def get_benchmarking_numerical_ranges(self) -> tuple[float, float]:
+        """Return the exact numerical ranges recorded during diagnostics.
+
+        Returns:
+            Exact base-10 ranges of the constraint matrix and right-hand side.
+
+        Raises:
+            RuntimeError: If numerical diagnostics have not been run.
+        """
+        if self._benchmarking_numerical_ranges is None:
+            raise RuntimeError("Numerical ranges have not been analyzed.")
+        return self._benchmarking_numerical_ranges
 
     def replace_data(self, name):
         """Replaces the data (coefficients) of the lhs and rhs of the constraint
@@ -404,19 +427,23 @@ class Scaling:
         cons_rhs_min = self.generate_numerics_string(rhs_min_index, is_rhs=True)
         # Ranges
         # LHS
-        range_lhs = np.floor(np.log10(A_abs[index_max]) - np.log10(A_abs[index_min]))
+        benchmarking_range_lhs = float(
+            np.log10(A_abs[index_max]) - np.log10(A_abs[index_min])
+        )
         # RHS
-        range_rhs = np.floor(
+        benchmarking_range_rhs = float(
             np.log10(np.abs(self.rhs[rhs_max_index]))
             - np.log10(np.abs(self.rhs[rhs_min_index]))
         )
+        self._benchmarking_numerical_ranges = (
+            benchmarking_range_lhs,
+            benchmarking_range_rhs,
+        )
         if benchmarking_output:  # for postprocessing
-            range_lhs = np.log10(A_abs[index_max]) - np.log10(A_abs[index_min])
-            range_rhs = np.log10(np.abs(self.rhs[rhs_max_index])) - np.log10(
-                np.abs(self.rhs[rhs_min_index])
-            )
-            return range_lhs, range_rhs
+            return self._benchmarking_numerical_ranges
         else:
+            range_lhs = np.floor(benchmarking_range_lhs)
+            range_rhs = np.floor(benchmarking_range_rhs)
             # Prints
             if no_scaling:
                 logger.info("\n--- Analyze Numerics ---\n")
