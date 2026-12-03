@@ -3,6 +3,12 @@
 This file gets automatically updated in ZEN-garden's continuous integration 
 procedures. Do not edit the file manually.
 
+## [v3.4.4] - 2026-12-03 
+
+### Bug Fixes 🐛
+- Select each conversion technology's reference-carrier flow before broadcasting it over dependent carriers. This removes unnecessary input/output-carrier-by-dependent-carrier intermediate expressions while preserving the carrier conversion constraint's formulation, dimensions, masks, and saved-dual interface. [[🔀 PR #1375](https://github.com/ZEN-universe/ZEN-garden/pull/1375) @csfunke]
+- Delete scaling matrices at the end of the scaling process to free the memory before the linopy solve process. [[🔀 PR #1375](https://github.com/ZEN-universe/ZEN-garden/pull/1375) @csfunke]
+
 ## [v3.4.3] - 2026-11-27 
 
 ### Bug Fixes 🐛
