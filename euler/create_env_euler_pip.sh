@@ -8,7 +8,7 @@ module load gcc/12.2.0
 module load python/3.11.6
 # backend for the solvers
 module load glpk
-module load gurobi/12.0.1
+module load gurobi/14.0.0
 
 # create the env
 python -m venv zen_garden_env
