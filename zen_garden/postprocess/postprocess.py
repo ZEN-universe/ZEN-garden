@@ -223,9 +223,7 @@ class Postprocess:
 
         benchmarking_data["scaling_time"] = self.scaling.scaling_time
         # get numerical range
-        range_lhs, range_rhs = self.scaling.print_numerics(
-            0, no_scaling=False, benchmarking_output=True
-        )
+        range_lhs, range_rhs = self.scaling.get_benchmarking_numerical_ranges()
         benchmarking_data["numerical_range_lhs"] = range_lhs
         benchmarking_data["numerical_range_rhs"] = range_rhs
         fname = self.name_dir.joinpath("benchmarking.json")
