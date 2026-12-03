@@ -3,6 +3,11 @@
 This file gets automatically updated in ZEN-garden's continuous integration 
 procedures. Do not edit the file manually.
 
+## [Unversioned Changes] - 2026-12-03 
+
+### Maintenance Tasks 🧹
+- upgrade gurobi to version 14.0.0 on euler. [[🔀 PR #1378](https://github.com/ZEN-universe/ZEN-garden/pull/1378) @csfunke]
+
 ## [v3.4.4] - 2026-12-03 
 
 ### Bug Fixes 🐛
