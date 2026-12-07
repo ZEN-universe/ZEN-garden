@@ -8,6 +8,7 @@ solve the optimization problem.
 """
 
 import copy
+import gc
 import logging
 from pathlib import Path
 
@@ -249,7 +250,7 @@ class OptimizationWorkflow:
         steps_horizon_keys = list(steps_horizon.keys())
 
         # iterate through horizon steps
-        for step in steps_horizon_keys:
+        for step_index, step in enumerate(steps_horizon_keys):
             # Injected services: service_container, model_schema, element_registry,
             # unit_converter, scenario_dict, time_steps; explicit arguments:
             # optimized_time_steps and steps_horizon.
@@ -258,10 +259,49 @@ class OptimizationWorkflow:
                 optimized_time_steps=optimized_time_steps,
                 steps_horizon=steps_horizon,
             )
-            if not optimization_step.run_step(
+            step_succeeded = optimization_step.run_step(
                 scenario, step, model_name, steps_horizon_keys, no_solve
-            ):
+            )
+            if not step_succeeded:
                 break
+
+            is_final_step = step_index == len(steps_horizon_keys) - 1
+            if not is_final_step:
+                self._release_intermediate_step(optimization_step)
+                del optimization_step
+                gc.collect()
+
+    def _release_intermediate_step(self, optimization_step: OptimizationStep) -> None:
+        """Release model services that are no longer needed by the workflow.
+
+        Rolling-horizon state transfer and result writing are complete when this
+        method is called. The final step is deliberately retained for callers of
+        :func:`zen_garden.run`.
+
+        Args:
+            optimization_step: Successfully completed non-final horizon step.
+
+        Raises:
+            RuntimeError: If the service container no longer owns the completed
+                step's model or scaling service.
+        """
+        registered_model = self.service_container.get("optimization_model")
+        if registered_model is not optimization_step.optimization_model:
+            raise RuntimeError(
+                "Cannot release intermediate optimization model because the "
+                "registered service belongs to a different step."
+            )
+
+        registered_scaling = self.service_container.get("scaling")
+        if registered_scaling is not optimization_step.scaling:
+            raise RuntimeError(
+                "Cannot release intermediate scaling service because the "
+                "registered service belongs to a different step."
+            )
+
+        optimization_step.optimization_model.lp_model.solver_model = None
+        self.service_container.unregister("scaling")
+        self.service_container.unregister("optimization_model")
 
     def _get_optimization_horizon(self):
         """Returns list of optimization horizon steps."""
