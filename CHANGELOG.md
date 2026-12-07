@@ -3,7 +3,10 @@
 This file gets automatically updated in ZEN-garden's continuous integration 
 procedures. Do not edit the file manually.
 
-## [Unversioned Changes] - 2026-12-03 
+## [v3.4.5] - 2026-12-07 
+
+### Bug Fixes 🐛
+- Release completed intermediate optimization models and scaling services before constructing the next rolling-horizon step. Detach native solver ownership, verify service ownership before cleanup, and trigger garbage collection while preserving final, failed, infeasible, and exception-producing models. [[🔀 PR #1381](https://github.com/ZEN-universe/ZEN-garden/pull/1381) @csfunke]
 
 ### Maintenance Tasks 🧹
 - upgrade gurobi to version 14.0.0 on euler. [[🔀 PR #1378](https://github.com/ZEN-universe/ZEN-garden/pull/1378) @csfunke]
