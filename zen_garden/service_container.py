@@ -29,6 +29,23 @@ class ServiceContainer:
         """
         return self._services.get(name)
 
+    def unregister(self, name: str) -> Any:
+        """Remove and return a registered service.
+
+        Args:
+            name: Name of the service to remove.
+
+        Returns:
+            The removed service instance.
+
+        Raises:
+            KeyError: If no service is registered under ``name``.
+        """
+        try:
+            return self._services.pop(name)
+        except KeyError:
+            raise KeyError(f"Service '{name}' is not registered.") from None
+
     def build(self, obj: type[T], **kwargs: Any) -> T:
         """Build an object by injecting services into its constructor.
 
