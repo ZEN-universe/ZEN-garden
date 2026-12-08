@@ -3,6 +3,12 @@
 This file gets automatically updated in ZEN-garden's continuous integration 
 procedures. Do not edit the file manually.
 
+## [v3.5.0] - 2026-12-08 
+
+### New Features ✨
+- Speed up `Results.get_sectoral_costs()` and `Results.get_sectoral_emissions()` by assembling the Leontief systems with dict lookups instead of scalar pandas lookups, sharing the input data between the cost and the emissions system, and building the output frames from the nonzero entries of all years at once. The rows of the returned frames are now fully sorted by their index. [[🔀 PR #1383](https://github.com/ZEN-universe/ZEN-garden/pull/1383) @jacob-mannhardt]
+- Speed up reading results in `Results.get_total()`, `Results.get_full_ts()` and `Results.get_unprocessed_result()` by decompressing the chunks of large netCDF variables in parallel, computing yearly totals directly from the index codes, and avoiding full copies of large frames. [[🔀 PR #1383](https://github.com/ZEN-universe/ZEN-garden/pull/1383) @jacob-mannhardt]
+
 ## [v3.4.5] - 2026-12-07 
 
 ### Bug Fixes 🐛
