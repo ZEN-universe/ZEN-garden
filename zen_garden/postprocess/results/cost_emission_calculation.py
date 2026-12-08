@@ -5,14 +5,17 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from zen_garden.postprocess.results.results import CostEmissionMode, Results
 
+import math
 import os
 import pickle
+from collections import defaultdict
+from collections.abc import Hashable, Iterable, Sequence
 from pathlib import Path
 from typing import Any, Literal, Optional, cast
 
 import numpy as np
 import pandas as pd
-from scipy.sparse import coo_matrix, identity
+from scipy.sparse import coo_matrix, csr_matrix, identity
 from scipy.sparse.linalg import splu
 
 REQUIRED_COMPONENTS: dict[Literal["parameter", "variable"], list[str]] = {
@@ -35,11 +38,112 @@ REQUIRED_TRANSPORT_COMPONENTS = ["flow_transport", "flow_transport_loss"]
 REQUIRED_STORAGE_COMPONENTS = ["flow_storage_charge", "flow_storage_discharge"]
 
 
+class _SparseFrameBuilder:
+    """Collects the nonzero entries of a frame with a multi-level row index as
+    integer label codes, and builds the frame once with a sorted row index.
+
+    This avoids building, stacking, sorting and aligning large intermediate
+    pandas objects for every column (year) of the frame.
+    """
+
+    def __init__(self, levels: list[str], columns: Sequence[Hashable]):
+        """
+        Args:
+            levels: The row index levels of the frame.
+            columns: The columns of the frame.
+        """
+        self.levels = levels
+        self.columns = columns
+        self._label_codes: dict[str, dict[Hashable, int]] = defaultdict(dict)
+        self._codes: dict[str, list[np.ndarray]] = {level: [] for level in levels}
+        self._col_pos: list[np.ndarray] = []
+        self._values: list[np.ndarray] = []
+
+    def encode(self, level: str, labels: Iterable[Hashable]) -> np.ndarray:
+        """Returns the integer codes of `labels` in `level`, registering new ones.
+
+        Args:
+            level: The index level of the labels.
+            labels: The labels to encode.
+
+        Returns:
+            An integer array of the codes of the labels.
+        """
+        codes = self._label_codes[level]
+        return np.array(
+            [codes.setdefault(label, len(codes)) for label in labels], dtype=np.int64
+        )
+
+    def add(self, codes: dict[str, np.ndarray], col_pos: int, values: np.ndarray):
+        """Adds entries to one column; each row must occur at most once per column.
+
+        Args:
+            codes: The codes (from `encode`) of the entries in each level.
+            col_pos: The position of the column of the entries.
+            values: The values of the entries.
+        """
+        for level in self.levels:
+            self._codes[level].append(codes[level])
+        self._col_pos.append(np.full(len(values), col_pos, dtype=np.int64))
+        self._values.append(values)
+
+    def build(self, names: list[str]) -> pd.DataFrame:
+        """Builds the frame; missing and NaN entries are zero.
+
+        Args:
+            names: The names of the row index levels.
+
+        Returns:
+            The frame, with the row index sorted by its labels.
+        """
+        sorted_levels, codes = [], []
+        for level in self.levels:
+            labels: list[Any] = list(self._label_codes[level])
+            order = sorted(range(len(labels)), key=lambda i: labels[i])
+            remap = np.empty(len(labels), dtype=np.int64)
+            remap[order] = np.arange(len(labels))
+            sorted_levels.append([labels[i] for i in order])
+            level_codes = self._codes[level]
+            codes.append(
+                remap[np.concatenate(level_codes)]
+                if level_codes
+                else np.empty(0, dtype=np.int64)
+            )
+        # rows are unique combinations of codes; since the levels are sorted,
+        # sorting the codes lexicographically sorts the rows by their labels
+        dims = [max(len(level), 1) for level in sorted_levels]
+        if math.prod(dims) < 2**62:
+            # hash-based factorization only sorts the unique keys, which is much
+            # faster than np.unique when rows occur in many columns
+            inverse, unique_keys = pd.factorize(
+                np.ravel_multi_index(codes, dims), sort=True
+            )
+            row_codes = list(np.unravel_index(unique_keys, dims))
+        else:
+            unique_rows, inverse = np.unique(
+                np.stack(codes, axis=1), axis=0, return_inverse=True
+            )
+            row_codes = list(unique_rows.T)
+        data = np.zeros((len(row_codes[0]), len(self.columns)))
+        if self._values:
+            data[inverse.ravel(), np.concatenate(self._col_pos)] = np.concatenate(
+                self._values
+            )
+        data[np.isnan(data)] = 0.0
+        index = pd.MultiIndex(
+            levels=sorted_levels,
+            codes=cast("list[Sequence[int]]", row_codes),
+            names=names,
+        ).remove_unused_levels()
+        return pd.DataFrame(data, index=index, columns=pd.Index(list(self.columns)))
+
+
 class CostEmissionCalculation:
     def __init__(self, r: Results):
         self.r = r
         self.path = Path(r.path)
         self._leontief_cache: dict[str, dict[str, Any]] = {"cost": {}, "emissions": {}}
+        self._leontief_inputs_cache: dict[str, tuple[Any, ...]] = {}
         conversion_technologies = self.r.get_system().set_conversion_technologies
         transport_technologies = self.r.get_system().set_transport_technologies
         storage_technologies = self.r.get_system().set_storage_technologies
@@ -350,6 +454,54 @@ class CostEmissionCalculation:
             )
         return X_use.astype(float), demand_served.astype(float)
 
+    def _get_leontief_inputs(self, scenario_name: str) -> tuple[Any, ...]:
+        """loads the raw totals and derived quantities that the cost and the
+        emissions Leontief systems share, caching them per scenario so that
+        building both systems reads the results only once.
+
+        Args:
+            scenario_name: The name of the scenario
+
+        Returns:
+            A tuple of (raw totals, reference carriers, nodes on edges, sector
+            index, gross throughput X, served demand, input carriers, output
+            carriers).
+        """
+        if scenario_name in self._leontief_inputs_cache:
+            return self._leontief_inputs_cache[scenario_name]
+        ref_carrier = cast(
+            pd.Series,
+            self.r.get_unprocessed_result(
+                "set_reference_carriers", scenario_name=scenario_name
+            ).squeeze(),
+        )
+        nodes_on_edges = self.r.get_unprocessed_result(
+            "set_nodes_on_edges", scenario_name=scenario_name
+        ).str.split(",", expand=True)
+        raw = self._get_leontief_raw_totals(scenario_name)
+        sector_index = self._build_leontief_sector_index(raw)
+        X, demand_served = self._build_leontief_X(
+            raw, sector_index, nodes_on_edges, ref_carrier
+        )
+        input_carriers = self.r.get_unprocessed_result(
+            "set_input_carriers", scenario_name=scenario_name
+        )
+        output_carriers = self.r.get_unprocessed_result(
+            "set_output_carriers", scenario_name=scenario_name
+        )
+        inputs = (
+            raw,
+            ref_carrier,
+            nodes_on_edges,
+            sector_index,
+            X,
+            demand_served,
+            input_carriers,
+            output_carriers,
+        )
+        self._leontief_inputs_cache[scenario_name] = inputs
+        return inputs
+
     def _get_or_build_leontief_systems(
         self, scenario_name: str, overwrite: bool = False, is_cost: bool = True
     ) -> dict[int, dict[str, Any]]:
@@ -394,39 +546,56 @@ class CostEmissionCalculation:
                 self._leontief_cache["emissions"][cache_key] = cached_systems
             return cached_systems
 
-        ref_carrier = cast(
-            pd.Series,
-            self.r.get_unprocessed_result(
-                "set_reference_carriers", scenario_name=scenario_name
-            ).squeeze(),
-        )
-        nodes_on_edges = self.r.get_unprocessed_result(
-            "set_nodes_on_edges", scenario_name=scenario_name
-        ).str.split(",", expand=True)
-        raw = self._get_leontief_raw_totals(scenario_name)
-        sector_index = self._build_leontief_sector_index(raw)
-        X, demand_served = self._build_leontief_X(
-            raw, sector_index, nodes_on_edges, ref_carrier
-        )
-
-        input_carriers = self.r.get_unprocessed_result(
-            "set_input_carriers", scenario_name=scenario_name
-        )
-        output_carriers = self.r.get_unprocessed_result(
-            "set_output_carriers", scenario_name=scenario_name
-        )
+        (
+            raw,
+            ref_carrier,
+            nodes_on_edges,
+            sector_index,
+            X,
+            demand_served,
+            input_carriers,
+            output_carriers,
+        ) = self._get_leontief_inputs(scenario_name)
         set_nodes = self.r.get_system(scenario_name=scenario_name).set_nodes
+        # the scalar lookups when assembling A are done on plain dicts, since
+        # pandas MultiIndex ``.loc`` lookups are orders of magnitude slower
+        year_lookup_names = [
+            "capex",
+            "opex",
+            "carbon_emissions_technology",
+            "carbon_emissions_carrier",
+            "flow_in_conversion",
+            "flow_storage_charge",
+            "flow_transport",
+            "cost_carrier",
+            "cost_shed_demand",
+        ]
+        raw_keys = {name: raw[name].index.tolist() for name in year_lookup_names}
+        edge_nodes = dict(
+            zip(
+                nodes_on_edges.index,
+                zip(
+                    nodes_on_edges[0].tolist(), nodes_on_edges[1].tolist(), strict=True
+                ),
+                strict=True,
+            )
+        )
         systems: dict[int, dict[str, Any]] = {}
         picklable_state: dict[int, dict[str, Any]] = {}
         for year in self.r.get_years(scenario_name=scenario_name):
+            raw_year = {
+                name: dict(zip(keys, raw[name][year].tolist(), strict=True))
+                for name, keys in raw_keys.items()
+            }
             sys_step = self._build_leontief_year_system(
                 year,
                 raw,
+                raw_year,
                 ref_carrier,
                 input_carriers,
                 output_carriers,
                 set_nodes,
-                nodes_on_edges,
+                edge_nodes,
                 sector_index,
                 X[year],
                 demand_served[year],
@@ -475,74 +644,92 @@ class CostEmissionCalculation:
         Xsol = sys_step["lu"].solve(E)
         return sys_step[value_key].dot(Xsol)
 
-    def _leontief_assemble_frame(
-        self,
-        contrib: np.ndarray,
-        comp_to_pos: dict,
-        target_sectors: list,
+    @staticmethod
+    def _leontief_add_year_entries(
+        builder: _SparseFrameBuilder,
+        year_pos: int,
+        values: np.ndarray,
+        comp_keys: list[tuple[str, str, str]],
+        target_sectors: list[tuple[str, str]],
         spatially_resolved: bool,
-        is_cost: bool,
-    ) -> pd.DataFrame:
-        """Turns a (component, target) contribution array into a (component, cost_type,
-        origin_node[, node]) indexed Series for one year.
+    ) -> None:
+        """Adds the nonzero entries of one year's (component, target) value array
+        to `builder`, whose index levels are (carrier, node, component, value type,
+        origin node) if `spatially_resolved` and else (carrier, component, value
+        type), i.e., summed over target nodes and origin nodes.
 
         Args:
-            contrib: A numpy array of contributions from components to target sectors.
-            comp_to_pos: A dictionary mapping (component, cost_type, origin_node) to
-                their corresponding row positions in the contrib array.
-            target_sectors: A list of target sectors corresponding to the columns of
-                the contrib array.
-            spatially_resolved: If True, the output will be spatially resolved
-                (indexed by carrier and node). If False, the output will be aggregated
-                over nodes (indexed by carrier only).
-            is_cost: If True, the output will be for cost contributions. If False,
-                the output will be for emissions contributions.
-
-        Returns:
-            A pandas DataFrame representing the contributions from components to
-                target sectors, indexed by (component, cost_type, origin_node[, node]).
-
+            builder: The frame builder collecting the entries of all years.
+            year_pos: The column position of the year in the output frame.
+            values: A (component, target) array of contributions from components to
+                target sectors.
+            comp_keys: The (component, value type, origin node) of each row of
+                `values`.
+            target_sectors: The (carrier, node) of each column of `values`.
+            spatially_resolved: Whether the entries are spatially resolved or
+                aggregated over nodes.
         """
-        if is_cost:
-            value_type_name = "cost_type"
-        else:
-            value_type_name = "emission_type"
-
-        comp_index = pd.MultiIndex.from_tuples(
-            list(comp_to_pos.keys()),
-            names=["component", value_type_name, "origin_node"],
-        )
-        comp_order = np.argsort(list(comp_to_pos.values()))
-        comp_index = comp_index[comp_order]
-        columns = pd.MultiIndex.from_tuples(target_sectors, names=["carrier", "node"])
-        out = pd.DataFrame(contrib, index=comp_index, columns=columns)
-        # ``stack`` collapses the column MultiIndex, so it returns a Series here;
-        # every downstream op (reorder_levels by name, groupby, boolean mask) is
-        # valid on both and ``pd.concat`` re-widens it in the caller.
+        if not comp_keys or not target_sectors:
+            return
+        components = builder.encode("component", (k[0] for k in comp_keys))
+        value_types = builder.encode("value_type", (k[1] for k in comp_keys))
+        origin_nodes = builder.encode("origin_node", (k[2] for k in comp_keys))
+        carriers = builder.encode("carrier", (s[0] for s in target_sectors))
+        nodes = builder.encode("node", (s[1] for s in target_sectors))
         if spatially_resolved:
-            out = cast(pd.DataFrame, out.stack(["carrier", "node"], future_stack=True))
-            out = out.reorder_levels(
-                ["carrier", "node", "component", value_type_name, "origin_node"]
-            ).sort_index()
-        else:
-            out = out.T.groupby(level="carrier").sum().T
-            out = cast(pd.DataFrame, out.stack("carrier", future_stack=True))
-            out = out.reorder_levels(
-                ["carrier", "component", value_type_name, "origin_node"]
-            ).sort_index()
-            out = out.groupby(level=["carrier", "component", value_type_name]).sum()
-
-        return out[out != 0]
+            rows, cols = np.nonzero(values)
+            builder.add(
+                {
+                    "carrier": carriers[cols],
+                    "node": nodes[cols],
+                    "component": components[rows],
+                    "value_type": value_types[rows],
+                    "origin_node": origin_nodes[rows],
+                },
+                year_pos,
+                values[rows, cols],
+            )
+            return
+        # sum over target nodes (columns of the same carrier) and over origin
+        # nodes (rows of the same component and value type); NaN counts as zero
+        # like in a pandas groupby sum
+        values = np.where(np.isnan(values), 0.0, values)
+        row_groups, row_inverse = np.unique(
+            np.stack([components, value_types], axis=1), axis=0, return_inverse=True
+        )
+        col_groups, col_inverse = np.unique(carriers, return_inverse=True)
+        row_inverse, col_inverse = row_inverse.ravel(), col_inverse.ravel()
+        n_rows, n_cols = len(row_inverse), len(col_inverse)
+        row_agg = csr_matrix(
+            (np.ones(n_rows), (row_inverse, np.arange(n_rows))),
+            shape=(len(row_groups), n_rows),
+        )
+        col_agg = csr_matrix(
+            (np.ones(n_cols), (np.arange(n_cols), col_inverse)),
+            shape=(n_cols, len(col_groups)),
+        )
+        aggregated = np.asarray(col_agg.T @ (row_agg @ values).T).T
+        rows, cols = np.nonzero(aggregated)
+        builder.add(
+            {
+                "carrier": col_groups[cols],
+                "component": row_groups[rows, 0],
+                "value_type": row_groups[rows, 1],
+            },
+            year_pos,
+            aggregated[rows, cols],
+        )
 
     def _build_leontief_year_system(
         self,
         step: int,
         raw: dict[str, pd.DataFrame],
+        raw_year: dict[str, dict[tuple, float]],
         ref_carrier: pd.Series,
         input_carriers: pd.Series,
         output_carriers: pd.Series,
         set_nodes: list[str],
-        nodes_on_edges: pd.DataFrame,
+        edge_nodes: dict[str, tuple[str, str]],
         sector_index: pd.MultiIndex,
         X_year: pd.Series,
         demand_served_year: pd.Series,
@@ -561,11 +748,13 @@ class CostEmissionCalculation:
             step: The optimization year for which the Leontief system is being built.
             raw: A dictionary containing the raw totals needed to
                 build the Leontief system.
+            raw_year: The column `step` of each raw total in `raw`, as a dict
+                mapping each index entry to its value (fast scalar lookups).
             ref_carrier: A Series mapping each technology to its reference carrier.
             input_carriers: A list of input carriers for conversion technologies.
             output_carriers: A list of output carriers for conversion technologies.
             set_nodes: A list of nodes in the system.
-            nodes_on_edges: A DataFrame of nodes on edges in the system.
+            edge_nodes: A dict mapping each edge to its (from, to) nodes.
             sector_index: A MultiIndex of (carrier, node) representing
                 all sectors with recorded flows.
             X_year: A Series representing the total gross throughput per sector
@@ -582,10 +771,22 @@ class CostEmissionCalculation:
                 - "v_matrix"/"e_matrix": The component-by-sector direct-value matrix.
                 - "lu": The LU factorization of (I - A).
         """
-        active_sectors = [s for s in sector_index if X_year.loc[s] > eps]
+        x_year = dict(zip(X_year.index, X_year.tolist(), strict=True))
+        active_sectors = [s for s in sector_index if x_year[s] > eps]
         sector_to_pos = {s: i for i, s in enumerate(active_sectors)}
         S = len(active_sectors)
         X_active = X_year.loc[active_sectors]
+        # every active sector has X > eps > 0, so dividing by it is safe
+        x_active = {s: x_year[s] for s in active_sectors}
+        capex = raw_year["capex"]
+        opex = raw_year["opex"]
+        emissions_technology = raw_year["carbon_emissions_technology"]
+        emissions_carrier = raw_year["carbon_emissions_carrier"]
+        flow_in_conversion = raw_year["flow_in_conversion"]
+        flow_storage_charge = raw_year["flow_storage_charge"]
+        flow_transport = raw_year["flow_transport"]
+        cost_carrier = raw_year["cost_carrier"]
+        cost_shed_demand = raw_year["cost_shed_demand"]
 
         A_rows, A_cols, A_vals = [], [], []
         M_rows, M_cols, M_vals = [], [], []
@@ -640,7 +841,7 @@ class CostEmissionCalculation:
             in_cs = self._get_carriers_of_tech(input_carriers, tech)
             for node in set_nodes:
                 key = (tech, node)
-                if key not in raw["capex"].index:
+                if key not in capex:
                     continue
                 if sector_out_preset is None:
                     sector_out = (c_out, node)
@@ -649,21 +850,16 @@ class CostEmissionCalculation:
                 if sector_out not in sector_to_pos:
                     continue
                 if is_cost:
-                    add_direct(tech, "capex", sector_out, raw["capex"].loc[key, step])
-                    add_direct(tech, "opex", sector_out, raw["opex"].loc[key, step])
-                elif key in raw["carbon_emissions_technology"].index:
-                    add_direct(
-                        tech,
-                        "process",
-                        sector_out,
-                        raw["carbon_emissions_technology"].loc[key, step],
-                    )
-                x_out = cast(float, X_active.loc[sector_out])
+                    add_direct(tech, "capex", sector_out, capex[key])
+                    add_direct(tech, "opex", sector_out, opex[key])
+                elif key in emissions_technology:
+                    add_direct(tech, "process", sector_out, emissions_technology[key])
+                x_out = x_active[sector_out]
                 for c_in in in_cs:
                     fi_key = (tech, c_in, node)
-                    if fi_key not in raw["flow_in_conversion"].index:
+                    if fi_key not in flow_in_conversion:
                         continue
-                    flow_val = cast(float, raw["flow_in_conversion"].loc[fi_key, step])
+                    flow_val = flow_in_conversion[fi_key]
                     if flow_val == 0:
                         continue
                     tech_flow_in_conversion[(tech, c_in, node)] = flow_val
@@ -673,10 +869,8 @@ class CostEmissionCalculation:
                         continue
                     add_a(sector_in, sector_out, flow_val / x_out)
                 # emissions (priced pass-through edge, shared by both systems)
-                if key in raw["carbon_emissions_technology"].index:
-                    tech_emissions = cast(
-                        float, raw["carbon_emissions_technology"].loc[key, step]
-                    )
+                if key in emissions_technology:
+                    tech_emissions = emissions_technology[key]
                     if tech_emissions < 0:
                         continue
                     add_a(("emissions", "global"), sector_out, tech_emissions / x_out)
@@ -689,71 +883,46 @@ class CostEmissionCalculation:
             c_ref = ref_carrier.loc[tech]
             for node in set_nodes:
                 key = (tech, node)
-                if key in raw["flow_storage_charge"].index:
-                    flow_charge = raw["flow_storage_charge"].loc[key, step]
-                    add_a(
-                        (c_ref, node),
-                        (c_ref, node),
-                        flow_charge / X_active.loc[(c_ref, node)],
-                    )
                 sector = (c_ref, node)
+                if key in flow_storage_charge and sector in sector_to_pos:
+                    add_a(sector, sector, flow_storage_charge[key] / x_active[sector])
                 if is_cost:
-                    if key not in raw["capex"].index or sector not in sector_to_pos:
+                    if key not in capex or sector not in sector_to_pos:
                         continue
-                    add_direct(tech, "capex", sector, raw["capex"].loc[key, step])
-                    add_direct(tech, "opex", sector, raw["opex"].loc[key, step])
+                    add_direct(tech, "capex", sector, capex[key])
+                    add_direct(tech, "opex", sector, opex[key])
                 else:
-                    if (
-                        key not in raw["carbon_emissions_technology"].index
-                        or sector not in sector_to_pos
-                    ):
+                    if key not in emissions_technology or sector not in sector_to_pos:
                         continue
-                    add_direct(
-                        tech,
-                        "storage",
-                        sector,
-                        raw["carbon_emissions_technology"].loc[key, step],
-                    )
+                    add_direct(tech, "storage", sector, emissions_technology[key])
 
         # --- transport technologies: capex/opex (cost) or process emissions
         # --- (emissions) split 50/50 across endpoints; gross flow creates the
         # --- cross-node A entry that resolves cycles. ---
+        required_values = capex if is_cost else emissions_technology
         for tech in self.transport_technologies:
             if tech not in ref_carrier.index:
                 continue
             c_ref = ref_carrier.loc[tech]
-            for edge in nodes_on_edges.index:
+            for edge, (n_from, n_to) in edge_nodes.items():
                 key = (tech, edge)
-                required_index = (
-                    raw["capex"].index
-                    if is_cost
-                    else raw["carbon_emissions_technology"].index
-                )
-                if key not in required_index:
+                if key not in required_values:
                     continue
-                n_from, n_to = nodes_on_edges.loc[edge, 0], nodes_on_edges.loc[edge, 1]
                 sector_from, sector_to = (c_ref, n_from), (c_ref, n_to)
                 if is_cost:
-                    capex_val, opex_val = (
-                        raw["capex"].loc[key, step],
-                        raw["opex"].loc[key, step],
-                    )
+                    capex_val, opex_val = capex[key], opex[key]
                     add_direct(tech, "capex", sector_from, capex_val / 2)
                     add_direct(tech, "opex", sector_from, opex_val / 2)
                     add_direct(tech, "capex", sector_to, capex_val / 2)
                     add_direct(tech, "opex", sector_to, opex_val / 2)
                 else:
-                    emission_val = raw["carbon_emissions_technology"].loc[key, step]
+                    emission_val = emissions_technology[key]
                     add_direct(tech, "transport", sector_from, emission_val / 2)
                     add_direct(tech, "transport", sector_to, emission_val / 2)
-                flow_key = (tech, edge)
-                if (
-                    flow_key not in raw["flow_transport"].index
-                    or sector_to not in sector_to_pos
-                ):
+                if key not in flow_transport or sector_to not in sector_to_pos:
                     continue
-                flow_val = raw["flow_transport"].loc[flow_key, step]
-                x_to = X_active.loc[sector_to] if sector_to in X_active.index else 0
+                flow_val = flow_transport[key]
+                x_to = x_active[sector_to]
                 if flow_val == 0 or x_to <= eps:
                     continue
                 add_a(sector_from, sector_to, flow_val / x_to)
@@ -762,29 +931,20 @@ class CostEmissionCalculation:
         # --- optionally) shed demand penalty; emissions price pass-through A
         # --- edge is shared by both systems ---
         for sector in active_sectors:
-            c, n = sector
-            ck = (c, n)
+            c = sector[0]
             if is_cost:
-                if ck in raw["cost_carrier"].index:
-                    add_direct(c, "fuel", sector, raw["cost_carrier"].loc[ck, step])
-                if ck in raw["cost_shed_demand"].index:
-                    add_direct(
-                        c,
-                        "shed_demand",
-                        sector,
-                        raw["cost_shed_demand"].loc[ck, step],
-                    )
-            elif ck in raw["carbon_emissions_carrier"].index:
-                add_direct(
-                    c, "fuel", sector, raw["carbon_emissions_carrier"].loc[ck, step]
-                )
+                if sector in cost_carrier:
+                    add_direct(c, "fuel", sector, cost_carrier[sector])
+                if sector in cost_shed_demand:
+                    add_direct(c, "shed_demand", sector, cost_shed_demand[sector])
+            elif sector in emissions_carrier:
+                add_direct(c, "fuel", sector, emissions_carrier[sector])
             # add emissions
-            x_active = X_active.loc[ck]
-            if ck in raw["carbon_emissions_carrier"].index:
+            if sector in emissions_carrier:
                 add_a(
                     ("emissions", "global"),
                     sector,
-                    raw["carbon_emissions_carrier"].loc[ck, step] / x_active,
+                    emissions_carrier[sector] / x_active[sector],
                 )
 
         A = coo_matrix((A_vals, (A_rows, A_cols)), shape=(S, S)).tocsc()
@@ -1031,69 +1191,60 @@ class CostEmissionCalculation:
             scenario_name, overwrite=overwrite, is_cost=is_cost
         )
 
-        year_series: dict[int, pd.DataFrame | pd.Series] = {}
-        direct_year_series: dict[int, pd.DataFrame | pd.Series] = {}
-        for year in self.r.get_years(scenario_name=scenario_name):
+        value_type_name = "cost_type" if is_cost else "emission_type"
+        matrix_key = "v_matrix" if is_cost else "e_matrix"
+        qty_key = "demand_served" if mode == "final_demand" else "X"
+        if spatially_resolved:
+            levels = ["carrier", "node", "component", "value_type", "origin_node"]
+            names = ["carrier", "node", "component", value_type_name, "origin_node"]
+        else:
+            levels = ["carrier", "component", "value_type"]
+            names = ["carrier", "component", value_type_name]
+        years = list(self.r.get_years(scenario_name=scenario_name))
+        set_nodes = self.r.get_system(scenario_name=scenario_name).set_nodes
+        tot_builder = _SparseFrameBuilder(levels, years)
+        direct_builder = _SparseFrameBuilder(levels, years)
+        for year_pos, year in enumerate(years):
             sys_step = systems[year]
-            if mode == "final_demand":
-                qty_key = "demand_served"
-            else:
-                qty_key = "X"
-
             if carrier is None:
                 target_qty = sys_step[qty_key].groupby(level=0).sum()
-                target_qty = target_qty[target_qty > 0]
-                target_sectors = [
-                    (c, n)
-                    for c in target_qty.index
-                    for n in self.r.get_system(scenario_name=scenario_name).set_nodes
-                    if (c, n) in sys_step["sector_to_pos"]
-                ]
+                target_carriers = target_qty.index[target_qty > 0]
             else:
-                target_sectors = [
-                    (carrier, n)
-                    for n in self.r.get_system(scenario_name=scenario_name).set_nodes
-                    if (carrier, n) in sys_step["sector_to_pos"]
-                ]
+                target_carriers = [carrier]
+            target_sectors = [
+                (c, n)
+                for c in target_carriers
+                for n in set_nodes
+                if (c, n) in sys_step["sector_to_pos"]
+            ]
             if not target_sectors:
-                year_series[year] = pd.Series(dtype=float)
-                direct_year_series[year] = pd.Series(dtype=float)
                 continue
-            target_qty_by_node = {s: sys_step[qty_key].loc[s] for s in target_sectors}
+            target_positions = [sys_step["sector_to_pos"][s] for s in target_sectors]
             contrib = self._leontief_solve_targets(
                 sys_step, target_sectors, is_cost=is_cost
             )
-            if is_cost:
-                matrix_key = "v_matrix"
-            else:
-                matrix_key = "e_matrix"
-            direct = sys_step[matrix_key][
-                :, [sys_step["sector_to_pos"][s] for s in target_sectors]
-            ].toarray()
+            direct = sys_step[matrix_key][:, target_positions].toarray()
+            if mode != "relative":
+                qty = (
+                    sys_step[qty_key]
+                    .reindex(pd.MultiIndex.from_tuples(target_sectors))
+                    .to_numpy(dtype=float)
+                )
+                contrib = contrib * qty[np.newaxis, :]
+                direct = direct * qty[np.newaxis, :]
 
-            qty = np.array([target_qty_by_node[s] for s in target_sectors])
-            if mode == "relative":
-                contrib_scaled = contrib
-                direct_scaled = direct
-            else:
-                contrib_scaled = contrib * qty[np.newaxis, :]
-                direct_scaled = direct * qty[np.newaxis, :]
+            comp_to_pos = sys_step["comp_to_pos"]
+            comp_keys = sorted(comp_to_pos, key=comp_to_pos.__getitem__)
+            for builder, values in ((tot_builder, contrib), (direct_builder, direct)):
+                self._leontief_add_year_entries(
+                    builder,
+                    year_pos,
+                    values,
+                    comp_keys,
+                    target_sectors,
+                    spatially_resolved,
+                )
 
-            year_series[year] = self._leontief_assemble_frame(
-                contrib_scaled,
-                sys_step["comp_to_pos"],
-                target_sectors,
-                spatially_resolved,
-                is_cost=is_cost,
-            )
-            direct_year_series[year] = self._leontief_assemble_frame(
-                direct_scaled,
-                sys_step["comp_to_pos"],
-                target_sectors,
-                spatially_resolved,
-                is_cost=is_cost,
-            )
-
-        tot_data = pd.concat(year_series, axis=1).fillna(0)
-        direct_data = pd.concat(direct_year_series, axis=1).fillna(0)
+        tot_data = tot_builder.build(names)
+        direct_data = direct_builder.build(names)
         return tot_data, direct_data
