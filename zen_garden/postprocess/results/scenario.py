@@ -3,11 +3,16 @@
 import itertools
 import json
 import logging
+import math
+import os
 import re
 import warnings
+import zlib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable, TypeVar, cast
 
+import h5py
 import numpy as np
 import pandas as pd
 import xarray as xr
@@ -204,8 +209,240 @@ def _open_component_variable(file_path: Path, component_name: str) -> xr.DataArr
 
 _MAX_CELLS_PER_SLAB = 2_000_000
 
+# HDF5 filter ids of the filters that netCDF4 uses for compression
+_H5Z_FILTER_DEFLATE = 1
+_H5Z_FILTER_SHUFFLE = 2
+_SUPPORTED_FILTER_PIPELINES = {
+    (),
+    (_H5Z_FILTER_DEFLATE,),
+    (_H5Z_FILTER_SHUFFLE,),
+    (_H5Z_FILTER_SHUFFLE, _H5Z_FILTER_DEFLATE),
+}
 
-def _to_series_dropna(da: xr.DataArray) -> pd.Series:
+
+def _available_cpus() -> int:
+    """Returns the number of CPUs this process may use (e.g., in a Slurm job)."""
+    if hasattr(os, "sched_getaffinity"):
+        return len(os.sched_getaffinity(0))
+    return os.cpu_count() or 1
+
+
+# every thread holds up to two decompressed chunks, so the number of threads
+# is capped to limit the memory
+_MAX_THREADS = max(1, min(16, _available_cpus()))
+_thread_pool: ThreadPoolExecutor | None = None
+
+
+def _get_thread_pool() -> ThreadPoolExecutor:
+    """Returns the thread pool used to read the results, creating it on first use.
+
+    The pool runs numpy and zlib operations, which release the GIL.
+    """
+    global _thread_pool
+    if _thread_pool is None:
+        _thread_pool = ThreadPoolExecutor(
+            max_workers=_MAX_THREADS, thread_name_prefix="zen_garden_results"
+        )
+    return _thread_pool
+
+
+class _UnsupportedChunkLayout(Exception):
+    """Raised if a variable cannot be read by :class:`_ParallelChunkReader`."""
+
+
+class _ParallelChunkReader:
+    """Reads slabs of a compressed netCDF4 variable by decompressing its chunks in
+    parallel.
+
+    The netCDF4/HDF5 library decompresses the chunks of a variable one after the
+    other, which makes reading large, mostly-NaN variables (e.g.
+    ``flow_conversion_input``) slow. Here, the compressed chunks are read as raw
+    bytes and then decompressed in a thread pool (``zlib`` releases the GIL).
+    Only the filters that netCDF4 uses for compression (shuffle and deflate) are
+    supported; any other layout raises :class:`_UnsupportedChunkLayout`, so the
+    caller can fall back to the regular reader.
+    """
+
+    def __init__(self, dataset: h5py.Dataset):
+        """
+        :param dataset: The HDF5 dataset of the netCDF4 variable.
+        """
+        if dataset.chunks is None or dataset.dtype.kind != "f":
+            raise _UnsupportedChunkLayout("variable is not chunked or not float")
+        create_plist = dataset.id.get_create_plist()
+        filters = tuple(
+            create_plist.get_filter(i)[0] for i in range(create_plist.get_nfilters())
+        )
+        if filters not in _SUPPORTED_FILTER_PIPELINES:
+            raise _UnsupportedChunkLayout(f"unsupported filters {filters}")
+        n_chunks = math.prod(
+            -(-size // chunk)
+            for size, chunk in zip(dataset.shape, dataset.chunks, strict=True)
+        )
+        # chunks that were never written hold the fill value, which is not
+        # handled here
+        if dataset.id.get_num_chunks() != n_chunks:
+            raise _UnsupportedChunkLayout("not all chunks are allocated")
+        self.dataset = dataset
+        self.shape: tuple[int, ...] = dataset.shape
+        self.chunks: tuple[int, ...] = dataset.chunks
+        self.dtype: np.dtype = dataset.dtype
+        self.deflate = _H5Z_FILTER_DEFLATE in filters
+        self.shuffle = _H5Z_FILTER_SHUFFLE in filters
+
+    def read(self, start: int, stop: int) -> np.ndarray:
+        """Reads the slab ``[start:stop]`` along the first dimension.
+
+        :param start: The first index of the slab, a multiple of the chunk size.
+        :param stop: The index after the last index of the slab, a multiple of
+            the chunk size or the size of the first dimension.
+        :return: The slab as a native-endian array.
+        """
+        if start % self.chunks[0] != 0:
+            raise _UnsupportedChunkLayout("slab is not aligned with the chunks")
+        out = np.empty(
+            (stop - start, *self.shape[1:]), dtype=self.dtype.newbyteorder("=")
+        )
+        offsets = itertools.product(
+            range(start, stop, self.chunks[0]),
+            *(
+                range(0, size, chunk)
+                for size, chunk in zip(self.shape[1:], self.chunks[1:], strict=True)
+            ),
+        )
+        # reading the compressed bytes is cheap and not thread-safe
+        raw_chunks = [
+            (offset, *self.dataset.id.read_direct_chunk(offset)) for offset in offsets
+        ]
+        for _ in _get_thread_pool().map(
+            lambda raw_chunk: self._decode_chunk(out, start, *raw_chunk), raw_chunks
+        ):
+            pass
+        return out
+
+    def _decode_chunk(
+        self,
+        out: np.ndarray,
+        start: int,
+        offset: tuple[int, ...],
+        filter_mask: int,
+        data: bytes,
+    ) -> None:
+        """Decompresses one chunk and writes it to its part of ``out``.
+
+        :param out: The slab that is being read.
+        :param start: The first index of the slab along the first dimension.
+        :param offset: The position of the first element of the chunk.
+        :param filter_mask: The HDF5 mask of the filters skipped for this chunk.
+        :param data: The compressed bytes of the chunk.
+        """
+        if filter_mask != 0:
+            raise _UnsupportedChunkLayout("a filter was skipped for a chunk")
+        if self.deflate:
+            data = zlib.decompress(data)
+        n_cells = math.prod(self.chunks)
+        item_size = self.dtype.itemsize
+        raw = np.frombuffer(data, dtype=np.uint8)
+        if raw.size != n_cells * item_size:
+            raise _UnsupportedChunkLayout("unexpected chunk size")
+        if self.shuffle and item_size > 1:
+            # the shuffle filter stores the i-th byte of every value contiguously
+            raw = np.ascontiguousarray(raw.reshape(item_size, n_cells).T)
+        chunk = raw.view(self.dtype).reshape(self.chunks)
+        target = tuple(
+            slice(
+                o - (start if i == 0 else 0), min(o + c, s) - (start if i == 0 else 0)
+            )
+            for i, (o, c, s) in enumerate(
+                zip(offset, self.chunks, self.shape, strict=True)
+            )
+        )
+        out[target] = chunk[tuple(slice(0, t.stop - t.start) for t in target)]
+
+
+def _open_parallel_chunk_reader(
+    file_path: Path, component_name: str, da: xr.DataArray
+) -> tuple[h5py.File, _ParallelChunkReader] | None:
+    """Opens a :class:`_ParallelChunkReader` for a component, if it can read it
+    exactly like xarray does.
+
+    :param file_path: Path to the netCDF file.
+    :param component_name: The name of the component/variable.
+    :param da: The (lazy, unfiltered) DataArray of the component.
+    :return: The opened file and the reader, or None if the reader cannot be
+        used for this component. The caller must close the file.
+    """
+    encoding = da.encoding
+    fill_value = encoding.get("_FillValue")
+    # xarray masks and scales the values with these attributes; the reader
+    # only supports the case where the stored values are returned unchanged
+    if (
+        da.dtype.kind != "f"
+        or any(
+            key in encoding for key in ("scale_factor", "add_offset", "missing_value")
+        )
+        or (fill_value is not None and not np.isnan(fill_value))
+    ):
+        return None
+    try:
+        h5_file = h5py.File(file_path, "r")
+    except OSError:
+        return None
+    try:
+        dataset = h5_file[component_name]
+        if not isinstance(dataset, h5py.Dataset) or dataset.shape != da.shape:
+            raise _UnsupportedChunkLayout("shape does not match")
+        if dataset.dtype.newbyteorder("=") != da.dtype:
+            raise _UnsupportedChunkLayout("dtype does not match")
+        return h5_file, _ParallelChunkReader(dataset)
+    except (_UnsupportedChunkLayout, KeyError):
+        h5_file.close()
+        return None
+
+
+_MIN_CELLS_PER_PARALLEL_PART = 1_000_000
+
+
+def _find_non_nan(
+    slab: np.ndarray, start: int
+) -> list[tuple[tuple[np.ndarray, ...], np.ndarray]]:
+    """Finds the non-NaN cells of a slab, in C order.
+
+    Large slabs are split into parts along their first dimension, which are
+    processed in parallel (``isnan`` and ``nonzero`` release the GIL).
+
+    :param slab: The slab of an array.
+    :param start: The position of the slab along the first dimension of the array.
+    :return: For each part, the positions of the non-NaN cells (along the first
+        dimension relative to the array, and along the other dimensions) and their
+        values.
+    """
+    n_parts = min(
+        slab.shape[0],
+        slab.size // _MIN_CELLS_PER_PARALLEL_PART,
+        _MAX_THREADS,
+    )
+    bounds = np.linspace(0, slab.shape[0], max(n_parts, 1) + 1).astype(int)
+
+    def find_in_part(
+        lower: int, upper: int
+    ) -> tuple[tuple[np.ndarray, ...], np.ndarray]:
+        part = slab[lower:upper]
+        if part.dtype.kind in "fc":
+            mask = ~np.isnan(part)
+        else:
+            mask = ~pd.isna(part)
+        nonzero = np.nonzero(mask)
+        return (nonzero[0] + (start + lower), *nonzero[1:]), part[nonzero]
+
+    if n_parts <= 1:
+        return [find_in_part(0, slab.shape[0])]
+    return list(_get_thread_pool().map(find_in_part, bounds[:-1], bounds[1:]))
+
+
+def _to_series_dropna(
+    da: xr.DataArray, chunk_reader: _ParallelChunkReader | None = None
+) -> pd.Series:
     """Equivalent to ``da.to_series().dropna()`` with a small memory footprint.
 
     Many components (e.g. ``flow_conversion_input``) are stored as dense
@@ -217,6 +454,9 @@ def _to_series_dropna(da: xr.DataArray) -> pd.Series:
     number of non-NaN values.
 
     :param da: The (lazy) DataArray to convert.
+    :param chunk_reader: Optional reader that reads the slabs of ``da`` by
+        decompressing its chunks in parallel; ``da`` must then be the whole
+        variable read by the reader.
     :return: The series of non-NaN values, indexed by the array's dimensions.
     """
     if da.ndim < 2 or da.size == 0:
@@ -237,7 +477,11 @@ def _to_series_dropna(da: xr.DataArray) -> pd.Series:
     slab_size = max(1, _MAX_CELLS_PER_SLAB // cells_per_entry)
     # align the slabs with the compression chunks of the netCDF variable,
     # otherwise every chunk is decompressed once per slab it overlaps
-    chunk_sizes = da.encoding.get("chunksizes")
+    chunk_sizes = (
+        chunk_reader.chunks
+        if chunk_reader is not None
+        else da.encoding.get("chunksizes")
+    )
     if chunk_sizes:
         chunk = int(chunk_sizes[0])
         slab_size = max(chunk, slab_size // chunk * chunk)
@@ -245,16 +489,16 @@ def _to_series_dropna(da: xr.DataArray) -> pd.Series:
     positions: list[list[np.ndarray]] = [[] for _ in dims]
     values: list[np.ndarray] = []
     for start in range(0, da.shape[0], slab_size):
-        slab = np.asarray(da.isel({first_dim: slice(start, start + slab_size)}).values)
-        if slab.dtype.kind in "fc":
-            mask = ~np.isnan(slab)
+        if chunk_reader is not None:
+            slab = chunk_reader.read(start, min(start + slab_size, da.shape[0]))
         else:
-            mask = ~pd.isna(slab)
-        nonzero = np.nonzero(mask)
-        values.append(slab[nonzero])
-        positions[0].append(nonzero[0] + start)
-        for i in range(1, len(dims)):
-            positions[i].append(nonzero[i])
+            slab = np.asarray(
+                da.isel({first_dim: slice(start, start + slab_size)}).values
+            )
+        for slab_positions, slab_values in _find_non_nan(slab, start):
+            values.append(slab_values)
+            for i in range(len(dims)):
+                positions[i].append(slab_positions[i])
 
     codes = [level_codes[i][np.concatenate(positions[i])] for i in range(len(dims))]
     # the pandas stubs accept neither Index levels nor numpy codes, although
@@ -465,7 +709,19 @@ class Scenario:
         )
         raw_dims = tuple(str(dim) for dim in da.dims)
         query = _build_query(raw_dims, header_map, index)
-        ans = _to_series_dropna(da.query(query))
+        ans = None
+        if not query and da.ndim >= 2:
+            opened = _open_parallel_chunk_reader(file_path, component_name, da)
+            if opened is not None:
+                h5_file, chunk_reader = opened
+                try:
+                    ans = _to_series_dropna(da, chunk_reader)
+                except (_UnsupportedChunkLayout, zlib.error):
+                    ans = None
+                finally:
+                    h5_file.close()
+        if ans is None:
+            ans = _to_series_dropna(da.query(query))
         if rename_index:
             ans = self._rename_index(ans)
         return ans
@@ -643,7 +899,12 @@ class Scenario:
             last_occurrences = last_occurrences[
                 last_occurrences.index.intersection(values.columns)
             ]
-            output_df = values[last_occurrences.index].rename(last_occurrences, axis=1)
+            output_df = values[last_occurrences.index]
+            # vectorized equivalent of .rename(last_occurrences, axis=1)
+            output_df = output_df.set_axis(
+                pd.Index(last_occurrences.to_numpy(), name=output_df.columns.name),
+                axis=1,
+            )
 
             # fill missing ts with nan
             time_steps_start_end = self._get_time_steps_storage_level_startend_year()
@@ -676,16 +937,20 @@ class Scenario:
                     axis=1,
                 ).sort_index(axis=1)
 
-            output_df = output_df.apply(
-                lambda row: np.interp(
-                    sequence_timesteps.index,
-                    row.index,
-                    row.values,
-                    left=np.nan,
-                    right=np.nan,
-                ),
-                axis=1,
-                result_type="expand",
+            # interpolate every row on the numpy array, which is much faster
+            # than DataFrame.apply over the rows
+            x_sequence = sequence_timesteps.index.to_numpy()
+            x_known = output_df.columns.to_numpy()
+            known_values = output_df.to_numpy(dtype=float)
+            interpolated = np.empty((len(output_df), len(x_sequence)))
+            for row, row_values in enumerate(known_values):
+                interpolated[row] = np.interp(
+                    x_sequence, x_known, row_values, left=np.nan, right=np.nan
+                )
+            output_df = pd.DataFrame(
+                interpolated,
+                index=output_df.index,
+                columns=pd.RangeIndex(len(x_sequence)),
             )
             if select_year_time_steps:
                 sequence_timesteps = sequence_timesteps[
@@ -697,7 +962,13 @@ class Scenario:
             else:
                 output_df = values
 
-        return self._rename_index(output_df.T.reset_index(drop=True).T.sort_index())
+        if isinstance(output_df, pd.DataFrame):
+            # number the time steps consecutively (without transposing twice,
+            # which copies the values)
+            output_df = output_df.set_axis(pd.RangeIndex(output_df.shape[1]), axis=1)
+        else:
+            output_df = output_df.T.reset_index(drop=True).T
+        return self._rename_index(output_df.sort_index())
 
     def get_total(
         self,
@@ -739,19 +1010,23 @@ class Scenario:
             ans = self._rename_index(ans)
             return ans
 
-        timestep_duration = self._get_timestep_duration(timestep_type)
+        assert timestep_column is not None
+        ans = self._sum_time_steps_per_year(
+            series, timestep_column, timestep_type, years
+        )
+        if ans is None:
+            timestep_duration = self._get_timestep_duration(timestep_type)
+            unstacked_series = series.unstack(timestep_column).sort_index()
+            total_value = unstacked_series.multiply(timestep_duration, axis=1)
+            ans = pd.DataFrame(index=unstacked_series.index)
 
-        unstacked_series = series.unstack(timestep_column).sort_index()
-        total_value = unstacked_series.multiply(timestep_duration, axis=1)
-        ans = pd.DataFrame(index=unstacked_series.index)
-
-        for y in years:
-            timesteps = self._get_time_steps(timestep_type, int(y))
-            ans.insert(
-                len(ans.columns),
-                y,
-                total_value[timesteps].sum(axis=1, skipna=False),
-            )
+            for y in years:
+                timesteps = self._get_time_steps(timestep_type, int(y))
+                ans.insert(
+                    len(ans.columns),
+                    y,
+                    total_value[timesteps].sum(axis=1, skipna=False),
+                )
 
         if "mf" in ans.index.names:
             ordered_levels = [str(i) for i in ans.index.names if i != "mf"] + ["mf"]
@@ -761,6 +1036,95 @@ class Scenario:
         ans = self._convert_ts2year(ans)
         ans = self._rename_index(ans)
         return ans
+
+    def _sum_time_steps_per_year(
+        self,
+        series: pd.Series,
+        timestep_column: str,
+        timestep_type: TimestepType,
+        years: list[int],
+    ) -> pd.DataFrame | None:
+        """Sums the values of each row (the index without the time steps) over
+        the time steps of each year, weighted by the time step duration.
+
+        Equivalent to unstacking the time steps and summing the time step columns
+        of each year with ``skipna=False``, i.e., a row that has no value for a
+        time step of a year is NaN in that year. Works directly on the index
+        codes, without building the (rows x time steps) frame.
+
+        :param series: The values, with a MultiIndex that contains the time steps.
+        :param timestep_column: The name of the time step level.
+        :param timestep_type: The type of the time steps (operational or storage).
+        :param years: The year time steps to sum over.
+        :return: The (rows x years) totals, sorted by the rows, or None if the
+            time steps of the years overlap or repeat, in which case the caller
+            must unstack the time steps instead.
+        """
+        index = cast(pd.MultiIndex, series.index)
+        ts_pos = list(index.names).index(timestep_column)
+        row_positions = [i for i in range(index.nlevels) if i != ts_pos]
+        codes = [np.asarray(level_codes) for level_codes in index.codes]
+        row_dims = [len(index.levels[i]) for i in row_positions]
+        if (
+            not row_positions
+            or any((level_codes < 0).any() for level_codes in codes)
+            or math.prod(row_dims) >= 2**62
+        ):
+            return None
+
+        ts_level = index.levels[ts_pos]
+        year_of_ts = np.full(len(ts_level), -1, dtype=np.int64)
+        n_ts_per_year = np.empty(len(years), dtype=np.int64)
+        for year_pos, year in enumerate(years):
+            time_steps = self._get_time_steps(timestep_type, int(year))
+            if time_steps.duplicated().any():
+                return None
+            ts_positions = ts_level.get_indexer(pd.Index(time_steps))
+            # time steps without any value make the year NaN for every row
+            ts_positions = ts_positions[ts_positions >= 0]
+            if (year_of_ts[ts_positions] >= 0).any():
+                return None
+            year_of_ts[ts_positions] = year_pos
+            n_ts_per_year[year_pos] = len(time_steps)
+        duration_of_ts = (
+            self._get_timestep_duration(timestep_type)
+            .reindex(ts_level)
+            .to_numpy(dtype=float)
+        )
+
+        row_keys = np.ravel_multi_index([codes[i] for i in row_positions], row_dims)
+        row_ids, unique_row_keys = pd.factorize(row_keys, sort=True)
+        ts_codes = codes[ts_pos]
+        year_of_value = year_of_ts[ts_codes]
+        in_years = year_of_value >= 0
+        bins = row_ids[in_years] * len(years) + year_of_value[in_years]
+        n_bins = len(unique_row_keys) * len(years)
+        weighted_values = (
+            series.to_numpy(dtype=float)[in_years] * duration_of_ts[ts_codes[in_years]]
+        )
+        sums = np.bincount(bins, weights=weighted_values, minlength=n_bins)
+        counts = np.bincount(bins, minlength=n_bins)
+        totals = np.where(
+            counts == np.tile(n_ts_per_year, len(unique_row_keys)), sums, np.nan
+        )
+
+        row_codes = np.unravel_index(unique_row_keys, row_dims)
+        row_names = [index.names[i] for i in row_positions]
+        if len(row_positions) == 1:
+            row_index: pd.Index = index.levels[row_positions[0]].take(row_codes[0])
+            row_index.name = row_names[0]
+        else:
+            row_index = pd.MultiIndex(
+                # the pandas stubs do not accept Index levels or numpy codes
+                levels=cast(Any, [index.levels[i] for i in row_positions]),
+                codes=cast(Any, row_codes),
+                names=row_names,
+            ).remove_unused_levels()
+        return pd.DataFrame(
+            totals.reshape(len(unique_row_keys), len(years)),
+            index=row_index,
+            columns=pd.Index(years),
+        ).sort_index()
 
     def get_dual(
         self,
@@ -952,7 +1316,6 @@ class Scenario:
 
     def _convert_ts2year(self, df: FrameOrSeries) -> FrameOrSeries:
         """Converts the yearly ts column to the corresponding year."""
-        df = df.copy()
         if isinstance(df, pd.Series):
             year_index = df.index
         else:
@@ -963,14 +1326,11 @@ class Scenario:
         )
         ry = self.system.reference_year
         del_y = self.system.interval_between_years
-        years = [ry + int(i) * del_y for i in year_index]
-        if isinstance(df, pd.Series):
-            df.index = years
-            df.index.name = year_index.name
-        else:
-            df.columns = years
-            df.columns.name = year_index.name
-        return df
+        years = pd.Index(
+            [ry + int(i) * del_y for i in year_index], name=year_index.name
+        )
+        # with copy-on-write, set_axis does not copy the values
+        return df.set_axis(years, axis=0 if isinstance(df, pd.Series) else 1)
 
     def _convert_year2ts(self, year: int) -> int:
         """Converts the year to the corresponding time step."""
@@ -1002,12 +1362,11 @@ class Scenario:
         if isinstance(df, pd.Series) and df.index.name == "scalar":
             return df.reset_index(drop=True)
         map = self.analysis.header_data_inputs
-        df = df.copy()
         renamed_index = [
             map[str(idx)] if idx in map.keys() else idx for idx in df.index.names
         ]
-        df.index.names = renamed_index
-        return df
+        # with copy-on-write, set_axis does not copy the (possibly huge) values
+        return df.set_axis(df.index.set_names(renamed_index), axis=0)
 
     def _combine_dataseries(
         self,
