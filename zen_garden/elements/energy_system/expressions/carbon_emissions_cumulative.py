@@ -16,6 +16,7 @@ class CarbonEmissionsCumulative(GenericExpression):
     """Cumulative emissions before and within the modeled horizon."""
 
     name = "carbon_emissions_cumulative"
+    type = "energy_system"
     doc = r"""Cumulative emissions through the current planning period.
 
     .. math::

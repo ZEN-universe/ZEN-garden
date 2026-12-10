@@ -19,6 +19,7 @@ class RelationTechnologyLocation(GenericRelationSet):
     """Locations at which each technology can be constructed."""
 
     name = "relation_technology_location"
+    type = "technology"
     dimensions = (SetTechnologies, SetLocation)
 
     @classmethod

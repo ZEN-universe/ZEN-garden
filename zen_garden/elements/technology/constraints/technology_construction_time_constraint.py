@@ -19,6 +19,7 @@ class TechnologyConstructionTimeConstraint(GenericConstraint):
     """Link capacity additions to investments using construction lead time."""
 
     name = "constraint_technology_construction_time"
+    type = "technology"
     indices = ("set_technologies", "set_location", "set_years")
     masks = (CapacityAdditionEligibleMask,)
 

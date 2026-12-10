@@ -13,6 +13,7 @@ class AnnualImportExportEmissions(GenericExpression):
     """Aggregate carrier-trading emissions over carriers, nodes, and hours."""
 
     name = "annual_import_export_emissions"
+    type = "carrier"
     unit_category = {"emissions": 1}
     indices = ("set_years",)
     dependencies = (CarbonEmissionsCarrier,)

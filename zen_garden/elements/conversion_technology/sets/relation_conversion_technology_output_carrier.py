@@ -9,6 +9,7 @@ class RelationConversionTechnologyOutputCarrier(GenericRelationSet):
     """Output carriers belonging to each conversion technology."""
 
     name = "relation_conversion_technology_output_carrier"
+    type = "conversion_technology"
     dimensions = (SetConversionTechnologies, SetCarriers)
     apply_by_default = False
 

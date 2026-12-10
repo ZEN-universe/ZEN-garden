@@ -15,6 +15,7 @@ class TechnologyCapacityLimitNotReachedConstraint(GenericConstraint):
     """Limit capacity where existing assets remain below a finite limit."""
 
     name = "constraint_technology_capacity_limit_not_reached"
+    type = "technology"
     indices = ("set_technologies", "set_location", "set_years")
     masks = (CapacityAvailableMask,)
 

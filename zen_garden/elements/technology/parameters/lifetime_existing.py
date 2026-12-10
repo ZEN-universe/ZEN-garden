@@ -9,6 +9,7 @@ class LifetimeExisting(GenericParameter):
     """Parameter specifying the remaining lifetime of an existing technology."""
 
     name = "lifetime_existing"
+    type = "technology"
     symbol = r"L^{\mathrm{ex}}_{h,v}"
     indices = ("set_technologies", "set_location", "set_existing_capacity_ids")
     doc = "Parameter which specifies the remaining lifetime of an existing technology."

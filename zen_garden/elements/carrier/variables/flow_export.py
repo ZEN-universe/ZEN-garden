@@ -7,6 +7,7 @@ class FlowExport(GenericVariable):
     """Variable for export flow."""
 
     name = "flow_export"
+    type = "carrier"
     symbol = r"F^{\mathrm{exp}}_{c,n,t}"
     indices = [
         "set_carriers",

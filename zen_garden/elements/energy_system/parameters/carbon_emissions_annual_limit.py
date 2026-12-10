@@ -5,6 +5,7 @@ class CarbonEmissionsAnnualLimit(GenericParameter):
     """Annual carbon emissions limit."""
 
     name = "carbon_emissions_annual_limit"
+    type = "energy_system"
     symbol = r"\overline{m}_{y}"
     indices = ("set_years",)
     doc = "Parameter which specifies the total limit on carbon emissions."

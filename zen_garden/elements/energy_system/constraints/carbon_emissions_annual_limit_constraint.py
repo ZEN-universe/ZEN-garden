@@ -14,6 +14,7 @@ class CarbonEmissionsAnnualLimitConstraint(GenericConstraint):
     """Carbon Emissions Annual Limit."""
 
     name = "constraint_carbon_emissions_annual_limit"
+    type = "energy_system"
     doc = r"""Limit annual emissions using only variable and parameter symbols.
 
     .. math::

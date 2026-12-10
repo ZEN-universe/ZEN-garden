@@ -5,6 +5,7 @@ class AvailabilityExport(GenericParameter):
     """Parameter which specifies the availability of carrier export."""
 
     name = "availability_export"
+    type = "carrier"
     symbol = r"a^{\mathrm{exp}}_{c,n,t}"
     indices = (
         "set_carriers",

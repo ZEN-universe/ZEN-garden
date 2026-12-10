@@ -7,6 +7,7 @@ class CarbonEmissionsAnnualOvershoot(GenericVariable):
     """Variable for annual carbon emissions overshoot."""
 
     name = "carbon_emissions_annual_overshoot"
+    type = "energy_system"
     symbol = r"M^{\mathrm{ann,over}}_{y}"
     indices = ["set_years"]
     doc = "Overshoot of the annual carbon emissions limit of energy system."

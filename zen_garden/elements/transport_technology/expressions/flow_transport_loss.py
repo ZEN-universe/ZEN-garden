@@ -13,6 +13,7 @@ class FlowTransportLoss(GenericExpression):
     """Carrier flow lost along finite transport routes."""
 
     name = "flow_transport_loss"
+    type = "transport_technology"
     doc = r"""Hourly carrier flow lost along a transport edge.
 
     .. math::

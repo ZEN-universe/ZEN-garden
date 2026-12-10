@@ -9,6 +9,7 @@ class TotalCarbonEmissions(GenericExpression):
     """Cumulative carbon emissions selected at the final modeled year."""
 
     name = "total_carbon_emissions"
+    type = "energy_system"
     unit_category = {"emissions": 1}
     indices = ()
     doc = (

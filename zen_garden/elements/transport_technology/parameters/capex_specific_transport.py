@@ -9,6 +9,7 @@ class CapexSpecificTransport(GenericParameter):
     """Capex per capacity unit."""
 
     name = "capex_specific_transport"
+    type = "transport_technology"
     symbol = r"\kappa^{\mathrm{cap,fixed}}_{h,y}"
     indices = ("set_transport_technologies", "set_edges", "set_years")
     doc = "Capex per unit for transport technologies."

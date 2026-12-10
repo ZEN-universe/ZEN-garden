@@ -13,6 +13,7 @@ class AnnualTechnologyEmissions(GenericExpression):
     """Aggregate technology emissions over technologies, locations, and hours."""
 
     name = "annual_technology_emissions"
+    type = "technology"
     unit_category = {"emissions": 1}
     indices = ("set_years",)
     dependencies = (CarbonEmissionsTechnology,)

@@ -13,6 +13,7 @@ class AnnualVariableOpex(GenericExpression):
     """Weight and sum variable OPEX over representative hours."""
 
     name = "annual_variable_opex"
+    type = "technology"
     unit_category = {"money": 1}
     indices = ("set_technologies", "set_location", "set_years")
     dependencies = (CostOpexVariable,)

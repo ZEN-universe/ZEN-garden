@@ -13,6 +13,7 @@ class TechnologyMinCapacityAdditionConstraint(GenericConstraint):
     """Technology Min Capacity Addition."""
 
     name = "constraint_technology_min_capacity_addition"
+    type = "technology"
     indices = ("set_technologies", "set_location", "set_years")
     masks = (CapacityAdditionEligibleMask,)
 

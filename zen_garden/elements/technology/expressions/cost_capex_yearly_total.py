@@ -9,6 +9,7 @@ class CostCapexYearlyTotal(GenericExpression):
     """Total annual power- and energy-capacity CAPEX."""
 
     name = "cost_capex_yearly_total"
+    type = "technology"
     doc = r"""Total annualized power- and storage-energy CAPEX.
 
     .. math::

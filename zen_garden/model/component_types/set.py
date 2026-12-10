@@ -17,6 +17,7 @@ class GenericDomainSet(GenericComponent, ABC):
     """Declarative specification for one independent model domain."""
 
     name: ClassVar[str]
+    type: ClassVar[str]
     symbol: ClassVar[str]
     doc: ClassVar[str]
     subset_of: ClassVar[type[GenericDomainSet] | None] = None

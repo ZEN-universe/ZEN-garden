@@ -10,6 +10,7 @@ class RelationTechnologyCapacityType(GenericRelationSet):
     """Meaningful capacity categories for each technology."""
 
     name = "relation_technology_capacity_type"
+    type = "technology"
     dimensions = (SetTechnologies, SetCapacityTypes)
 
     @classmethod

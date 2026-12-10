@@ -49,6 +49,7 @@ class GenericParameter(GenericComponent, ABC):
     """
 
     name: ClassVar[str]
+    type: ClassVar[str]
     symbol: ClassVar[str]
     indices: ClassVar[tuple[str, ...]]
     doc: ClassVar[str]

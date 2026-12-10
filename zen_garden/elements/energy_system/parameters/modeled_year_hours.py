@@ -5,6 +5,7 @@ class ModeledYearHours(GenericParameter):
     """Number of operational hours represented by a modeled year."""
 
     name = "modeled_year_hours"
+    type = "energy_system"
     symbol = r"T^{\mathrm{model}}"
     indices = ()
     doc = "Number of operational hours represented by a modeled year."

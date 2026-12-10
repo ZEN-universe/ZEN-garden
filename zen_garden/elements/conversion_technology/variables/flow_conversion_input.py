@@ -23,6 +23,7 @@ class FlowConversionInput(GenericVariable):
     """Variable for carrier input of conversion technologies."""
 
     name = "flow_conversion_input"
+    type = "conversion_technology"
     symbol = r"F^{\mathrm{conv,in}}_{h,c^{\mathrm{in}},n,t}"
     indices = [
         "set_conversion_technologies",

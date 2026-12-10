@@ -18,6 +18,7 @@ class CostCapexOvernight(GenericExpression):
     """Overnight capacity-addition cost across all technology types."""
 
     name = "cost_capex_overnight"
+    type = "technology"
     doc = r"""Overnight power-capacity investment cost.
 
     .. math::

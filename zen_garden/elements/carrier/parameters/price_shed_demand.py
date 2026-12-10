@@ -5,6 +5,7 @@ class PriceShedDemand(GenericParameter):
     """Parameter which specifies the price of shed demand."""
 
     name = "price_shed_demand"
+    type = "carrier"
     symbol = r"\pi^{\mathrm{shed}}_{c}"
     indices = ("set_carriers",)
     doc = "Parameter which specifies the price to shed demand."

@@ -13,6 +13,7 @@ class TechnologyOnOffCapacityHelperConstraint(GenericConstraint):
     """Limit the on/off capacity helper by the active binary state."""
 
     name = "constraint_technology_on_off_capacity_helper"
+    type = "technology"
     indices = (
         "set_technologies",
         "set_location",

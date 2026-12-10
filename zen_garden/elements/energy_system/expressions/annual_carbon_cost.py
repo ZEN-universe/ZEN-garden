@@ -27,6 +27,7 @@ class AnnualCarbonCost(GenericExpression):
     """Combine emissions prices and configured overshoot penalties."""
 
     name = "annual_carbon_cost"
+    type = "energy_system"
     unit_category = {"money": 1}
     indices = ("set_years",)
     dependencies = (CarbonEmissionsAnnual,)

@@ -7,6 +7,7 @@ class RelationTechnologyReferenceCarrier(GenericRelationSet):
     """Reference carrier belonging to each technology."""
 
     name = "relation_technology_reference_carrier"
+    type = "technology"
     dimensions = (SetTechnologies, SetCarriers)
     apply_by_default = False
 

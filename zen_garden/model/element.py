@@ -29,10 +29,6 @@ class Element:
     name: str = "Element"
     label: str = "set_elements"
     raw_time_series: dict[str, pd.Series | pd.DataFrame | None]
-    own_parameters: ClassVar[list[type["GenericParameter"]]] = []
-    parameters: ClassVar[list[type["GenericParameter"]]] = []
-    own_sets: ClassVar[list["SetDeclaration"]] = []
-    sets: ClassVar[list["SetDeclaration"]] = []
     # If False, this type's model components are only built when at least one
     # element of it is configured (see ModelConstructor.has_elements). Mandatory
     # types are referenced unconditionally by others (e.g. the carrier balance).
@@ -63,7 +59,6 @@ class Element:
         element_name: str,
         model_schema: "ModelSchema",
         network_topology: "NetworkTopology",
-        element_registry: "ElementRegistry",
         unit_converter: "UnitConverter",
         dataset_path_resolver: "DatasetPathResolver",
         scenario_dict: "ScenarioDict",

@@ -11,6 +11,7 @@ class TotalCost(GenericExpression):
     """Net present cost summed explicitly over all modeled years."""
 
     name = "total_cost"
+    type = "energy_system"
     unit_category = {"money": 1}
     indices = ()
     discounted_annual_formula = cleandoc(

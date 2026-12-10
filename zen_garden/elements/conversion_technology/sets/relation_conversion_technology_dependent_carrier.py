@@ -9,6 +9,7 @@ class RelationConversionTechnologyDependentCarrier(GenericRelationSet):
     """Dependent carriers belonging to each conversion technology."""
 
     name = "relation_conversion_technology_dependent_carrier"
+    type = "conversion_technology"
     dimensions = (SetConversionTechnologies, SetCarriers)
     apply_by_default = False
 

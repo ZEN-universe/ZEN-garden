@@ -8,6 +8,7 @@ class CostCarrierTotal(GenericExpression):
     """Annual carrier trading and demand-shedding cost."""
 
     name = "cost_carrier_total"
+    type = "carrier"
     doc = r"""Annual carrier-trading and demand-shedding cost.
 
     .. math::

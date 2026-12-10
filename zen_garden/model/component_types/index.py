@@ -7,6 +7,7 @@ class GenericIndex:
     """Describe a structural model dimension used to construct custom sets."""
 
     name: ClassVar[str]
+    type: ClassVar[str]
     symbol: ClassVar[str]
     doc: ClassVar[str]
     index_set: ClassVar[str | None] = None

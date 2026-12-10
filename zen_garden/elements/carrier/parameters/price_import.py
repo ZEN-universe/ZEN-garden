@@ -5,6 +5,7 @@ class PriceImport(GenericParameter):
     """Parameter which specifies the price of carrier import."""
 
     name = "price_import"
+    type = "carrier"
     symbol = r"\pi^{\mathrm{imp}}_{c,n,t}"
     indices = (
         "set_carriers",

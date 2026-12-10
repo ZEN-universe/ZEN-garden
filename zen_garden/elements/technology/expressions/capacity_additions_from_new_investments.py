@@ -16,6 +16,7 @@ class CapacityAdditionsFromNewInvestments(GenericExpression):
     """Map modeled investment decisions to their commissioning years."""
 
     name = "capacity_additions_from_new_investments"
+    type = "technology"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = ("set_technologies", "set_location", "set_years")
 

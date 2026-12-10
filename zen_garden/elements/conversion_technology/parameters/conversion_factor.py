@@ -13,6 +13,7 @@ class ConversionFactor(GenericParameter):
     """Conversion factor."""
 
     name = "conversion_factor"
+    type = "conversion_technology"
     symbol = r"\eta^{\mathrm{conv}}_{h,c,t}"
     indices = (
         "set_conversion_technologies",

@@ -11,6 +11,7 @@ class CarbonEmissionsBudgetConstraint(GenericConstraint):
     """Carbon Emissions Budget."""
 
     name = "constraint_carbon_emissions_budget"
+    type = "energy_system"
     doc = r"""Limit emissions counted through the end of the modeled horizon.
 
     .. math::

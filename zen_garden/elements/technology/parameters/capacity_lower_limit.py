@@ -5,6 +5,7 @@ class CapacityLowerLimit(GenericParameter):
     """Lower capacity limit of technologies."""
 
     name = "capacity_lower_limit"
+    type = "technology"
     symbol = r"\underline{k}_{h,p,y}"
     indices = ("set_technologies", "set_location", "set_years")
     doc = "Parameter which specifies the capacity lower limit of technologies."

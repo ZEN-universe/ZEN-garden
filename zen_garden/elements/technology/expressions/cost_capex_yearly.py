@@ -15,6 +15,7 @@ class CostCapexYearly(GenericExpression):
     """Annualized CAPEX from existing and modeled capacity."""
 
     name = "cost_capex_yearly"
+    type = "technology"
     doc = r"""Annualized power-capacity investment cost.
 
     .. math::

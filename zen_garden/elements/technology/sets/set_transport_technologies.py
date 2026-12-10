@@ -4,6 +4,7 @@ from zen_garden.model.component_types.set import GenericDomainSet
 
 class SetTransportTechnologies(GenericDomainSet):
     name = "set_transport_technologies"
+    type = "technology"
     symbol = r"h \in \mathcal{H}^{\mathrm{trans}}"
     doc = "Set of transport technologies."
     subset_of = SetTechnologies

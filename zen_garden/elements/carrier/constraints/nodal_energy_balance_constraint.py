@@ -9,6 +9,7 @@ class NodalEnergyBalanceConstraint(GenericConstraint):
     """Balance net carrier supply and demand at every node and time step."""
 
     name = "constraint_nodal_energy_balance"
+    type = "carrier"
     indices = (
         "set_carriers",
         "set_nodes",

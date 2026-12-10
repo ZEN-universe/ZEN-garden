@@ -12,6 +12,7 @@ class TechnologyOnOffOperationUpperBoundConstraint(GenericConstraint):
     """Limit technology activity to capacity while switched on."""
 
     name = "constraint_technology_on_off_operation_upper_bound"
+    type = "technology"
     indices = (
         "set_technologies",
         "set_location",

@@ -15,6 +15,7 @@ class CapacityFactorConversionConstraint(GenericConstraint):
     """Capacity Factor Conversion."""
 
     name = "constraint_capacity_factor_conversion"
+    type = "conversion_technology"
     indices = (
         "set_conversion_technologies",
         "set_nodes",

@@ -10,6 +10,7 @@ class CostOpexYearly(GenericExpression):
     """Annual fixed and variable operating cost by technology and location."""
 
     name = "cost_opex_yearly"
+    type = "technology"
     doc = r"""Annual fixed and variable operating cost.
 
     .. math::

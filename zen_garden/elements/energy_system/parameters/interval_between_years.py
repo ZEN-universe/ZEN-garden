@@ -5,6 +5,7 @@ class IntervalBetweenYears(GenericParameter):
     """Number of calendar years represented by one planning period."""
 
     name = "interval_between_years"
+    type = "energy_system"
     symbol = r"\Delta y"
     indices = ()
     doc = "Number of calendar years represented by one planning period."

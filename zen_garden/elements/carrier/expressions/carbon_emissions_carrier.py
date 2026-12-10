@@ -13,6 +13,7 @@ class CarbonEmissionsCarrier(GenericExpression):
     """Hourly carrier emissions from imports minus exported emissions."""
 
     name = "carbon_emissions_carrier"
+    type = "carrier"
     doc = r"""Hourly emissions from carrier imports and exports.
 
     .. math::

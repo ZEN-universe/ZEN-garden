@@ -25,6 +25,7 @@ class GenericConstraint(GenericComponent, ABC):
     """
 
     name: ClassVar[str]
+    type: ClassVar[str]
     doc: ClassVar[str]
     indices: ClassVar[tuple[str, ...]]
     masks: ClassVar[tuple[type["GenericMask"], ...]] = ()

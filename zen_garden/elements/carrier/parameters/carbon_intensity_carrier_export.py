@@ -5,6 +5,7 @@ class CarbonIntensityCarrierExport(GenericParameter):
     """Parameter which specifies the carbon intensity of carrier export."""
 
     name = "carbon_intensity_carrier_export"
+    type = "carrier"
     symbol = r"\varepsilon^{\mathrm{exp}}_{c,y}"
     indices = ("set_carriers", "set_nodes", "set_years")
     doc = (

@@ -5,6 +5,7 @@ class SetRepresentativeHoursStorage(GenericDomainSet):
     """Canonical domain of storage representative hours."""
 
     name = "set_representative_hours_storage"
+    type = "energy_system"
     symbol = r"\tilde{r} \in \widetilde{\mathcal{R}}_{y}"
     doc = "Set of representative storage hours used to track storage levels."
 

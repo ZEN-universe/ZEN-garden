@@ -25,6 +25,7 @@ class TechnologyDiffusionLimitTotalConstraint(GenericConstraint):
     """Limit aggregate additions without counting cross-location spillovers twice."""
 
     name = "constraint_technology_diffusion_limit_total"
+    type = "technology"
     indices = ("set_technologies", "set_years")
 
     @classmethod

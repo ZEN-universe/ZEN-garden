@@ -18,6 +18,7 @@ class CarrierConversionConstraint(GenericConstraint):
     """Couple dependent-carrier flows to conversion reference flow."""
 
     name = "constraint_carrier_conversion"
+    type = "conversion_technology"
     indices = (
         "set_conversion_technologies",
         "set_carriers",

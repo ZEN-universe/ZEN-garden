@@ -13,6 +13,7 @@ class CarbonEmissionsBudgetOvershootConstraint(GenericConstraint):
     """Carbon Emissions Budget Overshoot."""
 
     name = "constraint_carbon_emissions_budget_overshoot"
+    type = "energy_system"
     indices = ("set_years",)
 
     @classmethod

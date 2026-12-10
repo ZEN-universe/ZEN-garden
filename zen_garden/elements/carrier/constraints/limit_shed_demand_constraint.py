@@ -10,6 +10,7 @@ class LimitShedDemandConstraint(GenericConstraint):
     """Limit shedding to demand, or to zero when shedding is disabled."""
 
     name = "constraint_limit_shed_demand"
+    type = "carrier"
     indices = (
         "set_carriers",
         "set_nodes",

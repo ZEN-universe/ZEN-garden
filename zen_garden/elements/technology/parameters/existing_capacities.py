@@ -17,6 +17,7 @@ class ExistingCapacities(GenericParameter):
     """
 
     name = "existing_capacities"
+    type = "technology"
     symbol = r"k^{\mathrm{existing}}_{h,q,p,y}"
     indices = ("set_technologies", "set_location", "set_years")
     doc = (

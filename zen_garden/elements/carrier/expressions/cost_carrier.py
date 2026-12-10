@@ -9,6 +9,7 @@ class CostCarrier(GenericExpression):
     """Hourly net cost of importing and exporting carriers."""
 
     name = "cost_carrier"
+    type = "carrier"
     doc = r"""Hourly carrier-trading cost.
 
     .. math::

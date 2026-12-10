@@ -5,6 +5,7 @@ class OpexSpecificVariable(GenericParameter):
     """Variable specific opex."""
 
     name = "opex_specific_variable"
+    type = "technology"
     symbol = r"\kappa^{\mathrm{op,var}}_{h,y}"
     indices = (
         "set_technologies",

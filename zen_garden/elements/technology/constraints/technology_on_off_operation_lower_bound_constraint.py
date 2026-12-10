@@ -13,6 +13,7 @@ class TechnologyOnOffOperationLowerBoundConstraint(GenericConstraint):
     """Enforce minimum load while a technology is switched on."""
 
     name = "constraint_technology_on_off_operation_lower_bound"
+    type = "technology"
     indices = (
         "set_technologies",
         "set_location",

@@ -9,6 +9,7 @@ class RelationTechnologyExistingCapacity(GenericRelationSet):
     """Existing-capacity identifiers belonging to each technology."""
 
     name = "relation_technology_existing_capacity"
+    type = "technology"
     dimensions = (SetTechnologies, SetExistingCapacityIds)
 
     @classmethod

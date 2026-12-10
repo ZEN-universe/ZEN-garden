@@ -7,6 +7,7 @@ class FlowImport(GenericVariable):
     """Variable for import flow."""
 
     name = "flow_import"
+    type = "carrier"
     symbol = r"F^{\mathrm{imp}}_{c,n,t}"
     indices = [
         "set_carriers",

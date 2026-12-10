@@ -26,6 +26,7 @@ class GenericVariable(GenericComponent, ABC):
     """Abstract base class for variables in ZEN-garden."""
 
     name: ClassVar[str]
+    type: ClassVar[str]
     symbol: ClassVar[str]
     indices: ClassVar[Sequence[str]]
     doc: ClassVar[str]

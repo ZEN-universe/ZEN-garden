@@ -5,6 +5,7 @@ class CapacityInvestmentExisting(GenericParameter):
     """Parameter specifying the size of the previously invested capacities."""
 
     name = "capacity_investment_existing"
+    type = "technology"
     symbol = r"k^{\mathrm{ex,inv}}_{h,p,v}"
     indices = (
         "set_technologies",

@@ -14,6 +14,7 @@ class TechnologyOnOffCapacityHelperLowerBoundConstraint(GenericConstraint):
     """Apply the lower McCormick bound to the on/off capacity helper."""
 
     name = "constraint_technology_on_off_capacity_helper_lower_bound"
+    type = "technology"
     indices = (
         "set_technologies",
         "set_location",

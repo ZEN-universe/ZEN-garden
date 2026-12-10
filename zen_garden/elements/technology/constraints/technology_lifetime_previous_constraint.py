@@ -11,6 +11,7 @@ class TechnologyLifetimePreviousConstraint(GenericConstraint):
     """Define capacity before additions made in the current year."""
 
     name = "constraint_technology_lifetime_previous"
+    type = "technology"
     doc = r"""Keep beginning-of-year power capacity non-negative.
 
     .. math::

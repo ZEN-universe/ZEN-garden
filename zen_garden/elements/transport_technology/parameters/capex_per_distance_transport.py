@@ -11,6 +11,7 @@ class CapexPerDistanceTransport(GenericParameter):
     """Capex per distance."""
 
     name = "capex_per_distance_transport"
+    type = "transport_technology"
     symbol = r"\kappa^{\mathrm{cap,dist}}_{h,e,y}"
     indices = ("set_transport_technologies", "set_edges", "set_years")
     doc = "Capex per distance for transport technologies."

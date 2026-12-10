@@ -21,6 +21,7 @@ class NodalTransportInflow(GenericExpression):
     """Aggregate incoming transport flow after losses."""
 
     name = "nodal_transport_inflow"
+    type = "carrier"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
         "set_carriers",

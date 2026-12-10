@@ -26,6 +26,7 @@ class MinimumFullLoadHoursConstraint(GenericConstraint):
     """Minimum Full Load Hours."""
 
     name = "constraint_minimum_full_load_hours"
+    type = "conversion_technology"
     indices = (
         "set_conversion_technologies",
         "set_nodes",

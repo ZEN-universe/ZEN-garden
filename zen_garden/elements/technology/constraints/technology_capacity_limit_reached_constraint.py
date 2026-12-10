@@ -15,6 +15,7 @@ class TechnologyCapacityLimitReachedConstraint(GenericConstraint):
     """Prevent additions where existing capacity already reaches the limit."""
 
     name = "constraint_technology_capacity_limit_reached"
+    type = "technology"
     indices = ("set_technologies", "set_location", "set_years")
     masks = (CapacityAdditionEligibleMask,)
 

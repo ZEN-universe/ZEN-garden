@@ -5,6 +5,7 @@ class SetHours(GenericDomainSet):
     """Unaggregated within-year input hours."""
 
     name = "set_hours"
+    type = "energy_system"
     symbol = r"b \in \mathcal{B}"
     doc = "Set of base timesteps (hours)."
 

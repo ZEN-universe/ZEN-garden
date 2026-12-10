@@ -5,6 +5,7 @@ class AvailabilityImportYearly(GenericParameter):
     """Parameter which specifies the yearly availability of carrier import."""
 
     name = "availability_import_yearly"
+    type = "carrier"
     symbol = r"a^{\mathrm{imp,yr}}_{c,n,y}"
     indices = ("set_carriers", "set_nodes", "set_years")
     doc = (

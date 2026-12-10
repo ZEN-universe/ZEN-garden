@@ -5,6 +5,7 @@ class PriceCarbonEmissions(GenericParameter):
     """Yearly carbon price."""
 
     name = "price_carbon_emissions"
+    type = "energy_system"
     symbol = r"\pi^{\mathrm{CO_2}}_{y}"
     indices = ("set_years",)
     doc = "Parameter which specifies the yearly carbon price."

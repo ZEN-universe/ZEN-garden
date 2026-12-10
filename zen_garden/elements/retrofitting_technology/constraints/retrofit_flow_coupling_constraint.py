@@ -14,6 +14,7 @@ class RetrofitFlowCouplingConstraint(GenericConstraint):
     """Limit retrofit activity by the activity of its base technology."""
 
     name = "constraint_retrofit_flow_coupling"
+    type = "retrofitting_technology"
     indices = (
         "set_conversion_technologies",
         "set_nodes",

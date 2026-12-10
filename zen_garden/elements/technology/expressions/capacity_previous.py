@@ -8,6 +8,7 @@ class CapacityPrevious(GenericExpression):
     """Installed capacity before additions made in the current year."""
 
     name = "capacity_previous"
+    type = "technology"
     doc = r"""Installed power capacity before current-year additions.
 
     .. math::

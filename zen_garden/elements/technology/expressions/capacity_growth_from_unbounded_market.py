@@ -18,6 +18,7 @@ class CapacityGrowthFromUnboundedMarket(GenericExpression):
     """Capacity growth supported by peers serving the same reference carrier."""
 
     name = "capacity_growth_from_unbounded_market"
+    type = "technology"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = ("set_technologies", "set_location", "set_years")
     dependencies = (CapacityPrevious,)

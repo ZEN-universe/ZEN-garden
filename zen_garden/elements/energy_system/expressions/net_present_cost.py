@@ -8,6 +8,7 @@ class NetPresentCost(GenericExpression):
     """Discounted system cost assigned to each modeled year."""
 
     name = "net_present_cost"
+    type = "energy_system"
     doc = r"""Discounted annual system cost, expanded to variables and parameters.
 
     .. math::

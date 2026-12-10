@@ -5,6 +5,7 @@ class CarbonEmissionsCumulativeExisting(GenericParameter):
     """Previous cumulative carbon emissions."""
 
     name = "carbon_emissions_cumulative_existing"
+    type = "energy_system"
     symbol = r"m^{\mathrm{cum}}_{0}"
     indices = ()
     doc = "Parameter which specifies the total previous carbon emissions."

@@ -8,6 +8,7 @@ class CarbonEmissionsCarrierTotal(GenericExpression):
     """Annual emissions caused by carrier imports and exports."""
 
     name = "carbon_emissions_carrier_total"
+    type = "carrier"
     doc = r"""Annual emissions from carrier imports and exports.
 
     .. math::

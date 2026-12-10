@@ -13,6 +13,7 @@ class AvailabilityExportYearlyConstraint(GenericConstraint):
     """Limit annual exports to their carrier- and node-specific availability."""
 
     name = "constraint_availability_export_yearly"
+    type = "carrier"
     indices = ("set_carriers", "set_nodes", "set_years")
 
     @classmethod

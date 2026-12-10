@@ -3,6 +3,7 @@ from zen_garden.model.component_types.set import GenericDomainSet
 
 class SetYears(GenericDomainSet):
     name = "set_years"
+    type = "energy_system"
     symbol = r"y \in \mathcal{Y}"
     doc = (
         "Set of yearly timesteps within the current foresight horizon. For "

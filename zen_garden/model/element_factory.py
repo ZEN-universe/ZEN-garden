@@ -43,6 +43,7 @@ class ElementFactory:
         label="Instantiate elements (carriers, technologies, energy system)",
         loop="scenario",
     )
+    # TODO: extract data from config (?) on which element`s param/constraints/expressions/variables, sets/masks (?) to add (?)
     def register_elements(self):
         """Instantiate every configured element and register it in the schema."""
         logger.info("\n--- Add elements to model--- \n")

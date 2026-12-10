@@ -22,6 +22,7 @@ class Capacity(GenericVariable):
     """Variable for installed technology capacity."""
 
     name = "capacity"
+    type = "technology"
     symbol = r"K_{h,p,y}"
     indices = ("set_technologies", "set_location", "set_years")
     doc = "Size of installed technology h at location p and period y."

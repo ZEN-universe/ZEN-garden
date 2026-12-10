@@ -19,6 +19,7 @@ class TechnologyLifetimeConstraint(GenericConstraint):
     """Define end-of-year capacity from existing and surviving vintages."""
 
     name = "constraint_technology_lifetime"
+    type = "technology"
     indices = ("set_technologies", "set_location", "set_years")
     masks = (CapacityAvailableMask,)
 

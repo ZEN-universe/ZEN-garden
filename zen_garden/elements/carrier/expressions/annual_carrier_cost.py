@@ -12,6 +12,7 @@ class AnnualCarrierCost(GenericExpression):
     """Aggregate carrier and shedding costs over carriers, nodes, and hours."""
 
     name = "annual_carrier_cost"
+    type = "carrier"
     unit_category = {"money": 1}
     indices = ("set_years",)
     dependencies = (CostCarrier, CostShedDemand)

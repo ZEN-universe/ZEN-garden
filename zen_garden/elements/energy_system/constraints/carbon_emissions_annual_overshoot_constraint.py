@@ -16,6 +16,7 @@ class CarbonEmissionsAnnualOvershootConstraint(GenericConstraint):
     """Carbon Emissions Annual Overshoot."""
 
     name = "constraint_carbon_emissions_annual_overshoot"
+    type = "energy_system"
     indices = ("set_years",)
 
     @classmethod

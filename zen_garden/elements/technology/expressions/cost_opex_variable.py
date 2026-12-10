@@ -31,6 +31,7 @@ class CostOpexVariable(GenericExpression):
     """Hourly variable operating cost for every technology type."""
 
     name = "cost_opex_variable"
+    type = "technology"
     doc = r"""Hourly variable operating cost, expanded by technology type.
 
     .. math::

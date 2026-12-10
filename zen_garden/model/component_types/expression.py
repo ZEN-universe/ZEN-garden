@@ -34,6 +34,7 @@ class GenericExpression(GenericComponent, ABC):
     """
 
     name: ClassVar[str]
+    type: ClassVar[str]
     doc: ClassVar[str]
     indices: ClassVar[tuple[str, ...]]
     unit_category: ClassVar[dict[str, int]]
