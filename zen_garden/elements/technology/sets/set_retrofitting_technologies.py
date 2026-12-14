@@ -6,7 +6,6 @@ from zen_garden.model.component_types.set import GenericDomainSet
 
 class SetRetrofittingTechnologies(GenericDomainSet):
     name = "set_retrofitting_technologies"
-    type = "technology"
     symbol = r"h \in \mathcal{H}^{\mathrm{retro}}"
     doc = "Set of retrofitting technologies."
     subset_of = SetConversionTechnologies

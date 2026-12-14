@@ -5,7 +5,6 @@ class MaxDiffusionRate(GenericParameter):
     """Maximum increase in capacity between investment steps."""
 
     name = "max_diffusion_rate"
-    type = "technology"
     symbol = r"r^{\mathrm{diff}}_{h}"
     indices = ("set_technologies", "set_years")
     doc = (

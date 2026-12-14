@@ -31,7 +31,6 @@ class CarbonEmissionsTechnology(GenericExpression):
     """Hourly operating emissions for every technology type."""
 
     name = "carbon_emissions_technology"
-    type = "technology"
     doc = r"""Hourly operating emissions, expanded by technology type.
 
     .. math::

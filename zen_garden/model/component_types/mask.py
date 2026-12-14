@@ -24,7 +24,6 @@ class GenericMask(GenericComponent, ABC):
     """
 
     name: ClassVar[str]
-    type: ClassVar[str]
     indices: ClassVar[tuple[str, ...]]
     doc: ClassVar[str]
     dependencies: ClassVar[tuple[type["GenericMask"], ...]] = ()

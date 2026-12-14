@@ -16,7 +16,6 @@ class CapacityFactorTransportConstraint(GenericConstraint):
     """Capacity Factor Transport."""
 
     name = "constraint_capacity_factor_transport"
-    type = "transport_technology"
     indices = (
         "set_transport_technologies",
         "set_edges",

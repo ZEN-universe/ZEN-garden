@@ -10,7 +10,6 @@ class TechnologyCapacityLowerLimitConstraint(GenericConstraint):
     """Technology Capacity Lower Limit."""
 
     name = "constraint_technology_capacity_lower_limit"
-    type = "technology"
     indices = ("set_technologies", "set_location", "set_years")
     masks = (CapacityAvailableMask,)
 

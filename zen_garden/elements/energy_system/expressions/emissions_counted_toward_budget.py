@@ -21,7 +21,6 @@ class EmissionsCountedTowardBudget(GenericExpression):
     """Combine cumulative, annual, and budget-overshoot emissions."""
 
     name = "emissions_counted_toward_budget"
-    type = "energy_system"
     unit_category = {"emissions": 1}
     indices = ("set_years",)
     dependencies = (CarbonEmissionsCumulative, CarbonEmissionsAnnual)

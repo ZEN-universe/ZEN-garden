@@ -9,7 +9,6 @@ class CostShedDemand(GenericExpression):
     """Hourly cost of demand shedding where a finite price is configured."""
 
     name = "cost_shed_demand"
-    type = "carrier"
     doc = r"""Hourly demand-shedding cost, zero where shedding is disabled.
 
     .. math::

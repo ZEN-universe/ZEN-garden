@@ -6,7 +6,6 @@ class CostOpexYearlyTotal(GenericExpression):
     """Total annual operating cost across technologies and locations."""
 
     name = "cost_opex_yearly_total"
-    type = "technology"
     doc = r"""Total annual operating cost.
 
     .. math::

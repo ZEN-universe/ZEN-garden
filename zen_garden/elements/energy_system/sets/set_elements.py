@@ -3,7 +3,6 @@ from zen_garden.model.component_types.set import GenericDomainSet
 
 class SetElements(GenericDomainSet):
     name = "set_elements"
-    type = "energy_system"
     symbol = r"a \in \mathcal{A}"
     doc = "Set of elements."
 

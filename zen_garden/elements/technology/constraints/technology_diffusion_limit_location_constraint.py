@@ -28,7 +28,6 @@ class TechnologyDiffusionLimitLocationConstraint(GenericConstraint):
     """Limit additions at each location using available installation knowledge."""
 
     name = "constraint_technology_diffusion_limit"
-    type = "technology"
     indices = ("set_technologies", "set_location", "set_years")
 
     @classmethod

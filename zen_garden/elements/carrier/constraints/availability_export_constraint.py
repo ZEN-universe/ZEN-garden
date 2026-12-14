@@ -9,7 +9,6 @@ class AvailabilityExportConstraint(GenericConstraint):
     """Limit hourly exports to their node- and time-specific availability."""
 
     name = "constraint_availability_export"
-    type = "carrier"
     indices = (
         "set_carriers",
         "set_nodes",

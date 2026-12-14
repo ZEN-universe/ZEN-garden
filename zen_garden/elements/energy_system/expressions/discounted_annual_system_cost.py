@@ -14,7 +14,6 @@ class DiscountedAnnualSystemCost(GenericExpression):
     """Apply intra-period economic discounting to annual system cost."""
 
     name = "discounted_annual_system_cost"
-    type = "energy_system"
     unit_category = {"money": 1}
     indices = ("set_years",)
     dependencies = (CostTotal,)

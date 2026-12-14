@@ -11,7 +11,6 @@ class CarbonEmissionsAnnual(GenericExpression):
     """Annual emissions from technologies and carrier trading."""
 
     name = "carbon_emissions_annual"
-    type = "energy_system"
     doc = r"""Annual emissions from technology operation and carrier trading.
 
     .. math::

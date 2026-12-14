@@ -11,7 +11,6 @@ class TransportLossFactor(GenericParameter):
     """Carrier losses due to transport."""
 
     name = "transport_loss_factor"
-    type = "transport_technology"
     symbol = r"\lambda^{\mathrm{trans}}_{h,e}"
     indices = ("set_transport_technologies", "set_edges")
     doc = "Fractional carrier loss along a transport connection."

@@ -21,7 +21,6 @@ class NodalConversionProduction(GenericExpression):
     """Aggregate conversion output flow by carrier and node."""
 
     name = "nodal_conversion_production"
-    type = "carrier"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
         "set_carriers",

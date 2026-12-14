@@ -8,7 +8,6 @@ class CarbonEmissionsTechnologyTotal(GenericExpression):
     """Total annual technology operating emissions."""
 
     name = "carbon_emissions_technology_total"
-    type = "technology"
     doc = r"""Total annual technology operating emissions.
 
     .. math::

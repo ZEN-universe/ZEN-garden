@@ -19,7 +19,6 @@ class ExistingCapex(GenericParameter):
     """
 
     name = "existing_capex"
-    type = "technology"
     symbol = r"k^{\mathrm{existing,capex}}_{h,p,y}"
     indices = ("set_technologies", "set_location", "set_years")
     doc = "Overnight capital cost associated with existing capacity."

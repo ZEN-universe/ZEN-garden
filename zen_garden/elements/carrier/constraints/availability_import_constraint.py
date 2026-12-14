@@ -9,7 +9,6 @@ class AvailabilityImportConstraint(GenericConstraint):
     """Limit hourly imports to their node- and time-specific availability."""
 
     name = "constraint_availability_import"
-    type = "carrier"
     indices = (
         "set_carriers",
         "set_nodes",

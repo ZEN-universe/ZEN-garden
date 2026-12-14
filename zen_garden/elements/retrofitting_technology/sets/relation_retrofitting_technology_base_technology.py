@@ -11,7 +11,6 @@ class RelationRetrofittingTechnologyBaseTechnology(GenericRelationSet):
     """Base conversion technologies associated with retrofit technologies."""
 
     name = "relation_retrofitting_technology_base_technology"
-    type = "retrofitting_technology"
     dimensions = (SetRetrofittingTechnologies, SetConversionTechnologies)
     apply_by_default = False
 

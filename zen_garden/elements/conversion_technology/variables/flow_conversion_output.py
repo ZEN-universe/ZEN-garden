@@ -13,7 +13,6 @@ class FlowConversionOutput(FlowConversionInput):
     """Variable for carrier output of conversion technologies."""
 
     name = "flow_conversion_output"
-    type = "conversion_technology"
     symbol = r"F^{\mathrm{conv,out}}_{h,c^{\mathrm{out}},n,t}"
     indices = [
         "set_conversion_technologies",

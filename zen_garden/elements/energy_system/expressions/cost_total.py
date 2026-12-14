@@ -15,7 +15,6 @@ class CostTotal(GenericExpression):
     """Total annual system cost from CAPEX, OPEX, carriers, and emissions."""
 
     name = "cost_total"
-    type = "energy_system"
     doc = r"""Total annual system cost, fully expanded to variables and parameters.
 
     .. math::

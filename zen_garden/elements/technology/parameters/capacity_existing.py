@@ -5,7 +5,6 @@ class CapacityExisting(GenericParameter):
     """Parameter which specifies the existing technology size."""
 
     name = "capacity_existing"
-    type = "technology"
     symbol = r"k^{\mathrm{ex}}_{h,p,v}"
     indices = (
         "set_technologies",

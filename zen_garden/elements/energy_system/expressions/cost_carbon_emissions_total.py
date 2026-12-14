@@ -8,7 +8,6 @@ class CostCarbonEmissionsTotal(GenericExpression):
     """Annual carbon-emissions and overshoot cost."""
 
     name = "cost_carbon_emissions_total"
-    type = "energy_system"
     doc = r"""Annual emissions and overshoot cost.
 
     .. math::

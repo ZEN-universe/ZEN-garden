@@ -10,7 +10,6 @@ class TechnologyConstructionTimeOutsideConstraint(GenericConstraint):
     """Prevent investments that commission only after the modeled horizon."""
 
     name = "constraint_technology_construction_time_outside"
-    type = "technology"
     indices = (
         "set_technologies",
         "set_location",
