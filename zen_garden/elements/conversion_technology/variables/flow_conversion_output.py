@@ -14,13 +14,13 @@ class FlowConversionOutput(FlowConversionInput):
 
     name = "flow_conversion_output"
     symbol = r"F^{\mathrm{conv,out}}_{h,c^{\mathrm{out}},n,t}"
-    indices = [
+    indices = (
         "set_conversion_technologies",
         "set_carriers",
         "set_nodes",
         "set_years",
         "set_representative_hours",
-    ]
+    )
     doc = "Carrier output of conversion technologies."
     unit_category = {"energy_quantity": 1, "time": -1}
     index_relations: ClassVar[tuple[type[GenericRelationSet], ...]] = (

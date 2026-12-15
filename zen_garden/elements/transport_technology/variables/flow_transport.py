@@ -11,15 +11,15 @@ class FlowTransport(GenericVariable):
 
     name = "flow_transport"
     symbol = r"F^{\mathrm{trans}}_{h,e,t}"
-    indices = [
+    indices = (
         "set_transport_technologies",
         "set_edges",
         "set_years",
         "set_representative_hours",
-    ]
+    )
     doc = "Carrier flow through a transport technology."
     unit_category = {"energy_quantity": 1, "time": -1}
-    masks = [PowerOperationMask, FiniteTransportRouteMask]
+    masks = (PowerOperationMask, FiniteTransportRouteMask)
     mask_default_value = 0.0
 
     @classmethod

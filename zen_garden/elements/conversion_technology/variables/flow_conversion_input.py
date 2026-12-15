@@ -24,16 +24,16 @@ class FlowConversionInput(GenericVariable):
 
     name = "flow_conversion_input"
     symbol = r"F^{\mathrm{conv,in}}_{h,c^{\mathrm{in}},n,t}"
-    indices = [
+    indices = (
         "set_conversion_technologies",
         "set_carriers",
         "set_nodes",
         "set_years",
         "set_representative_hours",
-    ]
+    )
     doc = "Carrier input of conversion technologies."
     unit_category = {"energy_quantity": 1, "time": -1}
-    masks = [PowerOperationMask]
+    masks = (PowerOperationMask,)
     mask_default_value = 0.0
     index_relations: ClassVar[tuple[type[GenericRelationSet], ...]] = (
         RelationConversionTechnologyInputCarrier,

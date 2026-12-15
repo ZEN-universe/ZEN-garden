@@ -12,19 +12,19 @@ class TechOnVar(GenericVariable):
 
     name = "tech_on_var"
     symbol = r"z^{\mathrm{on}}_{h,p,t}"
-    indices = [
+    indices = (
         "set_technologies",
         "set_location",
         "set_years",
         "set_representative_hours",
-    ]
+    )
     doc = (
         "Binary variable which equals 1 when technology h is switched on at "
         "location p and operational time step t, else 0."
     )
     unit_category = {}
     variable_type: ClassVar[VariableType] = "binary"
-    masks = [PowerOperationMask, OnOffTechnologyMask]
+    masks = (PowerOperationMask, OnOffTechnologyMask)
     mask_default_value = 0.0
 
     @classmethod

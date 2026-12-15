@@ -8,12 +8,12 @@ class CapacityOnOffHelperVar(TechOnVar):
 
     name = "capacity_on_off_helper_var"
     symbol = r"\widehat{K}_{h,p,t}"
-    indices = [
+    indices = (
         "set_technologies",
         "set_location",
         "set_years",
         "set_representative_hours",
-    ]
+    )
     doc = "Product of installed capacity and the technology on/off state."
     unit_category = {"energy_quantity": 1, "time": -1}
     variable_type = "continuous"

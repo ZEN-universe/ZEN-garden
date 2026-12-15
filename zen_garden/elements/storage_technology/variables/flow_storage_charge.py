@@ -10,15 +10,15 @@ class FlowStorageCharge(GenericVariable):
 
     name = "flow_storage_charge"
     symbol = r"F^{\mathrm{ch}}_{h,n,t}"
-    indices = [
+    indices = (
         "set_storage_technologies",
         "set_nodes",
         "set_years",
         "set_representative_hours",
-    ]
+    )
     doc = "Carrier flow into a storage technology."
     unit_category = {"energy_quantity": 1, "time": -1}
-    masks = [PowerOperationMask]
+    masks = (PowerOperationMask,)
     mask_default_value = 0.0
 
     @classmethod

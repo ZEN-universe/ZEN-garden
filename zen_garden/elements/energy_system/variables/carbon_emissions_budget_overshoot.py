@@ -8,7 +8,7 @@ class CarbonEmissionsBudgetOvershoot(GenericVariable):
 
     name = "carbon_emissions_budget_overshoot"
     symbol = r"M^{\mathrm{bud,over}}_{y}"
-    indices = ["set_years"]
+    indices = ("set_years",)
     doc = "Overshoot carbon emissions of energy system at the end of the time horizon."
     unit_category = {"emissions": 1}
 

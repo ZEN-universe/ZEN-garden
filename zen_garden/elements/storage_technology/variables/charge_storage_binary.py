@@ -7,19 +7,19 @@ class ChargeStorageBinary(GenericVariable):
 
     name = "charge_storage_binary"
     symbol = r"z^{\mathrm{ch}}_{h,n,t}"
-    indices = [
+    indices = (
         "set_storage_technologies",
         "set_nodes",
         "set_years",
         "set_representative_hours",
-    ]
+    )
     doc = (
         "Binary variable indicating whether the storage technology is in "
         "charging mode (1) or discharging mode (0)."
     )
     unit_category = {}
     variable_type = "binary"
-    masks = [PowerOperationMask]
+    masks = (PowerOperationMask,)
     mask_default_value = 0.0
 
     @classmethod

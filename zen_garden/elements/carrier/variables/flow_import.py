@@ -8,12 +8,12 @@ class FlowImport(GenericVariable):
 
     name = "flow_import"
     symbol = r"F^{\mathrm{imp}}_{c,n,t}"
-    indices = [
+    indices = (
         "set_carriers",
         "set_nodes",
         "set_years",
         "set_representative_hours",
-    ]
+    )
     doc = "Node- and time-dependent carrier import from the grid."
     unit_category = {"energy_quantity": 1, "time": -1}
 

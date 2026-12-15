@@ -8,11 +8,11 @@ class FlowStorageDischarge(FlowStorageCharge):
 
     name = "flow_storage_discharge"
     symbol = r"F^{\mathrm{dis}}_{h,n,t}"
-    indices = [
+    indices = (
         "set_storage_technologies",
         "set_nodes",
         "set_years",
         "set_representative_hours",
-    ]
+    )
     doc = "Carrier flow discharged from a storage technology."
     unit_category = {"energy_quantity": 1, "time": -1}
