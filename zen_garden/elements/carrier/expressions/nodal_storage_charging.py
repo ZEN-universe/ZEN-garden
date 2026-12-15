@@ -21,6 +21,7 @@ class NodalStorageCharging(GenericExpression):
     """Aggregate charging flow by storage reference carrier and node."""
 
     name = "nodal_storage_charging"
+    symbol = r"F^{\mathrm{ch}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
         "set_carriers",

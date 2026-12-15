@@ -10,6 +10,7 @@ from linopy.variables import Variable
 from zen_garden.model.algebra import normalize_constant
 from zen_garden.model.component_types.building_blocks import (
     HasDefine,
+    HasFormulation,
     HasIndexRelations,
     HasIndices,
     HasMaskDefault,
@@ -34,6 +35,7 @@ class GenericExpression(
     HasUnit,
     HasSymbol,
     HasDefine,
+    HasFormulation,
     GenericComponent,
 ):
     """Base class for reusable linear expressions.

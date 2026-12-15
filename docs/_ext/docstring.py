@@ -404,6 +404,70 @@ class ComponentDocumentation(DocstringDirective):
             return [report]
 
 
+class ComponentFormulation(SphinxDirective):
+    """Render the ``formulation`` of a constraint or expression.
+
+    The formulation is resolved with ``zen_garden.model.notation`` (symbols and
+    subscripts generated from the components, domain clause appended) and
+    shown as a numbered equation under the component's ``doc``::
+
+        .. component_formulation:: zen_garden.elements.storage_technology.constraints.StorageLevelMaxConstraint
+    """
+
+    required_arguments = 1
+
+    def run(self) -> list[nodes.Node]:
+        """Import the component and render its formulation."""
+        from zen_garden.model.component_types.constraint import GenericConstraint
+        from zen_garden.model.notation import render_formulation
+
+        full_name = self.arguments[0]
+        module_name, _, obj_name = full_name.rpartition(".")
+        try:
+            component = getattr(importlib.import_module(module_name), obj_name)
+            if not getattr(component, "formulation", None):
+                raise ValueError("the selected component has no formulation")
+            latex = render_formulation(component)
+            source = inspect.getsourcefile(component)
+            if source is not None:
+                self.env.note_dependency(source)
+            label = (
+                f"component-{DocstringDirective.make_label_component(component.name)}"
+            )
+            lines = [
+                component.doc,
+                "",
+                ".. math::",
+                f"   :label: {label}",
+                "",
+                f"   {latex}",
+            ]
+            content = StringList(lines, source=source or full_name)
+            node = nodes.section()
+            node.document = self.state.document
+            nested_parse_with_titles(self.state, content, node)
+
+            if issubclass(component, GenericConstraint):
+                heading_text = component.name.removeprefix("constraint_")
+            else:
+                heading_text = component.name
+            container = nodes.container(
+                ids=[nodes.make_id(component.name)],
+                classes=["constraint-documentation"],
+            )
+            heading = nodes.paragraph(classes=["constraint-heading"])
+            heading += nodes.strong(text=heading_text.replace("_", " ").capitalize())
+            container += heading
+            container.extend(node.children)
+            return [container]
+        except Exception as error:
+            report = self.state_machine.reporter.error(
+                f"Failed to render the formulation of '{full_name}': {error}",
+                line=self.lineno,
+            )
+            return [report]
+
+
 def setup(app: Sphinx) -> ExtensionMetadata:
     """Setup directives.
 
@@ -413,6 +477,7 @@ def setup(app: Sphinx) -> ExtensionMetadata:
     app.add_directive("docstring_method", DocstringMethod)
     app.add_directive("docstring_class", DocstringClass)
     app.add_directive("component_documentation", ComponentDocumentation)
+    app.add_directive("component_formulation", ComponentFormulation)
 
     return {
         "version": "0.2",

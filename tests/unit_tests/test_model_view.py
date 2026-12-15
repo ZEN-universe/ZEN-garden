@@ -7,7 +7,12 @@ import pytest
 import xarray as xr
 
 from zen_garden.model.component_types.constraint import GenericConstraint
-from zen_garden.model.model_view import ModelView, ModelViewProtocol, call_hook
+from zen_garden.model.model_view import (
+    ModelView,
+    ModelViewProtocol,
+    call_hook,
+    check_reads,
+)
 from zen_garden.model.registries.expression import ExpressionRegistry
 from zen_garden.model.registries.set import DomainSet
 from zen_garden.model.registries.set_registry import SetRegistry
@@ -214,3 +219,49 @@ def test_call_hook_passes_a_view_to_define_and_the_constructor_to_legacy_hooks()
     assert view.component is with_define
     assert view.model_constructor is constructor
     assert call_hook(legacy, constructor, "get_constraint") is constructor
+
+
+# Code reads and formulation ----------------------------------------------------
+
+
+def _formulated(formulation):
+    return SimpleNamespace(__name__="_Formulated", formulation=formulation)
+
+
+def test_check_reads_accepts_matching_reads_in_any_form():
+    component = _formulated(r"\sym{storage_level} \le \sym[h,n,y]{capacity}")
+
+    check_reads(component, ["capacity", _spec("storage_level")])
+
+
+def test_check_reads_reports_both_directions():
+    component = _formulated(r"\sym{storage_level} \le \sym{capacity}")
+
+    with pytest.raises(ValueError, match="code and formulation differ") as error:
+        check_reads(component, ["storage_level", "efficiency"])
+
+    message = str(error.value)
+    assert "not in the formulation: ['efficiency']" in message
+    assert "in the formulation but not read: ['capacity']" in message
+
+
+def test_check_reads_skips_components_without_formulation():
+    check_reads(_formulated(None), ["anything"])
+
+
+def test_call_hook_checks_the_reads_of_define():
+    caller = type(
+        "_Checked",
+        (GenericConstraint,),
+        {
+            "name": "constraint_checked",
+            "doc": "Checked.",
+            "indices": (),
+            "formulation": r"\sym{capacity} \le 1",
+            "define": staticmethod(lambda m: m.param("cost")),
+        },
+    )
+    constructor = _constructor(parameters={"cost": xr.DataArray(1.0)})
+
+    with pytest.raises(ValueError, match=r"not in the formulation: \['cost'\]"):
+        call_hook(caller, constructor, "get_constraint")

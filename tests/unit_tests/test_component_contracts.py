@@ -291,6 +291,40 @@ def test_full_symbols_are_unique():
     assert not duplicates, f"components share a symbol: {duplicates}"
 
 
+FORMULATED = [
+    component
+    for kind in ("expressions", "constraints")
+    for component in _components(kind)
+    if component.formulation
+]
+# Components with define(m) whose formulation is not written yet; remove a
+# name once its formulation exists.
+DEFINE_WITHOUT_FORMULATION = frozenset({"CapacityGrowthFromExistingCapacityEnergy"})
+
+
+@pytest.mark.parametrize("component", FORMULATED, ids=_id)
+def test_formulations_resolve(component):
+    """Every placeholder resolves and subscript counts match the indices."""
+    if issubclass(component, GenericExpression):
+        assert getattr(
+            component, "symbol", None
+        ), f"{_id(component)} has a formulation, so it needs a symbol"
+    assert notation.render_formulation(component)
+
+
+def test_components_with_define_have_a_formulation():
+    missing = {
+        _id(component)
+        for kind in ("expressions", "constraints")
+        for component in _components(kind)
+        if getattr(component, "define", None) is not None and not component.formulation
+    }
+    assert missing == DEFINE_WITHOUT_FORMULATION, (
+        f"define(m) without formulation: {sorted(missing)}; update "
+        "DEFINE_WITHOUT_FORMULATION only when removing entries"
+    )
+
+
 @pytest.mark.parametrize("component", SYMBOLIC, ids=_id)
 def test_superscripts_use_listed_abbreviations(component):
     unknown = [

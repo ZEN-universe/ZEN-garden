@@ -248,7 +248,40 @@ class ModelView:
 
 
 def call_hook(component: type, model_constructor: ModelConstructor, legacy: str):
-    """Run ``component.define(m)`` if it exists, else the legacy hook."""
-    if getattr(component, "define", None) is not None:
-        return component.define(ModelView(model_constructor, component))
-    return getattr(component, legacy)(model_constructor)
+    """Run ``component.define(m)`` if it exists, else the legacy hook.
+
+    With ``define(m)`` and a ``formulation``, the components read in code must
+    be exactly those referenced in the formulation (:func:`check_reads`).
+    """
+    if getattr(component, "define", None) is None:
+        return getattr(component, legacy)(model_constructor)
+    view = ModelView(model_constructor, component)
+    value = component.define(view)
+    check_reads(component, view.reads)
+    return value
+
+
+def check_reads(component: type, reads: Sequence[Any]) -> None:
+    """Raise if code reads and formulation references of a component differ.
+
+    Components without ``formulation`` are not checked.
+
+    Raises:
+        ValueError: Naming the components that are read but not in the
+            formulation, and those in the formulation but not read.
+    """
+    formulation = getattr(component, "formulation", None)
+    if not formulation:
+        return
+    from zen_garden.model.notation import referenced_components
+
+    referenced = set(referenced_components(formulation))
+    read = {_name(key) for key in reads}
+    not_documented = sorted(read - referenced)
+    not_read = sorted(referenced - read)
+    if not_documented or not_read:
+        raise ValueError(
+            f"{component.__name__}: code and formulation differ. Read in "
+            f"define(m) but not in the formulation: {not_documented}; in the "
+            f"formulation but not read: {not_read}."
+        )

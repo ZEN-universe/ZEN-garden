@@ -7,6 +7,7 @@ from linopy.constraints import Constraint
 
 from zen_garden.model.component_types.building_blocks import (
     HasDefine,
+    HasFormulation,
     HasIndexRelations,
     HasIndices,
     HasMasks,
@@ -24,7 +25,12 @@ if TYPE_CHECKING:
 
 
 class GenericConstraint(
-    HasIndices, HasIndexRelations, HasMasks, HasDefine, GenericComponent
+    HasIndices,
+    HasIndexRelations,
+    HasMasks,
+    HasDefine,
+    HasFormulation,
+    GenericComponent,
 ):
     """Base class for constraints.
 

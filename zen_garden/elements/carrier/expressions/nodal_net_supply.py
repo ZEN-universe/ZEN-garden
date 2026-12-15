@@ -29,6 +29,7 @@ class NodalNetSupply(GenericExpression):
     """Combine all production, consumption, trade, and storage flows."""
 
     name = "nodal_net_supply"
+    symbol = r"F^{\mathrm{net}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
         "set_carriers",
@@ -44,26 +45,15 @@ class NodalNetSupply(GenericExpression):
         NodalStorageCharging,
         NodalStorageDischarging,
     )
+    formulation = (
+        r"\sym{nodal_conversion_production} - \sym{nodal_conversion_consumption}"
+        r" + \sym{nodal_transport_inflow} - \sym{nodal_transport_outflow}"
+        r" - \sym{nodal_storage_charging} + \sym{nodal_storage_discharging}"
+        r" + \sym{flow_import} - \sym{flow_export} + \sym{shed_demand}"
+    )
 
     @staticmethod
     def define(m):
-        """Summary:
-            Combine all production, consumption, trade, and storage flows.
-
-        Formulation:
-
-        .. math::
-
-             \\sum_{h:c \\in \\mathcal C_h^{out}}F^{out}_{h,c,n,y,r}- \\sum_{h:c \\in
-            \\mathcal C_h^{in}}F^{in}_{h,c,n,y,r} + \\sum_{h,e
-            \\in\\delta^-(n)}(F^{trans}_{h,e,y,r}-F^{loss}_{h,e,y,r})- \\sum_{h,e
-            \\in\\delta^ +(n)}F^{trans}_{h,e,y,r}- \\sum_{h:c_h^{ref}
-            =c}F^{ch}_{h,n,y,r} + \\sum_{h:c_h^{ref} =c}F^{dis}_{h,n,y,r}
-            +F^{imp}_{c,n,y,r}-F^{exp}_{c,n,y,r} +F^{shed}_{c,n,y,r}
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-        """
         return combine(
             m.expr(NodalConversionProduction),
             -m.expr(NodalConversionConsumption),

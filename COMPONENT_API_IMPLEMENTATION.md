@@ -201,6 +201,19 @@ Two commits:
   has both `define(m)` and `formulation` (the three pilots from PR 8 must pass).
 - Sphinx with `-W`.
 
+**Done.** Notes for review:
+- The code⇔formulation check runs in `build` (`model_view.check_reads`), right after
+  `define(m)`, instead of in the contract test: only a real build knows what a hook reads. It
+  fails every end-to-end test that builds a mismatching component, in both directions.
+  Conditional reads (a branch on configuration) will need care in PRs 11–17.
+- The contract test checks that every formulation resolves, that expressions with a formulation
+  have a symbol, and that `define(m)` implies a formulation (pending list:
+  `CapacityGrowthFromExistingCapacityEnergy`, whose diffusion-rate helper still takes the
+  constructor).
+- Expression symbols chosen for the pilots: a node-level aggregate uses the symbol of the summed
+  quantity with the remaining indices (`F^{conv,out}_{c,n,y,r}`); `F^{net}`,
+  `F^{trans,in}`, `F^{trans,out}`, `K^{surv}`.
+
 ### PRs 11–17: Migrate the components, one element type per PR
 Per component: `get_*` → `define(m)`; docstring maths → `formulation` with placeholders; drop
 the boilerplate docstring; use `combine` / `restrict=True` / `default=0` instead of manual

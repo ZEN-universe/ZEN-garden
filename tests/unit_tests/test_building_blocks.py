@@ -6,6 +6,7 @@ import xarray as xr
 from zen_garden.model.component_types.building_blocks import (
     MIXINS,
     HasDefine,
+    HasFormulation,
     HasIndexRelations,
     HasIndices,
     HasMaskDefault,
@@ -126,9 +127,13 @@ def test_generic_component_is_the_last_base(generic):
                 HasUnit,
                 HasSymbol,
                 HasDefine,
+                HasFormulation,
             },
         ),
-        (GenericConstraint, {HasIndices, HasIndexRelations, HasMasks, HasDefine}),
+        (
+            GenericConstraint,
+            {HasIndices, HasIndexRelations, HasMasks, HasDefine, HasFormulation},
+        ),
         (GenericMask, {HasIndices}),
         (GenericDomainSet, {HasSetNotation}),
         (GenericRelationSet, set()),
@@ -454,3 +459,20 @@ def test_expressions_use_get_expression_as_legacy_hook():
                 "get_expression": classmethod(lambda cls, mc: None),
             },
         )
+
+
+# HasFormulation --------------------------------------------------------------
+
+
+def test_formulation_is_optional_and_must_be_a_non_empty_string():
+    class _Formulated(HasFormulation):
+        formulation = r"\sym{capacity} \le 1"
+
+    class _Plain(HasFormulation):
+        pass
+
+    assert _Formulated.formulation == r"\sym{capacity} \le 1"
+    assert _Plain.formulation is None
+    for invalid in ("", "  ", 1):
+        with pytest.raises(TypeError, match="formulation must be a non-empty"):
+            type("_Invalid", (HasFormulation,), {"formulation": invalid})

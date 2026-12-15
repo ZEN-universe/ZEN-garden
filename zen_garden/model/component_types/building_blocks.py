@@ -308,6 +308,31 @@ class HasDefine:
             raise TypeError(f"{cls.__name__} must define define(m)")
 
 
+class HasFormulation:
+    """Declare the mathematical formulation of a constraint or expression.
+
+    ``formulation`` is a raw LaTeX string that references components with the
+    placeholders of :mod:`zen_garden.model.notation` (``\\sym{capacity}``).
+    Only the mathematical core is written: the domain clause, and for
+    expressions the defined symbol, are generated. When a component has both
+    ``define(m)`` and ``formulation``, the components read in code and the
+    components referenced in the formulation must match (checked in
+    ``build``).
+    """
+
+    formulation: ClassVar[str | None] = None
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        if is_abstract_component(cls):
+            return
+        formulation = cls.formulation
+        if formulation is not None and (
+            not isinstance(formulation, str) or not formulation.strip()
+        ):
+            raise TypeError(f"{cls.__name__}.formulation must be a non-empty string")
+
+
 MIXINS: tuple[type, ...] = (
     HasIndices,
     HasIndexRelations,
@@ -317,4 +342,5 @@ MIXINS: tuple[type, ...] = (
     HasSymbol,
     HasSetNotation,
     HasDefine,
+    HasFormulation,
 )
