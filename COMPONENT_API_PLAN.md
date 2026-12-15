@@ -214,7 +214,10 @@ applied = (defaults matching indices, if apply_default_relations) + index_relati
 - `exclude_relations` is the explicit opt-out for the rare case where a default must not apply.
   Excluding a relation that would not apply anyway is an error (catches stale declarations).
 - Constraints: `apply_default_relations = False`, so they apply only the listed relations (1.2).
-- The existing ambiguity check for default relations stays.
+- The existing ambiguity check for default relations stays. It runs after `exclude_relations`
+  is applied, so excluding one of two ambiguous defaults resolves the ambiguity.
+- Implemented: the LP fingerprint (`tests/end_to_end/fingerprint.py`) records the applied
+  relations of every component and serves as the snapshot.
 
 **Safety net:** the snapshot test of the applied relations (formerly in 3.5) moves here. It
 stores `applied_relations` for every component of the end-to-end test models; any change shows

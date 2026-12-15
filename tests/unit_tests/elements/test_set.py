@@ -289,3 +289,94 @@ def test_auto_resolution_rejects_ambiguous_parent_and_subset_relations():
 
     with pytest.raises(ValueError, match="Ambiguous default index relations"):
         registry.resolve_indices((SetNodes.name, SetCarriers.name))
+
+
+def make_relation_registry(*, node_carrier_default: bool) -> SetRegistry:
+    """Return a registry with locations, carriers and a second relation."""
+    registry = make_registry()
+    registry.add_domain(DomainSet(SetLocations.name, ["node_a", "node_b"]))
+    registry.add_domain(DomainSet(SetCarriers.name, ["gas", "power"]))
+    registry.add_relation(
+        RelationSet(
+            RelationLocationCarrier.name,
+            (SetLocations.name, SetCarriers.name),
+            [("node_a", "gas"), ("node_b", "power"), ("node_b", "gas")],
+        )
+    )
+    registry.add_relation(
+        RelationSet(
+            RelationNodeCarrier.name,
+            (SetLocations.name, SetCarriers.name),
+            [("node_a", "gas"), ("node_b", "gas")],
+            apply_by_default=node_carrier_default,
+        )
+    )
+    return registry
+
+
+def test_explicit_relations_add_to_the_default_relations():
+    registry = make_relation_registry(node_carrier_default=False)
+    dimensions = (SetLocations.name, SetCarriers.name)
+
+    default = registry.resolve_indices(dimensions)
+    added = registry.resolve_indices(dimensions, index_relations=(RelationNodeCarrier,))
+    only_explicit = registry.resolve_indices(
+        dimensions,
+        index_relations=(RelationNodeCarrier,),
+        apply_default_relations=False,
+    )
+
+    assert default.applied_relations == (RelationLocationCarrier.name,)
+    assert added.applied_relations == (
+        RelationLocationCarrier.name,
+        RelationNodeCarrier.name,
+    )
+    assert added.combinations.tolist() == [("node_a", "gas"), ("node_b", "gas")]
+    assert only_explicit.applied_relations == (RelationNodeCarrier.name,)
+
+
+def test_explicitly_listing_a_default_relation_applies_it_once():
+    registry = make_relation_registry(node_carrier_default=False)
+
+    resolved = registry.resolve_indices(
+        (SetLocations.name, SetCarriers.name),
+        index_relations=(RelationLocationCarrier,),
+    )
+
+    assert resolved.applied_relations == (RelationLocationCarrier.name,)
+
+
+def test_exclude_relations_removes_a_default_and_resolves_ambiguity():
+    registry = make_relation_registry(node_carrier_default=True)
+    dimensions = (SetLocations.name, SetCarriers.name)
+    with pytest.raises(ValueError, match="Ambiguous default index relations"):
+        registry.resolve_indices(dimensions)
+
+    resolved = registry.resolve_indices(
+        dimensions, exclude_relations=(RelationLocationCarrier,)
+    )
+
+    assert resolved.applied_relations == (RelationNodeCarrier.name,)
+
+
+def test_exclude_relations_must_name_an_applicable_default():
+    registry = make_relation_registry(node_carrier_default=False)
+    dimensions = (SetLocations.name, SetCarriers.name)
+
+    with pytest.raises(ValueError, match="are not default relations"):
+        registry.resolve_indices(dimensions, exclude_relations=(RelationNodeCarrier,))
+    with pytest.raises(ValueError, match="requires apply_default_relations"):
+        registry.resolve_indices(
+            dimensions,
+            exclude_relations=(RelationLocationCarrier,),
+            apply_default_relations=False,
+        )
+
+
+def test_relation_sequences_must_not_be_strings():
+    registry = make_relation_registry(node_carrier_default=False)
+
+    with pytest.raises(ValueError, match="must be sequences"):
+        registry.resolve_indices(
+            (SetLocations.name, SetCarriers.name), index_relations="auto"
+        )

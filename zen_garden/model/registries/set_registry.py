@@ -209,15 +209,38 @@ class SetRegistry(Registry):
         return self.resolve_indices(
             requested,
             index_relations=(relation,),
+            apply_default_relations=False,
         ).structural_mask
+
+    def resolve_component_indices(
+        self, component: Any, dimensions: Sequence[str] | None = None
+    ) -> ResolvedIndex:
+        """Resolve the indices of a component with its declared relations.
+
+        ``component`` is a class with the ``HasIndexRelations`` fields.
+        ``dimensions`` defaults to ``component.indices``.
+        """
+        return self.resolve_indices(
+            component.indices if dimensions is None else dimensions,
+            index_relations=component.index_relations,
+            exclude_relations=component.exclude_relations,
+            apply_default_relations=component.apply_default_relations,
+        )
 
     def resolve_indices(
         self,
         dimensions: Sequence[str],
         *,
-        index_relations: str | Sequence[RelationKey] = "auto",
+        index_relations: Sequence[RelationKey] = (),
+        exclude_relations: Sequence[RelationKey] = (),
+        apply_default_relations: bool = True,
     ) -> ResolvedIndex:
-        """Resolve domains and selected relations with deterministic joins."""
+        """Resolve domains and relations with deterministic joins.
+
+        The applied relations are the default relations that fit the
+        dimensions (if ``apply_default_relations``), plus ``index_relations``,
+        minus ``exclude_relations``.
+        """
         dimensions_tuple = tuple(dimensions)
         unknown = set(dimensions_tuple).difference(self.sets)
         if unknown:
@@ -225,7 +248,12 @@ class SetRegistry(Registry):
         if len(set(dimensions_tuple)) != len(dimensions_tuple):
             raise ValueError(f"Index domains must be unique: {dimensions_tuple!r}")
 
-        selected_relations = self._select_relations(dimensions_tuple, index_relations)
+        selected_relations = self._select_relations(
+            dimensions_tuple,
+            index_relations,
+            exclude_relations,
+            apply_default_relations,
+        )
         relation_names = tuple(name for name, _ in selected_relations)
         if not dimensions_tuple:
             return ResolvedIndex(
@@ -299,46 +327,75 @@ class SetRegistry(Registry):
     def _select_relations(
         self,
         dimensions: tuple[str, ...],
-        index_relations: str | Sequence[RelationKey],
+        index_relations: Sequence[RelationKey],
+        exclude_relations: Sequence[RelationKey],
+        apply_default_relations: bool,
     ) -> tuple[tuple[str, dict[str, str]], ...]:
         """Select relations and map canonical dimensions to requested domains."""
-        if index_relations == "auto":
-            selected: list[tuple[str, dict[str, str]]] = []
-            for name, relation in self.relations.items():
-                if not relation.apply_by_default:
-                    continue
-                mapping = self._relation_dimension_mapping(relation, dimensions)
-                if mapping is not None:
-                    selected.append((name, mapping))
-            signatures: dict[tuple[str, ...], list[str]] = {}
-            for name, mapping in selected:
-                signature = tuple(sorted(mapping.values()))
-                signatures.setdefault(signature, []).append(name)
-            ambiguous = {
-                signature: names
-                for signature, names in signatures.items()
-                if len(names) > 1
-            }
-            if ambiguous:
-                raise ValueError(f"Ambiguous default index relations: {ambiguous!r}")
-            return tuple(selected)
-        if isinstance(index_relations, str):
+        if isinstance(index_relations, str) or isinstance(exclude_relations, str):
             raise ValueError(
-                "index_relations must be 'auto' or a sequence of relation classes"
+                "index_relations and exclude_relations must be sequences of "
+                "relation classes"
             )
-        selected_names = tuple(relation_name(relation) for relation in index_relations)
-        missing = set(selected_names).difference(self.relations)
+        excluded = tuple(relation_name(relation) for relation in exclude_relations)
+        if apply_default_relations:
+            selected = dict(self._default_relations(dimensions, excluded))
+        elif excluded:
+            raise ValueError("exclude_relations requires apply_default_relations=True")
+        else:
+            selected = {}
+
+        explicit = tuple(relation_name(relation) for relation in index_relations)
+        missing = set(explicit).difference(self.relations)
         if missing:
             raise KeyError(f"Unknown index relations {sorted(missing)!r}")
-        selected = []
-        for name in selected_names:
+        for name in explicit:
+            if name in selected:
+                continue
             mapping = self._relation_dimension_mapping(self.relations[name], dimensions)
             if mapping is None:
                 raise ValueError(
                     f"Relation {name!r} does not fit declared domains "
                     f"{dimensions!r}"
                 )
-            selected.append((name, mapping))
+            selected[name] = mapping
+        return tuple(selected.items())
+
+    def _default_relations(
+        self, dimensions: tuple[str, ...], excluded: tuple[str, ...] = ()
+    ) -> tuple[tuple[str, dict[str, str]], ...]:
+        """Return the default relations that fit the dimensions, minus excluded.
+
+        Every excluded relation must be one of those defaults; excluding one of
+        two ambiguous defaults resolves the ambiguity.
+        """
+        fitting: list[tuple[str, dict[str, str]]] = []
+        for name, relation in self.relations.items():
+            if not relation.apply_by_default:
+                continue
+            mapping = self._relation_dimension_mapping(relation, dimensions)
+            if mapping is not None:
+                fitting.append((name, mapping))
+        not_applied = set(excluded).difference(name for name, _ in fitting)
+        if not_applied:
+            raise ValueError(
+                f"Excluded relations {sorted(not_applied)!r} are not default "
+                f"relations of the domains {dimensions!r}"
+            )
+        selected = [
+            (name, mapping) for name, mapping in fitting if name not in excluded
+        ]
+        signatures: dict[tuple[str, ...], list[str]] = {}
+        for name, mapping in selected:
+            signature = tuple(sorted(mapping.values()))
+            signatures.setdefault(signature, []).append(name)
+        ambiguous = {
+            signature: names
+            for signature, names in signatures.items()
+            if len(names) > 1
+        }
+        if ambiguous:
+            raise ValueError(f"Ambiguous default index relations: {ambiguous!r}")
         return tuple(selected)
 
     def _relation_dimension_mapping(

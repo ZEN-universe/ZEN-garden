@@ -15,7 +15,6 @@ from zen_garden.model.component_types.building_blocks import (
     is_abstract_component,
 )
 from zen_garden.model.component_types.component import GenericComponent
-from zen_garden.model.component_types.set import GenericRelationSet
 from zen_garden.model.linear_expression import validate_component_indices
 
 if TYPE_CHECKING:
@@ -63,7 +62,6 @@ class GenericParameter(
     default_value: ClassVar[int | float | str | None] = None
     default_unit: ClassVar[str | None] = None
     dependencies: ClassVar[tuple[type["GenericParameter"], ...]] = ()
-    index_relations: ClassVar[str | tuple[type[GenericRelationSet], ...]] = "auto"
     squeeze_singleton: ClassVar[bool] = True
     _abstract_component = True
 
@@ -90,9 +88,8 @@ class GenericParameter(
         """
         parameter = cls.get_parameter_value(model_constructor)
         resolved = parameter.resolved_index or (
-            model_constructor.optimization_model.sets.resolve_indices(
-                parameter.indices,
-                index_relations=cls.index_relations,
+            model_constructor.optimization_model.sets.resolve_component_indices(
+                cls, parameter.indices
             )
         )
         component_data = cls._ensure_multi_index(parameter.values)
@@ -117,9 +114,10 @@ class GenericParameter(
         """Collect this parameter's stored values, model indices, and units."""
         index_names = list(cls.indices)
         if model_constructor.element_class is type(model_constructor.energy_system):
-            resolved = model_constructor.optimization_model.sets.resolve_indices(
-                index_names,
-                index_relations=cls.index_relations,
+            resolved = (
+                model_constructor.optimization_model.sets.resolve_component_indices(
+                    cls, index_names
+                )
             )
             component_data = getattr(model_constructor.energy_system, cls.name)
             index_list = index_names
@@ -138,9 +136,8 @@ class GenericParameter(
                 resolved,
             )
 
-        resolved = model_constructor.optimization_model.sets.resolve_indices(
-            index_names,
-            index_relations=cls.index_relations,
+        resolved = model_constructor.optimization_model.sets.resolve_component_indices(
+            cls, index_names
         )
         custom_set = resolved.values
         index_list = list(resolved.dimensions)

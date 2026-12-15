@@ -78,30 +78,49 @@ class HasIndices:
 class HasIndexRelations:
     """Declare which sparse relations reduce the cross product of ``indices``.
 
-    ``index_relations`` is ``"auto"`` (apply every default relation that fits
-    the indices) or a tuple of ``GenericRelationSet`` classes. The default value
-    is set by the ``Generic*`` class that uses the mixin.
+    The relations applied to a component are::
+
+        (default relations that fit the indices, if apply_default_relations)
+        + index_relations - exclude_relations
+
+    A default relation is a ``GenericRelationSet`` with ``apply_by_default =
+    True``, e.g. "technology h exists at location p". ``index_relations`` adds
+    further relations, ``exclude_relations`` is the explicit opt-out of a
+    default. ``apply_default_relations`` is set once by the ``Generic*`` class
+    (``False`` for constraints), never by a concrete component.
     """
 
-    index_relations: ClassVar[str | tuple[type[GenericRelationSet], ...]]
+    index_relations: ClassVar[tuple[type[GenericRelationSet], ...]] = ()
+    exclude_relations: ClassVar[tuple[type[GenericRelationSet], ...]] = ()
+    apply_default_relations: ClassVar[bool] = True
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
         if is_abstract_component(cls):
             return
-        relations = getattr(cls, "index_relations", ())
-        if relations == "auto":
-            return
-        if not isinstance(relations, tuple) or not all(
-            _is_relation_class(relation) for relation in relations
-        ):
+        if "apply_default_relations" in cls.__dict__:
             raise TypeError(
-                f"{cls.__name__}.index_relations must be 'auto' or a tuple of "
-                "GenericRelationSet classes"
+                f"{cls.__name__} must not set apply_default_relations; use "
+                "index_relations or exclude_relations instead"
             )
-        if len(set(relations)) != len(relations):
+        for attribute in ("index_relations", "exclude_relations"):
+            relations = getattr(cls, attribute)
+            if not isinstance(relations, tuple) or not all(
+                _is_relation_class(relation) for relation in relations
+            ):
+                raise TypeError(
+                    f"{cls.__name__}.{attribute} must be a tuple of "
+                    "GenericRelationSet classes"
+                )
+            if len(set(relations)) != len(relations):
+                raise TypeError(
+                    f"{cls.__name__}.{attribute} must not contain duplicates"
+                )
+        overlap = set(cls.index_relations) & set(cls.exclude_relations)
+        if overlap:
+            names = sorted(relation.__name__ for relation in overlap)
             raise TypeError(
-                f"{cls.__name__}.index_relations must not contain duplicates"
+                f"{cls.__name__} both adds and excludes the relations {names}"
             )
 
 

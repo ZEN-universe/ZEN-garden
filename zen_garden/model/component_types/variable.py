@@ -12,7 +12,6 @@ from zen_garden.model.component_types.building_blocks import (
     is_abstract_component,
 )
 from zen_garden.model.component_types.component import GenericComponent
-from zen_garden.model.component_types.set import GenericRelationSet
 
 if TYPE_CHECKING:
     from zen_garden.model.constructor import ModelConstructor
@@ -39,7 +38,6 @@ class GenericVariable(
 
     variable_type: ClassVar[VariableType] = "continuous"
     bounds: ClassVar[VariableBounds] = None
-    index_relations: ClassVar[str | tuple[type[GenericRelationSet], ...]] = "auto"
     _abstract_component = True
 
     def __init_subclass__(cls, **kwargs):
@@ -60,9 +58,8 @@ class GenericVariable(
         """
         if not cls.should_construct(model_constructor):
             return
-        resolved = model_constructor.optimization_model.sets.resolve_indices(
-            cls.indices,
-            index_relations=cls.index_relations,
+        resolved = model_constructor.optimization_model.sets.resolve_component_indices(
+            cls
         )
         index_sets = (resolved.values, list(resolved.dimensions))
         declared_mask = model_constructor.optimization_model.masks.combine_for_indices(

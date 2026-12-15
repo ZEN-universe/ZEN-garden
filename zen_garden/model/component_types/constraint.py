@@ -1,7 +1,7 @@
 """Generic constraint class for OptimizationModel."""
 
 from abc import abstractmethod
-from typing import TYPE_CHECKING, ClassVar, final
+from typing import TYPE_CHECKING, final
 
 from linopy.constraints import Constraint
 
@@ -12,7 +12,6 @@ from zen_garden.model.component_types.building_blocks import (
     is_abstract_component,
 )
 from zen_garden.model.component_types.component import GenericComponent
-from zen_garden.model.component_types.set import GenericRelationSet
 from zen_garden.model.linear_expression import (
     transpose_constraint,
     validate_component_indices,
@@ -28,22 +27,22 @@ class GenericConstraint(HasIndices, HasIndexRelations, HasMasks, GenericComponen
     Constraints are stateless: :meth:`build` is a final template method that
     conditionally constructs, masks, and registers exactly one relation.
 
-    A constraint has rows only where its operands exist. ``index_relations`` is
-    optional and empty by default; relations listed there restrict the rows
-    explicitly.
+    A constraint has rows only where its operands exist, so the default
+    relations are not applied. ``index_relations`` is optional; relations listed
+    there restrict the rows explicitly.
     """
 
-    index_relations: ClassVar[tuple[type[GenericRelationSet], ...]] = ()
+    apply_default_relations = False
     _abstract_component = True
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
         if is_abstract_component(cls):
             return
-        if not isinstance(cls.index_relations, tuple):
+        if cls.exclude_relations:
             raise TypeError(
-                f"{cls.__name__}.index_relations must be a tuple of "
-                "GenericRelationSet classes"
+                f"{cls.__name__}.exclude_relations has no effect: constraints do "
+                "not apply default relations"
             )
 
     @classmethod
@@ -70,8 +69,8 @@ class GenericConstraint(HasIndices, HasIndexRelations, HasMasks, GenericComponen
             list(cls.masks), constraint
         )
         if cls.index_relations:
-            structural_mask = optimization_model.sets.resolve_indices(
-                cls.indices, index_relations=cls.index_relations
+            structural_mask = optimization_model.sets.resolve_component_indices(
+                cls
             ).structural_mask
             relation_mask = optimization_model.masks.project_onto(
                 structural_mask, constraint.rhs

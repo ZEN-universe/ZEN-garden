@@ -206,49 +206,73 @@ def test_has_indices_is_required_in_the_class_body():
 # HasIndexRelations -----------------------------------------------------------
 
 
-def test_has_index_relations_accepts_auto_and_relation_tuples():
-    class _Auto(HasIndexRelations):
-        index_relations = "auto"
+def test_has_index_relations_defaults_to_default_relations_only():
+    class _Default(HasIndexRelations):
+        pass
 
     class _Explicit(HasIndexRelations):
         index_relations = (_RelationAB,)
 
-    assert _Auto.index_relations == "auto"
+    class _Excluded(HasIndexRelations):
+        exclude_relations = (_RelationAB,)
+
+    assert _Default.index_relations == ()
+    assert _Default.exclude_relations == ()
+    assert _Default.apply_default_relations is True
     assert _Explicit.index_relations == (_RelationAB,)
+    assert _Excluded.exclude_relations == (_RelationAB,)
 
 
+@pytest.mark.parametrize("attribute", ["index_relations", "exclude_relations"])
 @pytest.mark.parametrize(
     "relations",
-    ["all", [_RelationAB], (_DomainA,), (_RelationAB, _RelationAB)],
+    ["auto", [_RelationAB], (_DomainA,), (_RelationAB, _RelationAB)],
 )
-def test_has_index_relations_rejects_invalid_declarations(relations):
-    with pytest.raises(TypeError, match="index_relations"):
-        type("_Relations", (HasIndexRelations,), {"index_relations": relations})
+def test_has_index_relations_rejects_invalid_declarations(attribute, relations):
+    with pytest.raises(TypeError, match=attribute):
+        type("_Relations", (HasIndexRelations,), {attribute: relations})
 
 
-def test_constraint_index_relations_are_optional_and_tuple_only():
-    class _Constraint(GenericConstraint):
-        name = "constraint_test"
-        doc = "Test constraint."
-        indices = ()
+def test_has_index_relations_rejects_adding_and_excluding_the_same_relation():
+    with pytest.raises(TypeError, match="both adds and excludes"):
 
-        @classmethod
-        def get_constraint(cls, model_constructor):
-            return None
+        class _Both(HasIndexRelations):
+            index_relations = (_RelationAB,)
+            exclude_relations = (_RelationAB,)
 
-    assert _Constraint.index_relations == ()
+
+def test_concrete_components_must_not_set_apply_default_relations():
+    with pytest.raises(TypeError, match="must not set apply_default_relations"):
+
+        class _NoDefaults(HasIndexRelations):
+            apply_default_relations = False
+
+
+def _constraint_class(**attributes):
+    body = {
+        "name": "constraint_test",
+        "doc": "Test constraint.",
+        "indices": (),
+        "get_constraint": classmethod(lambda cls, m: None),
+    }
+    body.update(attributes)
+    return type("_Constraint", (GenericConstraint,), body)
+
+
+def test_constraints_apply_only_explicit_relations():
+    constraint = _constraint_class()
+    assert constraint.index_relations == ()
+    assert constraint.apply_default_relations is False
+    assert _constraint_class(index_relations=(_RelationAB,)).index_relations == (
+        _RelationAB,
+    )
     with pytest.raises(TypeError, match="index_relations must be a tuple"):
-        type(
-            "_AutoConstraint",
-            (GenericConstraint,),
-            {
-                "name": "constraint_auto",
-                "doc": "Auto.",
-                "indices": (),
-                "index_relations": "auto",
-                "get_constraint": classmethod(lambda cls, m: None),
-            },
-        )
+        _constraint_class(index_relations="auto")
+
+
+def test_constraints_reject_exclude_relations():
+    with pytest.raises(TypeError, match="exclude_relations has no effect"):
+        _constraint_class(exclude_relations=(_RelationAB,))
 
 
 # HasMasks and HasMaskDefault -------------------------------------------------

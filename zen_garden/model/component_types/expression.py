@@ -15,7 +15,6 @@ from zen_garden.model.component_types.building_blocks import (
     HasUnit,
 )
 from zen_garden.model.component_types.component import GenericComponent
-from zen_garden.model.component_types.set import GenericRelationSet
 from zen_garden.model.linear_expression import (
     transpose_linear_expression,
     validate_component_indices,
@@ -49,7 +48,6 @@ class GenericExpression(
     """
 
     dependencies: ClassVar[tuple[type["GenericExpression"], ...]] = ()
-    index_relations: ClassVar[str | tuple[type[GenericRelationSet], ...]] = "auto"
     _symbol_required = False
     _abstract_component = True
 
@@ -84,8 +82,8 @@ class GenericExpression(
         resolved = None
         performance_mask = None
         if cls.masks:
-            resolved = model_constructor.optimization_model.sets.resolve_indices(
-                cls.indices, index_relations=cls.index_relations
+            resolved = (
+                model_constructor.optimization_model.sets.resolve_component_indices(cls)
             )
             performance_mask = (
                 model_constructor.optimization_model.masks.combine_for_indices(
