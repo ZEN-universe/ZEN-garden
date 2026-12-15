@@ -298,7 +298,7 @@ FORMULATED = [
 ]
 # Components with define(m) whose formulation is not written yet; remove a
 # name once its formulation exists.
-DEFINE_WITHOUT_FORMULATION = frozenset({"CapacityGrowthFromExistingCapacityEnergy"})
+DEFINE_WITHOUT_FORMULATION: frozenset[str] = frozenset()
 
 
 @pytest.mark.parametrize("component", FORMULATED, ids=_id)

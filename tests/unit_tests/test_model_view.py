@@ -10,6 +10,7 @@ from zen_garden.model.component_types.constraint import GenericConstraint
 from zen_garden.model.model_view import (
     ModelView,
     ModelViewProtocol,
+    as_view,
     call_hook,
     check_reads,
 )
@@ -130,6 +131,27 @@ def test_default_is_ignored_for_built_expressions():
     view = ModelView(_constructor(expressions=expressions))
 
     assert view.expr("net_supply", default=0) is value
+
+
+def test_template_gives_zeros_on_the_variable_coordinates_without_a_read():
+    variable = SimpleNamespace(lower=_lifetime())
+    view = ModelView(_constructor(variables={"capacity": variable}))
+
+    template = view.template("capacity")
+
+    assert template.dims == ("set_technologies", "set_location")
+    assert (template == 0).all()
+    assert view.reads == []
+
+
+def test_as_view_wraps_a_constructor_and_keeps_a_view():
+    constructor = _constructor()
+    view = ModelView(constructor)
+
+    assert as_view(view) is view
+    wrapped = as_view(constructor)
+    assert isinstance(wrapped, ModelView)
+    assert wrapped.model_constructor is constructor
 
 
 def test_context_properties_and_relation_masks():

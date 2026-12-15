@@ -1,6 +1,9 @@
-"""Storage-time mappings used by storage balance expressions."""
+"""Storage-time mappings used by storage balance expressions.
 
-from typing import TYPE_CHECKING, cast
+The helper takes the ``m`` of a ``define(m)`` hook or a ``ModelConstructor``.
+"""
+
+from typing import cast
 
 import xarray as xr
 
@@ -8,25 +11,19 @@ from zen_garden.elements.energy_system.sets.set_representative_hours_storage imp
     SetRepresentativeHoursStorage,
 )
 from zen_garden.elements.energy_system.sets.set_years import SetYears
-
-if TYPE_CHECKING:
-    from zen_garden.model.constructor import ModelConstructor
+from zen_garden.model.model_view import as_view
 
 
-def get_previous_storage_time_step_arrays(
-    model_constructor: "ModelConstructor",
-):
+def get_previous_storage_time_step_arrays(m):
     """Return predecessor year/hour arrays and the valid-coupling mask."""
-    optimization_model = model_constructor.optimization_model
-    time_steps = model_constructor.time_steps
+    m = as_view(m)
+    time_steps = m.time_steps
     previous = time_steps.previous_storage_time_step
     coupling = time_steps.storage_coupling_mask
     assert previous is not None
     assert coupling is not None
-    years = list(optimization_model.sets[SetYears])
-    hours = list(
-        optimization_model.sets[SetRepresentativeHoursStorage].coordinate_values
-    )
+    years = list(m.sets[SetYears])
+    hours = list(m.sets[SetRepresentativeHoursStorage].coordinate_values)
     previous_year = xr.DataArray(
         [[year for _ in hours] for year in years],
         coords={"set_years": years, "set_representative_hours_storage": hours},

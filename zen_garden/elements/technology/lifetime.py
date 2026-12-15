@@ -1,6 +1,8 @@
-"""Lifetime and depreciation-period calculations for technology vintages."""
+"""Lifetime and depreciation-period calculations for technology vintages.
 
-from typing import TYPE_CHECKING
+The helpers take the ``m`` of a ``define(m)`` hook (the reads are recorded on
+it) or a ``ModelConstructor``.
+"""
 
 import numpy as np
 
@@ -9,43 +11,41 @@ from zen_garden.elements.energy_system.parameters.interval_between_years import 
 )
 from zen_garden.elements.technology.parameters.depreciation_time import DepreciationTime
 from zen_garden.elements.technology.parameters.lifetime import Lifetime
-
-if TYPE_CHECKING:
-    from zen_garden.model.constructor import ModelConstructor
+from zen_garden.model.model_view import as_view
 
 
 def get_active_vintage_years(
-    model_constructor: "ModelConstructor",
+    m,
     technology: str,
     year: int,
     *,
     use_depreciation_time: bool = False,
 ) -> range:
-    """Return modeled investment years still active in ``year``."""
+    """Return modeled investment years still active in ``year``.
+
+    Reads ``lifetime`` (or ``depreciation_time``) and ``interval_between_years``.
+    """
+    m = as_view(m)
     first_year = _get_first_active_vintage_year(
-        model_constructor,
+        m,
         technology,
         year,
         use_depreciation_time=use_depreciation_time,
     )
-    first_modeled_year = model_constructor.model_schema.set_years[0]
+    first_modeled_year = m.model_constructor.model_schema.set_years[0]
     return range(max(first_year, first_modeled_year), year + 1)
 
 
 def _get_first_active_vintage_year(
-    model_constructor: "ModelConstructor",
+    m,
     technology: str,
     year: int,
     *,
     use_depreciation_time: bool = False,
 ) -> int:
     """Return the earliest investment year still active in ``year``."""
-    parameters = model_constructor.optimization_model.parameters.dict_parameters
-    duration = (
-        parameters[DepreciationTime][technology]
-        if use_depreciation_time
-        else parameters[Lifetime][technology]
-    )
-    interval = model_constructor.optimization_model.parameters[IntervalBetweenYears]
+    duration_parameter = DepreciationTime if use_depreciation_time else Lifetime
+    duration = m.param(duration_parameter).sel(set_technologies=technology).item()
+    interval = m.param(IntervalBetweenYears)
     active_intervals = int(np.floor(duration / interval)) - 1
     return year - active_intervals

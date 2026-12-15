@@ -22,7 +22,12 @@ A component writes its formulation in a static ``define`` hook::
   index set is empty or ``should_construct()`` returned False.
 * ``m.sets``, ``m.config``, ``m.time_steps`` and ``m.relation(R)`` give the
   sets, the configuration, the time steps and relation masks.
+* ``m.template(X)`` gives zeros on the coordinates of variable ``X``, for
+  broadcasting; it is not recorded as a read.
 * ``m.reads`` records the components a hook read, in order.
+
+Shared helper functions take ``m`` too and call :func:`as_view` on it, so they
+also accept a ``ModelConstructor`` (from ``should_construct``).
 
 Hooks are typed with :class:`ModelViewProtocol`, so tests can pass a light
 fake view without building a model.
@@ -64,6 +69,8 @@ class ModelViewProtocol(Protocol):
     ) -> LinearExpression | xr.DataArray | Any: ...
 
     def mask(self, mask: Any) -> xr.DataArray: ...
+
+    def template(self, variable: Any) -> xr.DataArray: ...
 
     def relation(
         self, relation: Any, dimensions: Sequence[Any] | None = None
@@ -168,6 +175,14 @@ class ModelView:
         """Return a built mask."""
         return self._model.masks[mask]
 
+    def template(self, variable: Any) -> xr.DataArray:
+        """Return zeros on the coordinates of a variable, for broadcasting.
+
+        Unlike :meth:`var`, this is not recorded as a read: it gives only the
+        shape of ``variable``, not its values.
+        """
+        return xr.zeros_like(self._model.variables[variable].lower)
+
     def relation(
         self, relation: Any, dimensions: Sequence[Any] | None = None
     ) -> xr.DataArray:
@@ -245,6 +260,18 @@ class ModelView:
                 f"component does not have: {error}"
             ) from error
         return restricted.rename(renames) if renames else restricted
+
+
+def as_view(context: Any) -> ModelView:
+    """Return ``context`` if it is a model view, else a view on it.
+
+    Shared helper functions accept either the ``m`` of a ``define(m)`` hook,
+    whose reads they then record, or a ``ModelConstructor`` (from
+    ``should_construct`` and legacy hooks).
+    """
+    if isinstance(context, ModelView):
+        return context
+    return ModelView(context)
 
 
 def call_hook(component: type, model_constructor: ModelConstructor, legacy: str):
