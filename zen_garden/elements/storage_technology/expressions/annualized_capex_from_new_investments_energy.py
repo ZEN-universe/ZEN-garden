@@ -3,8 +3,6 @@
 import itertools
 
 import pandas as pd
-import xarray as xr
-from linopy.expressions import LinearExpression
 
 from zen_garden.elements.energy_system.parameters.discount_rate import DiscountRate
 from zen_garden.elements.energy_system.sets.set_years import SetYears
@@ -19,6 +17,7 @@ from zen_garden.elements.technology.parameters.depreciation_time import Deprecia
 from zen_garden.elements.technology.sets.set_storage_technologies import (
     SetStorageTechnologies,
 )
+from zen_garden.model.algebra import normalize_constant
 from zen_garden.model.component_types.expression import GenericExpression
 from zen_garden.model.linear_expression import transpose_linear_expression
 
@@ -92,16 +91,5 @@ class AnnualizedCapexFromNewInvestmentsEnergy(GenericExpression):
         capex = transpose_linear_expression(
             1 * capex.broadcast_like(active), active.dims
         )
-        weighted = active * annuity * capex
-        if "_term" in weighted.const.dims:
-            weighted = LinearExpression(
-                xr.Dataset(
-                    {
-                        "coeffs": weighted.coeffs,
-                        "vars": weighted.vars,
-                        "const": weighted.const.sum("_term"),
-                    }
-                ),
-                weighted.model,
-            )
+        weighted = normalize_constant(active * annuity * capex)
         return weighted.sum("set_years_prev")

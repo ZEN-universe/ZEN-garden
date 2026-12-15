@@ -7,6 +7,7 @@ import xarray as xr
 from linopy.expressions import LinearExpression
 from linopy.variables import Variable
 
+from zen_garden.model.algebra import normalize_constant
 from zen_garden.model.component_types.building_blocks import (
     HasIndexRelations,
     HasIndices,
@@ -64,21 +65,7 @@ class GenericExpression(
         if not cls.should_construct(model_constructor):
             registry.mark_skipped(cls, "should_construct() returned False")
             return
-        expression = cls.get_expression(model_constructor)
-        if (
-            isinstance(expression, LinearExpression)
-            and "_term" in expression.const.dims
-        ):
-            expression = LinearExpression(
-                xr.Dataset(
-                    {
-                        "coeffs": expression.coeffs,
-                        "vars": expression.vars,
-                        "const": expression.const.sum("_term"),
-                    }
-                ),
-                expression.model,
-            )
+        expression = normalize_constant(cls.get_expression(model_constructor))
         resolved = None
         performance_mask = None
         if cls.masks:

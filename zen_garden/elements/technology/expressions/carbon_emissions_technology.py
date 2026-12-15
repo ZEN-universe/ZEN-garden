@@ -1,6 +1,3 @@
-import linopy as lp
-from linopy.expressions import LinearExpression
-
 from zen_garden.elements.conversion_technology.expressions.conversion_reference_flow import (  # noqa: E501
     ConversionReferenceFlow,
 )
@@ -24,6 +21,7 @@ from zen_garden.elements.technology.sets.set_transport_technologies import (
 from zen_garden.elements.transport_technology.variables.flow_transport import (
     FlowTransport,
 )
+from zen_garden.model.algebra import combine
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -91,6 +89,4 @@ class CarbonEmissionsTechnology(GenericExpression):
                     set_edges="set_location",
                 )
             )
-        return lp.merge(
-            pieces, compat="broadcast_equals", join="outer", cls=LinearExpression
-        )
+        return combine(*pieces)

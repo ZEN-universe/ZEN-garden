@@ -268,12 +268,22 @@ where …").
   - `align_to(data, like, fill=0.0)`: aligns a parameter or mask with an expression or variable.
   - `normalize_constant(expr)`: the `_term` constant sum, moved out of
     `expression.py:90-103`. Used by expression and constraint `build`.
-- In `GenericConstraint.build`, align a parameter on the right-hand side to the left-hand side
-  with one documented join rule, so constraints don't need manual `xr.align`.
+- Align a parameter on the right-hand side to the left-hand side with one documented join rule,
+  so constraints don't need manual `xr.align`.
   - Join rule: `left` (LHS coordinates win), and strict: raise an error when the parameter
     lacks left-hand-side coordinates. Use an explicit `align_to(param, lhs, fill=0.0)` when
-    filling is intended. Today a missing entry becomes NaN and the row is dropped silently
-    (`registries/constraint.py:79-123`).
+    filling is intended.
+  - **Implemented differently (finding):** linopy 0.6.7 does not drop a row with a NaN
+    right-hand side; it turns the NaN into 0 while building the constraint (`x == nan` gives
+    `rhs = 0`; pinned by `test_linopy_turns_a_missing_right_hand_side_into_zero`). So a missing
+    parameter entry silently means 0, and `GenericConstraint.build` cannot detect it afterwards.
+    The strictness therefore lives in `align_to(data, lhs, fill=None)`, which raises when `data`
+    lacks coordinates of `lhs`. The construction-time constraints rely on missing pre-horizon
+    additions meaning 0 and now say so with `fill=0.0`; the lifetime constraints use
+    `fill=None`.
+  - `normalize_constant` is used in `GenericExpression.build` and in hooks. A constraint has no
+    constant (linopy moves it to the right-hand side), so `GenericConstraint.build` doesn't
+    need it.
 - Migrate the 11 `lp.merge`, 13 align and 5 `_term` call sites.
   - Examples: `carrier/expressions/nodal_net_supply.py`,
     `conversion_technology/constraints/carrier_conversion_constraint.py`,

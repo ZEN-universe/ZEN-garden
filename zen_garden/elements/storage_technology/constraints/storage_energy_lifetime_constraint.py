@@ -1,7 +1,3 @@
-import linopy as lp
-import xarray as xr
-from linopy.expressions import LinearExpression
-
 from zen_garden.elements.storage_technology.expressions.surviving_capacity_additions_energy import (  # noqa: E501
     SurvivingCapacityAdditionsEnergy,
 )
@@ -12,6 +8,7 @@ from zen_garden.elements.storage_technology.parameters.existing_capacities_energ
 from zen_garden.elements.storage_technology.variables.capacity_energy import (
     CapacityEnergy,
 )
+from zen_garden.model.algebra import align_to, combine
 from zen_garden.model.component_types.constraint import GenericConstraint
 
 
@@ -46,16 +43,9 @@ class StorageEnergyLifetimeConstraint(GenericConstraint):
             End-of-year storage energy-capacity constraint.
         """
         model = model_constructor.optimization_model
-        lhs = lp.merge(
-            [
-                1 * model.variables[CapacityEnergy],
-                -model.expressions[SurvivingCapacityAdditionsEnergy],
-            ],
-            compat="broadcast_equals",
-            join="outer",
-            cls=LinearExpression,
+        lhs = combine(
+            model.variables[CapacityEnergy],
+            -model.expressions[SurvivingCapacityAdditionsEnergy],
         )
-        rhs = xr.align(
-            lhs.const, model.parameters[ExistingCapacitiesEnergy], join="left"
-        )[1]
+        rhs = align_to(model.parameters[ExistingCapacitiesEnergy], lhs, fill=None)
         return lhs == rhs

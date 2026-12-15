@@ -1,8 +1,5 @@
 """Dependent-carrier flow of conversion technologies."""
 
-import linopy as lp
-from linopy.expressions import LinearExpression
-
 from zen_garden.elements.conversion_technology.sets.relation_conversion_technology_dependent_carrier import (  # noqa: E501
     RelationConversionTechnologyDependentCarrier,
 )
@@ -12,8 +9,8 @@ from zen_garden.elements.conversion_technology.variables.flow_conversion_input i
 from zen_garden.elements.conversion_technology.variables.flow_conversion_output import (
     FlowConversionOutput,
 )
+from zen_garden.model.algebra import align_to, combine
 from zen_garden.model.component_types.expression import GenericExpression
-from zen_garden.utils import align_like
 
 
 class ConversionDependentFlow(GenericExpression):
@@ -62,19 +59,6 @@ class ConversionDependentFlow(GenericExpression):
         dependent_mask = optimization_model.sets.relation_mask(
             RelationConversionTechnologyDependentCarrier
         )
-        input_mask = align_like(
-            dependent_mask,
-            input_flow,
-            astype=bool,
-        )
-        output_mask = align_like(
-            dependent_mask,
-            output_flow,
-            astype=bool,
-        )
-        return lp.merge(
-            [1 * input_flow.where(input_mask), 1 * output_flow.where(output_mask)],
-            compat="broadcast_equals",
-            join="outer",
-            cls=LinearExpression,
-        )
+        input_mask = align_to(dependent_mask, input_flow, fill=False)
+        output_mask = align_to(dependent_mask, output_flow, fill=False)
+        return combine(input_flow.where(input_mask), 1 * output_flow.where(output_mask))

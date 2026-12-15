@@ -1,6 +1,3 @@
-import linopy as lp
-from linopy.expressions import LinearExpression
-
 from zen_garden.elements.conversion_technology.expressions.conversion_overnight_capex import (  # noqa: E501
     ConversionOvernightCapex,
 )
@@ -11,6 +8,7 @@ from zen_garden.elements.technology.masks import CapacityAdditionEligibleMask
 from zen_garden.elements.transport_technology.expressions.transport_overnight_capex import (  # noqa: E501
     TransportOvernightCapex,
 )
+from zen_garden.model.algebra import combine
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -54,6 +52,4 @@ class CostCapexOvernight(GenericExpression):
             )
             if expression in model.expressions
         ]
-        return lp.merge(
-            pieces, compat="broadcast_equals", join="outer", cls=LinearExpression
-        )
+        return combine(*pieces)

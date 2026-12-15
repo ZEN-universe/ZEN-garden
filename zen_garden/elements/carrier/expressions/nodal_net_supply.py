@@ -1,8 +1,5 @@
 """Net carrier supply at each model node."""
 
-import linopy as lp
-from linopy.expressions import LinearExpression
-
 from zen_garden.elements.carrier.expressions.nodal_conversion_consumption import (
     NodalConversionConsumption,
 )
@@ -24,6 +21,7 @@ from zen_garden.elements.carrier.expressions.nodal_transport_outflow import (
 from zen_garden.elements.carrier.variables.flow_export import FlowExport
 from zen_garden.elements.carrier.variables.flow_import import FlowImport
 from zen_garden.elements.carrier.variables.shed_demand import ShedDemand
+from zen_garden.model.algebra import combine
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -79,19 +77,14 @@ class NodalNetSupply(GenericExpression):
         """
         optimization_model = model_constructor.optimization_model
         expressions = optimization_model.expressions
-        return lp.merge(
-            [
-                expressions[NodalConversionProduction],
-                -expressions[NodalConversionConsumption],
-                expressions[NodalTransportInflow],
-                -expressions[NodalTransportOutflow],
-                -expressions[NodalStorageCharging],
-                expressions[NodalStorageDischarging],
-                1 * optimization_model.variables[FlowImport],
-                -optimization_model.variables[FlowExport],
-                1 * optimization_model.variables[ShedDemand],
-            ],
-            compat="broadcast_equals",
-            join="outer",
-            cls=LinearExpression,
+        return combine(
+            expressions[NodalConversionProduction],
+            -expressions[NodalConversionConsumption],
+            expressions[NodalTransportInflow],
+            -expressions[NodalTransportOutflow],
+            -expressions[NodalStorageCharging],
+            expressions[NodalStorageDischarging],
+            optimization_model.variables[FlowImport],
+            -optimization_model.variables[FlowExport],
+            optimization_model.variables[ShedDemand],
         )

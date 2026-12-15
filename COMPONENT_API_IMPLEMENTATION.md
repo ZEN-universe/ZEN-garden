@@ -133,6 +133,13 @@ Two commits, so reviewers can look at them separately:
 - **Risk:** the strict rule may fail on constraints that silently relied on dropped NaN rows.
   For each failure, fix the data or use an explicit `align_to` (Verification in the design);
   list them in the PR description.
+- **Done (deviation):** linopy turns a NaN right-hand side into 0 rather than dropping the row,
+  so the strict rule is `align_to(..., fill=None)` instead of a check in `build` (see plan
+  2.2). Explicit `fill=0.0`: `TechnologyConstructionTimeConstraint`,
+  `StorageEnergyConstructionTimeConstraint` (no pre-horizon additions in year 0). Migrated: 11
+  `lp.merge`, 4 `xr.align`, 5 `align_like`, 3 `_term` (plus the one in
+  `GenericExpression.build`); `align_like` removed from `zen_garden.utils`. Left for PRs 11–17: the 4 `lp.merge(..., dim="group")` concatenations in
+  the nodal carrier expressions and the inner join in `NodalEnergyBalanceConstraint`.
 
 ---
 

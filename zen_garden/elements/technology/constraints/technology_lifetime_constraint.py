@@ -1,9 +1,5 @@
 """End-of-year available-capacity constraint."""
 
-import linopy as lp
-import xarray as xr
-from linopy.expressions import LinearExpression
-
 from zen_garden.elements.technology.expressions.surviving_capacity_additions import (
     SurvivingCapacityAdditions,
 )
@@ -12,6 +8,7 @@ from zen_garden.elements.technology.parameters.existing_capacities import (
     ExistingCapacities,
 )
 from zen_garden.elements.technology.variables.capacity import Capacity
+from zen_garden.model.algebra import align_to, combine
 from zen_garden.model.component_types.constraint import GenericConstraint
 
 
@@ -49,18 +46,11 @@ class TechnologyLifetimeConstraint(GenericConstraint):
             Constraint over its declared model indices.
         """
         optimization_model = model_constructor.optimization_model
-        lhs = lp.merge(
-            [
-                1 * optimization_model.variables[Capacity],
-                -optimization_model.expressions[SurvivingCapacityAdditions],
-            ],
-            compat="broadcast_equals",
-            join="outer",
-            cls=LinearExpression,
+        lhs = combine(
+            optimization_model.variables[Capacity],
+            -optimization_model.expressions[SurvivingCapacityAdditions],
         )
-        rhs = xr.align(
-            lhs.const,
-            optimization_model.parameters[ExistingCapacities],
-            join="left",
-        )[1]
+        rhs = align_to(
+            optimization_model.parameters[ExistingCapacities], lhs, fill=None
+        )
         return lhs == rhs

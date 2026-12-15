@@ -9,8 +9,8 @@ from zen_garden.elements.conversion_technology.variables.flow_conversion_output 
 from zen_garden.elements.technology.sets.relation_technology_reference_carrier import (
     RelationTechnologyReferenceCarrier,
 )
+from zen_garden.model.algebra import align_to
 from zen_garden.model.component_types.expression import GenericExpression
-from zen_garden.utils import align_like
 
 
 class ConversionReferenceFlow(GenericExpression):
@@ -59,16 +59,8 @@ class ConversionReferenceFlow(GenericExpression):
             RelationTechnologyReferenceCarrier,
             dimensions=("set_conversion_technologies", "set_carriers"),
         )
-        input_mask = align_like(
-            reference_mask,
-            input_flow,
-            astype=bool,
-        )
-        output_mask = align_like(
-            reference_mask,
-            output_flow,
-            astype=bool,
-        )
+        input_mask = align_to(reference_mask, input_flow, fill=False)
+        output_mask = align_to(reference_mask, output_flow, fill=False)
         return input_flow.where(input_mask).sum("set_carriers") + output_flow.where(
             output_mask
         ).sum("set_carriers")

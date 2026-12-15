@@ -1,8 +1,5 @@
 """Unified operational activity for all technology types."""
 
-import linopy as lp
-from linopy.expressions import LinearExpression
-
 from zen_garden.elements.conversion_technology.expressions.conversion_reference_flow import (  # noqa: E501
     ConversionReferenceFlow,
 )
@@ -12,6 +9,7 @@ from zen_garden.elements.storage_technology.expressions.storage_throughput impor
 from zen_garden.elements.transport_technology.variables.flow_transport import (
     FlowTransport,
 )
+from zen_garden.model.algebra import combine
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -77,9 +75,4 @@ class TechnologyActivity(GenericExpression):
         activities = [conversion, 1 * transport]
         if StorageThroughput in optimization_model.expressions:
             activities.append(optimization_model.expressions[StorageThroughput])
-        return lp.merge(
-            activities,
-            compat="broadcast_equals",
-            join="outer",
-            cls=LinearExpression,
-        )
+        return combine(*activities)

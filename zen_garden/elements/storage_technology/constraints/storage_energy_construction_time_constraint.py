@@ -1,7 +1,3 @@
-import linopy as lp
-import xarray as xr
-from linopy.expressions import LinearExpression
-
 from zen_garden.elements.storage_technology.expressions.capacity_additions_from_new_investments_energy import (  # noqa: E501
     CapacityAdditionsFromNewInvestmentsEnergy,
 )
@@ -14,6 +10,7 @@ from zen_garden.elements.storage_technology.masks import (
 from zen_garden.elements.storage_technology.variables.capacity_addition_energy import (
     CapacityAdditionEnergy,
 )
+from zen_garden.model.algebra import align_to, combine
 from zen_garden.model.component_types.constraint import GenericConstraint
 
 
@@ -50,18 +47,13 @@ class StorageEnergyConstructionTimeConstraint(GenericConstraint):
             Storage energy-capacity commissioning constraint.
         """
         model = model_constructor.optimization_model
-        lhs = lp.merge(
-            [
-                1 * model.variables[CapacityAdditionEnergy],
-                -model.expressions[CapacityAdditionsFromNewInvestmentsEnergy],
-            ],
-            compat="broadcast_equals",
-            join="outer",
-            cls=LinearExpression,
+        lhs = combine(
+            model.variables[CapacityAdditionEnergy],
+            -model.expressions[CapacityAdditionsFromNewInvestmentsEnergy],
         )
-        rhs = xr.align(
-            lhs.const,
+        rhs = align_to(
             model.expressions[CapacityAdditionsFromPreHorizonInvestmentsEnergy],
-            join="left",
-        )[1]
+            lhs,
+            fill=0.0,
+        )
         return lhs == rhs

@@ -2,7 +2,6 @@ from .errors import OptimizationError
 from .iis_constraint_parser import IISConstraintParser
 from .string_utils import StringUtils
 from .utils import (
-    align_like,
     download_example_dataset,
     get_inheritors,
     get_label_position,
@@ -15,7 +14,6 @@ from .utils import (
 )
 
 __all__ = [
-    "align_like",
     "download_example_dataset",
     "get_inheritors",
     "get_label_position",

@@ -1,9 +1,5 @@
 """Capacity commissioning constraint."""
 
-import linopy as lp
-import xarray as xr
-from linopy.expressions import LinearExpression
-
 from zen_garden.elements.technology.expressions.capacity_additions_from_new_investments import (  # noqa: E501
     CapacityAdditionsFromNewInvestments,
 )
@@ -12,6 +8,7 @@ from zen_garden.elements.technology.expressions.capacity_additions_from_pre_hori
 )
 from zen_garden.elements.technology.masks import CapacityAdditionEligibleMask
 from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
+from zen_garden.model.algebra import align_to, combine
 from zen_garden.model.component_types.constraint import GenericConstraint
 
 
@@ -49,18 +46,13 @@ class TechnologyConstructionTimeConstraint(GenericConstraint):
             Constraint over its declared model indices.
         """
         optimization_model = model_constructor.optimization_model
-        lhs = lp.merge(
-            [
-                1 * optimization_model.variables[CapacityAddition],
-                -optimization_model.expressions[CapacityAdditionsFromNewInvestments],
-            ],
-            compat="broadcast_equals",
-            join="outer",
-            cls=LinearExpression,
+        lhs = combine(
+            optimization_model.variables[CapacityAddition],
+            -optimization_model.expressions[CapacityAdditionsFromNewInvestments],
         )
-        rhs = xr.align(
-            lhs.const,
+        rhs = align_to(
             optimization_model.expressions[CapacityAdditionsFromPreHorizonInvestments],
-            join="left",
-        )[1]
+            lhs,
+            fill=0.0,
+        )
         return lhs == rhs
