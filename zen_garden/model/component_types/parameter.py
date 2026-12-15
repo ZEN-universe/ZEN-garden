@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from abc import ABC
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, ClassVar, final
 
@@ -8,6 +7,13 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
+from zen_garden.model.component_types.building_blocks import (
+    HasIndexRelations,
+    HasIndices,
+    HasSymbol,
+    HasUnit,
+    is_abstract_component,
+)
 from zen_garden.model.component_types.component import GenericComponent
 from zen_garden.model.component_types.set import GenericRelationSet
 from zen_garden.model.linear_expression import validate_component_indices
@@ -35,7 +41,9 @@ class ParameterData:
     resolved_index: ResolvedIndex | None = None
 
 
-class GenericParameter(GenericComponent, ABC):
+class GenericParameter(
+    HasIndices, HasIndexRelations, HasUnit, HasSymbol, GenericComponent
+):
     """Abstract base class for parameters in ZEN-garden.
 
     Lifecycle:
@@ -48,11 +56,6 @@ class GenericParameter(GenericComponent, ABC):
       parameters override that hook instead.
     """
 
-    name: ClassVar[str]
-    symbol: ClassVar[str]
-    indices: ClassVar[tuple[str, ...]]
-    doc: ClassVar[str]
-    unit_category: ClassVar[dict[str, int]]
     time_series: ClassVar[bool] = False
     set_time_steps: ClassVar[str | None] = None
     input_name: ClassVar[str | None] = None
@@ -66,48 +69,8 @@ class GenericParameter(GenericComponent, ABC):
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
-
-        if cls.__dict__.get("_abstract_component", False):
+        if is_abstract_component(cls):
             return
-
-        required = ("symbol", "indices", "unit_category")
-
-        for attr in required:
-            if attr not in cls.__dict__:
-                raise TypeError(f"{cls.__name__} must define {attr!r}")
-        for attr in ("symbol",):
-            if (
-                not isinstance(getattr(cls, attr), str)
-                or not getattr(cls, attr).strip()
-            ):
-                raise TypeError(f"{cls.__name__}.{attr} must be a non-empty string")
-        if isinstance(cls.indices, str) or not all(
-            isinstance(index, str) and index for index in cls.indices
-        ):
-            raise TypeError(f"{cls.__name__}.indices must contain non-empty set names")
-        cls.indices = tuple(cls.indices)
-        if not isinstance(cls.unit_category, dict) or not all(
-            isinstance(dimension, str) and isinstance(exponent, int)
-            for dimension, exponent in cls.unit_category.items()
-        ):
-            raise TypeError(
-                f"{cls.__name__}.unit_category must map dimensions to integers"
-            )
-        if "build" in cls.__dict__:
-            raise TypeError(
-                f"{cls.__name__} must not override GenericParameter.build()"
-            )
-        if cls.index_relations != "auto" and not (
-            isinstance(cls.index_relations, tuple)
-            and all(
-                isinstance(relation, type) and issubclass(relation, GenericRelationSet)
-                for relation in cls.index_relations
-            )
-        ):
-            raise TypeError(
-                f"{cls.__name__}.index_relations must be 'auto' or a tuple "
-                "of GenericRelationSet classes"
-            )
         if cls.default_value is not None and cls.default_value not in (0, 1, "inf"):
             raise TypeError(
                 f"{cls.__name__}.default_value must be 0, 1, 'inf', or None"

@@ -1,14 +1,20 @@
 """Generic linear-expression class for OptimizationModel."""
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from typing import TYPE_CHECKING, ClassVar, final
 
 import xarray as xr
 from linopy.expressions import LinearExpression
 from linopy.variables import Variable
 
+from zen_garden.model.component_types.building_blocks import (
+    HasIndexRelations,
+    HasIndices,
+    HasMaskDefault,
+    HasSymbol,
+    HasUnit,
+)
 from zen_garden.model.component_types.component import GenericComponent
-from zen_garden.model.component_types.mask import GenericMask
 from zen_garden.model.component_types.set import GenericRelationSet
 from zen_garden.model.linear_expression import (
     transpose_linear_expression,
@@ -19,7 +25,14 @@ if TYPE_CHECKING:
     from zen_garden.model.constructor import ModelConstructor
 
 
-class GenericExpression(GenericComponent, ABC):
+class GenericExpression(
+    HasIndices,
+    HasIndexRelations,
+    HasMaskDefault,
+    HasUnit,
+    HasSymbol,
+    GenericComponent,
+):
     """Base class for reusable linear expressions.
 
     An expression is a named piece of a constraint or objective -- a linopy
@@ -30,49 +43,15 @@ class GenericExpression(GenericComponent, ABC):
     ``optimization_model.expressions[<name>]``. Concrete expressions document
     their public indices (excluding Linopy's internal ``_term`` dimension) and
     named dependencies as immutable class metadata.
+
+    A ``symbol`` is optional for now; it becomes required once every expression
+    has one (see the notation conventions in the developer guide).
     """
 
-    name: ClassVar[str]
-    doc: ClassVar[str]
-    indices: ClassVar[tuple[str, ...]]
-    unit_category: ClassVar[dict[str, int]]
     dependencies: ClassVar[tuple[type["GenericExpression"], ...]] = ()
-    masks: ClassVar[tuple[type[GenericMask], ...]] = ()
     index_relations: ClassVar[str | tuple[type[GenericRelationSet], ...]] = "auto"
-    mask_default_value: ClassVar[float | None] = None
+    _symbol_required = False
     _abstract_component = True
-
-    def __init_subclass__(cls, **kwargs):
-        super().__init_subclass__(**kwargs)
-        if cls.__dict__.get("_abstract_component", False):
-            return
-        for attribute in ("indices", "unit_category"):
-            if attribute not in cls.__dict__:
-                raise TypeError(f"{cls.__name__} must define {attribute!r}")
-        if "symbol" in cls.__dict__:
-            raise TypeError(f"{cls.__name__} must not define 'symbol'")
-        if not isinstance(cls.indices, tuple):
-            raise TypeError(f"{cls.__name__}.indices must be a tuple")
-        if not all(isinstance(index, str) and index for index in cls.indices):
-            raise TypeError(f"{cls.__name__}.indices must contain non-empty set names")
-        if not isinstance(cls.unit_category, dict) or not all(
-            isinstance(dimension, str) and isinstance(exponent, int)
-            for dimension, exponent in cls.unit_category.items()
-        ):
-            raise TypeError(
-                f"{cls.__name__}.unit_category must map dimensions to integers"
-            )
-        if not isinstance(cls.dependencies, tuple):
-            raise TypeError(f"{cls.__name__}.dependencies must be a tuple")
-        if "build" in cls.__dict__:
-            raise TypeError(
-                f"{cls.__name__} must not override GenericExpression.build()"
-            )
-        cls.masks = tuple(cls.__dict__.get("masks", ()))
-        if cls.masks and cls.mask_default_value is None:
-            raise TypeError(
-                f"{cls.__name__} must declare mask_default_value when using masks"
-            )
 
     @classmethod
     @final

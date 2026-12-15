@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Callable, Literal, TypeVar
 
 import psutil
 
+from zen_garden.model.component_types.building_blocks import HasMasks
 from zen_garden.model.component_types.component import GenericComponent
 from zen_garden.model.component_types.constraint import GenericConstraint
 from zen_garden.model.component_types.expression import GenericExpression
@@ -147,14 +148,14 @@ class ModelConstructionService:
         """Construct all masks referenced by variables, expressions, and constraints."""
         mask_owners = {}
         for model_constructor in self._model_constructors:
-            for variable in model_constructor.variables:
-                for mask in variable.masks:
-                    mask_owners.setdefault(mask, model_constructor)
-            for expression in model_constructor.expressions:
-                for mask in expression.masks:
-                    mask_owners.setdefault(mask, model_constructor)
-            for constraint in model_constructor.constraints:
-                for mask in constraint.masks:
+            for component in (
+                *model_constructor.variables,
+                *model_constructor.expressions,
+                *model_constructor.constraints,
+            ):
+                if not issubclass(component, HasMasks):
+                    continue
+                for mask in component.masks:
                     mask_owners.setdefault(mask, model_constructor)
         self.optimization_model.masks.build_all(mask_owners)
 

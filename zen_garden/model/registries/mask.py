@@ -106,6 +106,13 @@ class MaskRegistry:
         target = constraint.rhs
         return self._combine(masks, target)
 
+    def project_onto(self, mask: xr.DataArray, target: xr.DataArray) -> xr.DataArray:
+        """Align any boolean mask (e.g. a structural mask) to a target array.
+
+        Entries of the target that the mask does not cover are ``False``.
+        """
+        return self._project(mask, target)
+
     def _combine(
         self,
         masks: Iterable[type[GenericMask]],

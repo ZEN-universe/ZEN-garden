@@ -1,12 +1,18 @@
 """Generic constraint class for OptimizationModel."""
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from typing import TYPE_CHECKING, ClassVar, final
 
 from linopy.constraints import Constraint
 
+from zen_garden.model.component_types.building_blocks import (
+    HasIndexRelations,
+    HasIndices,
+    HasMasks,
+    is_abstract_component,
+)
 from zen_garden.model.component_types.component import GenericComponent
-from zen_garden.model.component_types.mask import GenericMask
+from zen_garden.model.component_types.set import GenericRelationSet
 from zen_garden.model.linear_expression import (
     transpose_constraint,
     validate_component_indices,
@@ -16,40 +22,29 @@ if TYPE_CHECKING:
     from zen_garden.model.constructor import ModelConstructor
 
 
-class GenericConstraint(GenericComponent, ABC):
+class GenericConstraint(HasIndices, HasIndexRelations, HasMasks, GenericComponent):
     """Base class for constraints.
 
     Constraints are stateless: :meth:`build` is a final template method that
     conditionally constructs, masks, and registers exactly one relation.
+
+    A constraint has rows only where its operands exist. ``index_relations`` is
+    optional and empty by default; relations listed there restrict the rows
+    explicitly.
     """
 
-    name: ClassVar[str]
-    doc: ClassVar[str]
-    indices: ClassVar[tuple[str, ...]]
-    masks: ClassVar[tuple[type["GenericMask"], ...]] = ()
+    index_relations: ClassVar[tuple[type[GenericRelationSet], ...]] = ()
     _abstract_component = True
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
-        if cls.__dict__.get("_abstract_component", False):
+        if is_abstract_component(cls):
             return
-        if "build" in cls.__dict__:
+        if not isinstance(cls.index_relations, tuple):
             raise TypeError(
-                f"{cls.__name__} must not override GenericConstraint.build()"
+                f"{cls.__name__}.index_relations must be a tuple of "
+                "GenericRelationSet classes"
             )
-        if "indices" not in cls.__dict__:
-            raise TypeError(f"{cls.__name__} must define 'indices'")
-        if not isinstance(cls.indices, tuple):
-            raise TypeError(f"{cls.__name__}.indices must be a tuple")
-        if not all(isinstance(index, str) and index for index in cls.indices):
-            raise TypeError(f"{cls.__name__}.indices must contain non-empty set names")
-        if not isinstance(cls.masks, tuple):
-            raise TypeError(f"{cls.__name__}.masks must be a tuple")
-        if not all(
-            isinstance(mask, type) and issubclass(mask, GenericMask)
-            for mask in cls.masks
-        ):
-            raise TypeError(f"{cls.__name__}.masks must contain GenericMask classes")
 
     @classmethod
     @final
@@ -67,6 +62,14 @@ class GenericConstraint(GenericComponent, ABC):
         mask = optimization_model.masks.combine_for_constraint(
             list(cls.masks), constraint
         )
+        if cls.index_relations:
+            structural_mask = optimization_model.sets.resolve_indices(
+                cls.indices, index_relations=cls.index_relations
+            ).structural_mask
+            relation_mask = optimization_model.masks.project_onto(
+                structural_mask, constraint.rhs
+            )
+            mask = relation_mask if mask is None else mask & relation_mask
         if mask is not None:
             optimization_model.masks.log_reduction(cls.name, mask)
         optimization_model.add_constraint(cls.name, constraint, doc=cls.doc, mask=mask)

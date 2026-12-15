@@ -116,15 +116,29 @@ def test_expression_contract_and_selection():
             def get_expression(cls, model_constructor):
                 return xr.DataArray(1.0)
 
-    with pytest.raises(TypeError, match="must not define 'symbol'"):
+    class _ExpressionWithSymbol(GenericExpression):
+        """Expressions may declare a symbol."""
 
-        class _ExpressionWithSymbol(GenericExpression):
-            """Expression intentionally declaring a forbidden symbol."""
+        name = "expression_with_symbol"
+        indices = ()
+        unit_category = {}
+        symbol = "X"
 
-            name = "expression_with_symbol"
+        @classmethod
+        def get_expression(cls, model_constructor):
+            return xr.DataArray(1.0)
+
+    assert _ExpressionWithSymbol.symbol == "X"
+
+    with pytest.raises(TypeError, match="symbol must be a non-empty string"):
+
+        class _ExpressionWithEmptySymbol(GenericExpression):
+            """Expression intentionally declaring an empty symbol."""
+
+            name = "expression_with_empty_symbol"
             indices = ()
             unit_category = {}
-            symbol = "X"
+            symbol = " "
 
             @classmethod
             def get_expression(cls, model_constructor):

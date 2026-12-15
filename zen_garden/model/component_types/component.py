@@ -12,7 +12,14 @@ ComponentType = TypeVar("ComponentType", bound="GenericComponent")
 
 
 class GenericComponent(ABC):
-    """Base metadata shared by model-component specifications."""
+    """Base metadata shared by model-component specifications.
+
+    Every concrete component declares a unique ``name`` and a one-line ``doc``
+    (the class docstring is used when ``doc`` is not set). Its ``build`` is
+    provided by the ``Generic*`` base class and must not be overridden.
+    Field-specific declarations (``indices``, ``masks`` ...) are validated by
+    the mixins in :mod:`zen_garden.model.component_types.building_blocks`.
+    """
 
     name: ClassVar[str]
     doc: ClassVar[str]
@@ -38,6 +45,8 @@ class GenericComponent(ABC):
         if not isinstance(doc, str) or not doc.strip():
             raise TypeError(f"{cls.__name__}.doc must be a non-empty string")
         cls.doc = doc.strip()
+        if "build" in cls.__dict__:
+            raise TypeError(f"{cls.__name__} must not override build()")
         if not isinstance(cls.dependencies, tuple):
             raise TypeError(f"{cls.__name__}.dependencies must be a tuple")
         if not all(

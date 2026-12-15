@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from typing import TYPE_CHECKING, ClassVar, final
 
 import xarray as xr
 
+from zen_garden.model.component_types.building_blocks import (
+    HasIndices,
+    is_abstract_component,
+)
 from zen_garden.model.component_types.component import GenericComponent
 from zen_garden.model.linear_expression import validate_component_indices
 
@@ -15,7 +19,7 @@ if TYPE_CHECKING:
     from zen_garden.model.registries.mask import MaskRegistry
 
 
-class GenericMask(GenericComponent, ABC):
+class GenericMask(HasIndices, GenericComponent):
     """Base class for reusable variable and constraint construction masks.
 
     Masks are built after all parameters and before any variables. They may
@@ -23,22 +27,13 @@ class GenericMask(GenericComponent, ABC):
     other masks, but never on variables or constraints.
     """
 
-    name: ClassVar[str]
-    indices: ClassVar[tuple[str, ...]]
-    doc: ClassVar[str]
     dependencies: ClassVar[tuple[type["GenericMask"], ...]] = ()
     _abstract_component = True
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
-        if cls.__dict__.get("_abstract_component", False):
+        if is_abstract_component(cls):
             return
-        if "indices" not in cls.__dict__ or not isinstance(cls.indices, tuple):
-            raise TypeError(f"{cls.__name__}.indices must be a tuple")
-        if not all(isinstance(index, str) and index for index in cls.indices):
-            raise TypeError(f"{cls.__name__}.indices must contain non-empty set names")
-        if "build" in cls.__dict__:
-            raise TypeError(f"{cls.__name__} must not override GenericMask.build()")
         if not all(
             isinstance(dependency, type) and issubclass(dependency, GenericMask)
             for dependency in cls.dependencies

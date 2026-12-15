@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING, Any, ClassVar, TypeAlias, final
 
@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from zen_garden.model.constructor import ModelConstructor
 
 
-class GenericDomainSet(GenericComponent, ABC):
+class GenericDomainSet(GenericComponent):
     """Declarative specification for one independent model domain."""
 
     name: ClassVar[str]
@@ -35,10 +35,6 @@ class GenericDomainSet(GenericComponent, ABC):
         ):
             raise TypeError(
                 f"{cls.__name__}.subset_of must be a GenericDomainSet class"
-            )
-        if "build" in cls.__dict__:
-            raise TypeError(
-                f"{cls.__name__} must not override GenericDomainSet.build()"
             )
 
     @classmethod
@@ -63,7 +59,7 @@ class GenericDomainSet(GenericComponent, ABC):
         )
 
 
-class GenericRelationSet(GenericComponent, ABC):
+class GenericRelationSet(GenericComponent):
     """Declarative specification for one sparse relation between domains."""
 
     name: ClassVar[str]
@@ -92,10 +88,6 @@ class GenericRelationSet(GenericComponent, ABC):
             raise TypeError(f"{cls.__name__}.dimensions must be unique")
         if not isinstance(cls.apply_by_default, bool):
             raise TypeError(f"{cls.__name__}.apply_by_default must be a bool")
-        if "build" in cls.__dict__:
-            raise TypeError(
-                f"{cls.__name__} must not override GenericRelationSet.build()"
-            )
 
     @classmethod
     @abstractmethod
