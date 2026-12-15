@@ -16,12 +16,13 @@ intuitive and straightforward.
     In Linopy, vectorization is fast and individual data lookups (``for-loops``,
     ``.loc``, etc.) are incredibly slow. This should be avoided at all cost.
 
-This guide is intended to help you write constraints in Linopy. Of course, it
-cannot cover everything, but we want to provide you with a shopping cart of tips
-and tricks in Linopy. Writing complex constraints in Linopy is an art in itself,
-and we are happy to help you with it. Linopy uses the framework `xarray
-<https://docs.xarray.dev/en/stable/>`_, so many of the presented concepts
-involve the manipulation of ``xarray DataSets``.
+This guide shows how to write the ``define(m)`` hook of a constraint or an
+expression. The declaration of the class (``name``, ``indices``, ``masks``,
+``formulation``) is described in :ref:`adding_elements.adding_constraints`.
+Linopy uses `xarray <https://docs.xarray.dev/en/stable/>`_, so many of the
+presented concepts involve the manipulation of ``xarray`` objects. ZEN-garden
+hides the most common of them behind the model view ``m`` and the helpers in
+``zen_garden.model.algebra``.
 
 
 General structure of constraints
@@ -29,78 +30,54 @@ General structure of constraints
 
 Our constraints are always set up in the same way:
 
-1. Each constraint is its own class, e.g. ``NodalEnergyBalanceConstraint`` in
+1. Each constraint is its own class in its own module, e.g.
+   ``NodalEnergyBalanceConstraint`` in
    ``zen_garden/elements/carrier/constraints/nodal_energy_balance_constraint.py``.
    The class inherits from
    :py:class:`GenericConstraint <zen_garden.model.component_types.constraint.GenericConstraint>`
-2. The class is added to the element's constraint list, e.g. ``CARRIER_CONSTRAINTS`` in
-   ``zen_garden/elements/carrier/constraints/__init__.py``, which the
-   ``Carrier`` element class then exposes through its ``constraints`` attribute
+   and is listed in the element's constraint list, e.g. ``CARRIER_CONSTRAINTS``
    (see :ref:`adding_elements.adding_constraints`).
-3. The class name is descriptive and ends in ``Constraint``. It declares the
-   stable registry ``name`` and ``indices``, and implements exactly one
-   ``get_constraint`` classmethod. ``GenericConstraint.build`` is final,
-   validates the returned dimensions against ``indices``, and registers the
-   relation. Through ``model_constructor`` the constraint reaches
-   ``model_constructor.optimization_model.sets``, ``.parameters``,
-   ``.variables``, and ``.expressions``, as well as
-   ``model_constructor.element_registry``, ``.network_topology``, and
-   ``.time_steps`` for anything else it needs.
-4. We write the mathematical formulation of the constraint in the docstring of
-   ``get_constraint``. This is important for documentation purposes and helps us
-   understand the constraint when we come back to it later. The docstring is
-   split into a ``Summary:``, a ``Formulation:`` (the mathematical formulation
-   in LaTeX notation), and a ``Notation:`` section, and is inserted into the
-   mathematical formulation pages by the docstring extension (see
-   :ref:`documentation.docstrings`).
-5. We define the left-hand side ``lhs`` and the right-hand side ``rhs`` of the
-   constraint, then compare them directly with a Python operator (``<=``,
-   ``>=``, or ``==``) to build the constraint, e.g. ``constraints = lhs <=
-   rhs``. The ``lhs`` only contains variables or products of variables and
-   parameters. The ``rhs`` can only contain parameters.
-6. Reused or independently meaningful algebra belongs in a named
-   ``GenericExpression`` class. Expressions declare dependencies by name and
-   are constructed in global topological order before constraints. Keep a
-   comparison local when it is short and specific to one constraint.
-7. A module contains one concrete constraint class and that class returns one
-   relation. Related equations use separate modules and share expressions or
-   ordinary utility functions instead of sharing a constraint builder.
+2. The class name is descriptive and ends in ``Constraint``. Its docstring is
+   one sentence saying what the constraint does.
+3. ``formulation`` holds the mathematical formulation in LaTeX with
+   placeholders such as ``\sym{capacity}``; the documentation is rendered from
+   it (see :ref:`adding_elements.formulation`).
+4. ``define(m)`` reads variables, parameters and expressions through ``m``
+   and returns ``lhs <= rhs`` (or ``>=``, ``==``). The components it reads must
+   be exactly those referenced in ``formulation``; ``build`` checks this.
+5. Reused or independently meaningful algebra belongs in a named
+   ``GenericExpression``. Keep a term local when it is short and specific to one
+   constraint.
 
 .. code-block:: python
 
-    class ExampleConstraint(GenericConstraint):
-        name = "constraint_example_upper"
-        indices = ("set_assets", "set_years")
-        masks = (AvailableAssetMask,)
+    class CapacityFactorTransportConstraint(GenericConstraint):
+        """Limit the transport flow to the installed capacity times the maximum load."""
 
-        @classmethod
-        def should_construct(cls, model_constructor):
-            return bool(model_constructor.optimization_model.sets["set_assets"])
+        name = "constraint_capacity_factor_transport"
+        indices = (
+            "set_transport_technologies",
+            "set_edges",
+            "set_years",
+            "set_representative_hours",
+        )
+        masks = (PowerOperationMask, FiniteTransportRouteMask)
+        formulation = (
+            r"\sym{flow_transport} \le \sym[h,e,y,r]{max_load} \, \sym[h,e,y]{capacity}"
+        )
 
-        @classmethod
-        def get_constraint(cls, model_constructor):
-            """Summary:
-            This is an example constraint.
+        @staticmethod
+        def define(m):
+            available = m.param(MaxLoad, restrict=True) * m.var(Capacity, restrict=True)
+            return available - m.var(FlowTransport) >= 0
 
-            Formulation:
+The rendered formulation is
 
-            .. math::
-                x_{a,b} + y_{a,b} <= p_{a,b}
+.. math::
 
-            Notation:
-
-            :math:`x_{a,b}`: Indexed variable for :math:`a` and :math:`b`.
-            :math:`y_{a,b}`: Indexed variable for :math:`a` and :math:`b`.
-            :math:`p_{a,b}`: Indexed parameter for :math:`a` and :math:`b`.
-            :math:`q_{a,b}`: Indexed parameter for :math:`a` and :math:`b`.
-            """
-            term_product_xp = (
-                model_constructor.optimization_model.variables["x"]
-                * model_constructor.optimization_model.parameters.p
-            )
-            lhs = term_product_xp + model_constructor.optimization_model.variables["y"]
-            rhs = model_constructor.optimization_model.parameters.p
-            return lhs <= rhs
+    F^{\mathrm{trans}}_{h,e,y,r} \le \ell^{\mathrm{max}}_{h,e,y,r} \, K_{h,e,y}
+    \quad \forall h \in \mathcal{H}^{\mathrm{trans}},\ e \in \mathcal{E},\
+    y \in \mathcal{Y},\ r \in \mathcal{R}_{y}
 
 
 Constraints with same dimensionality
@@ -112,28 +89,23 @@ both sides of the equation. For example, let's say we want to limit the
 
 .. code-block::
 
-    variables["shed_demand"]:
+    m.var(ShedDemand):
 
     Variable (set_carriers: 2, set_nodes: 2, set_years: 1,
               set_representative_hours: 2)
     ---------------------------------------------------------------------
-    [heat, CH, 0]: shed_demand[heat, CH, 0] ∈ [0, inf]
-    [heat, CH, 1]: shed_demand[heat, CH, 1] ∈ [0, inf]
-    [heat, DE, 0]: shed_demand[heat, DE, 0] ∈ [0, inf]
-    [heat, DE, 1]: shed_demand[heat, DE, 1] ∈ [0, inf]
-    [natural_gas, CH, 0]: shed_demand[natural_gas, CH, 0] ∈ [0, inf]
-    [natural_gas, CH, 1]: shed_demand[natural_gas, CH, 1] ∈ [0, inf]
-    [natural_gas, DE, 0]: shed_demand[natural_gas, DE, 0] ∈ [0, inf]
-    [natural_gas, DE, 1]: shed_demand[natural_gas, DE, 1] ∈ [0, inf]
+    [heat, CH, 0, 0]: shed_demand[heat, CH, 0, 0] ∈ [0, inf]
+    [heat, CH, 0, 1]: shed_demand[heat, CH, 0, 1] ∈ [0, inf]
+    ...
 
-    parameters.demand:
+    m.param(Demand):
 
     <xarray.DataArray (set_carriers: 2, set_nodes: 2, set_years: 1,
                       set_representative_hours: 2)> Size: 64B
-    array([[[ 10.,  10.],
-            [100., 100.]],
-           [[  0.,   0.],
-            [  0.,   0.]]])
+    array([[[[ 10.,  10.]],
+            [[100., 100.]]],
+           [[[  0.,   0.]],
+            [[  0.,   0.]]]])
     Coordinates:
       * set_carriers              (set_carriers) <U11 88B 'heat' 'natural_gas'
       * set_nodes                 (set_nodes) <U2 16B 'CH' 'DE'
@@ -148,27 +120,30 @@ We can now write the constraint as follows:
 
 .. code-block:: python
 
-    lhs = model_constructor.optimization_model.variables["shed_demand"]
-    rhs = model_constructor.optimization_model.parameters.demand
-    return lhs <= rhs
+    formulation = r"\sym{shed_demand} \le \sym{demand}"
+
+    @staticmethod
+    def define(m):
+        return m.var(ShedDemand) <= m.param(Demand)
 
 Masking
 -------
-If we look at the actual constraint that limits ``shed_demand`` in
-:py:meth:`LimitShedDemandConstraint.get_constraint <zen_garden.elements.carrier.constraints.limit_shed_demand_constraint.LimitShedDemandConstraint.get_constraint>`,
+If we look at the actual constraint that limits ``shed_demand``
+(:py:class:`LimitShedDemandConstraint <zen_garden.elements.carrier.constraints.limit_shed_demand_constraint.LimitShedDemandConstraint>`),
 we see that we actually want to add another condition, which is that
 ``shed_demand = 0`` if the ``price_shed_demand`` is ``np.inf``. We can achieve
 this by masking the ``demand`` parameter for the corresponding carriers:
 
 .. code-block:: python
 
-    mask = model_constructor.optimization_model.parameters.price_shed_demand != np.inf
-    lhs = model_constructor.optimization_model.variables["shed_demand"]
-    rhs = model_constructor.optimization_model.parameters.demand.where(mask, 0.0)
-    return lhs <= rhs
+    @staticmethod
+    def define(m):
+        sheddable = m.param(PriceShedDemand) != np.inf
+        return m.var(ShedDemand) <= m.param(Demand).where(sheddable, 0.0)
 
-This will overwrite the rhs and thereby set the ``shed_demand`` to 0 if the
-``price_shed_demand`` is ``np.inf``.
+This sets the right-hand side, and thereby ``shed_demand``, to 0 if the
+``price_shed_demand`` is ``np.inf``. The formulation states the case
+distinction with ``\text{...}``.
 
 Analogously, we can mask variables or entire expressions. Let's say
 (hypothetically - this is not a real constraint) that we only want to formulate
@@ -176,13 +151,15 @@ the constraint for those ``carriers`` that have a ``price_shed_demand != 0``:
 
 .. code-block:: python
 
-    mask_0 = model_constructor.optimization_model.parameters.price_shed_demand != 0
-    mask_inf = model_constructor.optimization_model.parameters.price_shed_demand != np.inf
-    lhs = model_constructor.optimization_model.variables["shed_demand"].where(mask_0)
-    rhs = model_constructor.optimization_model.parameters.demand.where(mask_inf, 0.0)
+    price = m.param(PriceShedDemand)
+    lhs = m.var(ShedDemand).where(price != 0)
+    rhs = m.param(Demand).where(price != np.inf, 0.0)
     return lhs <= rhs
 
-Masks are boolean arrays and therefore substitute ``if-statements``.
+Masks are boolean arrays and therefore substitute ``if-statements``. A
+condition that decides *where the constraint exists* at all, independent of
+the branch of the equation, is better declared as a reusable mask in
+``masks`` (see :ref:`adding_elements.restricting`).
 
 
 Broadcasting
@@ -196,53 +173,29 @@ the example above, the ``price_shed_demand`` has only one dimension,
 
 .. code-block::
 
-    parameters.price_shed_demand:
+    m.param(PriceShedDemand):
 
     <xarray.DataArray (set_carriers: 2)> Size: 16B
     array([inf, inf])
     Coordinates:
       * set_carriers  (set_carriers) <U11 88B 'heat' 'natural_gas'
 
-Therefore, the ``mask`` also has only one dimension.
-When we use the ``where`` method, the ``mask`` is automatically broadcasted to
-the shape of the ``shed_demand``.
+Therefore, the mask also has only one dimension. When we use the ``where``
+method, the mask is automatically broadcast to the shape of the
+``shed_demand``.
 
-The explicit year and representative-hour dimensions make annual constraints
-direct. Let's take the example from
-:py:meth:`CostCarrierTotalConstraint.build <zen_garden.elements.carrier.constraints.cost_carrier_total_constraint.CostCarrierTotalConstraint.build>`:
-We multiply hourly carrier cost by the year-specific representative-hour
-weight and sum over all representative hours of the year. ``xarray`` and
-Linopy align the shared ``set_years`` and ``set_representative_hours``
-dimensions automatically.
+The explicit year and representative-hour dimensions make annual sums direct.
+We multiply the hourly carrier cost by the year-specific weight of each
+representative hour; ``xarray`` and Linopy align the shared ``set_years`` and
+``set_representative_hours`` dimensions automatically:
 
 .. code-block:: python
 
-    weight = (
-        model_constructor.optimization_model.parameters
-        .weight_representative_hours
-    )
-    weighted_cost = (
-        model_constructor.optimization_model.variables["cost_carrier"]
-        * weight
-    )
+    weighted_cost = m.expr(CostCarrier) * m.param(WeightRepresentativeHours)
 
 .. code-block::
 
-    variables["cost_carrier"]:
-
-    Variable (set_carriers: 2, set_nodes: 2, set_years: 1,
-              set_representative_hours: 2)
-    ---------------------------------------------------------------------
-    [heat, CH, 0]: cost_carrier[heat, CH, 0] ∈ [-inf, inf]
-    [heat, CH, 1]: cost_carrier[heat, CH, 1] ∈ [-inf, inf]
-    [heat, DE, 0]: cost_carrier[heat, DE, 0] ∈ [-inf, inf]
-    [heat, DE, 1]: cost_carrier[heat, DE, 1] ∈ [-inf, inf]
-    [natural_gas, CH, 0]: cost_carrier[natural_gas, CH, 0] ∈ [-inf, inf]
-    [natural_gas, CH, 1]: cost_carrier[natural_gas, CH, 1] ∈ [-inf, inf]
-    [natural_gas, DE, 0]: cost_carrier[natural_gas, DE, 0] ∈ [-inf, inf]
-    [natural_gas, DE, 1]: cost_carrier[natural_gas, DE, 1] ∈ [-inf, inf]
-
-    weight:
+    m.param(WeightRepresentativeHours):
 
     <xarray.DataArray (set_years: 1, set_representative_hours: 2)> Size: 16B
     array([[1., 1.]])
@@ -262,63 +215,103 @@ retaining the explicit year dimension:
 
 .. code-block:: python
 
-    term_summed_cost_carrier = weighted_cost.sum(
+    annual_cost = weighted_cost.sum(
         ["set_carriers", "set_nodes", "set_representative_hours"]
     )
 
-The resulting ``term_summed_cost_carrier`` has the shape
-``(set_years: 1)``. Broadcasting and summing over dimensions is a
-powerful tool to manipulate the dimensionality of variables and parameters. In
-many situations it can substitute ``for-loops``.
+The result has the shape ``(set_years: 1)``. In the formulation, write the sum
+with the index letters, e.g.
+``\sum_{\idx{set_carriers}, \idx{set_nodes}, \idx{set_representative_hours}}``.
+Broadcasting and summing over dimensions is a powerful tool to manipulate the
+dimensionality of variables and parameters. In many situations it can
+substitute ``for-loops``.
 
 
-Renaming dimensions
--------------------
+Subsets: ``restrict=True``
+--------------------------
 
-Broadcasting works on the names of the dimensions. If the names of the
-dimensions are not the same, we can rename them using ``rename``.
-
-For example, the variable ``capacity`` is defined for all ``set_technologies``
-and ``set_location``, whereas ``storage_level`` is only defined for
-``set_storage_technologies`` and ``set_nodes``. To build a constraint with the
-two variables, we must rename the dimensions of ``capacity`` (see
-:py:meth:`StorageLevelMaxConstraint.build <zen_garden.elements.storage_technology.constraints.storage_level_max_constraint.StorageLevelMaxConstraint.build>`):
+Broadcasting works on the names of the dimensions. The variable ``capacity`` is
+defined for all ``set_technologies`` and ``set_location``, whereas
+``storage_level`` is only defined for ``set_storage_technologies`` and
+``set_nodes``. A constraint over storage technologies at nodes needs the
+capacity on these subsets, with the subset dimension names:
 
 .. code-block:: python
 
-    capacity = model_constructor.optimization_model.variables["capacity"].rename(
-        {"set_technologies": "set_storage_technologies", "set_location": "set_nodes"}
-    )
-    capacity = capacity.sel(
-        {
-            "set_nodes": model_constructor.optimization_model.sets["set_nodes"],
-            "set_storage_technologies": model_constructor.optimization_model.sets[
-                "set_storage_technologies"
-            ],
-        }
-    )
+    capacity = m.var(Capacity, restrict=True)
+
+``restrict=True`` does this for every dimension of the component: a dimension
+the caller also has is selected to the caller's members; a dimension for which
+exactly one of the caller's indices is a subset (``set_technologies`` and
+``set_storage_technologies``) is selected to the subset members and renamed to
+the subset. It raises if two of the caller's indices are subsets of the same
+dimension; then select and rename explicitly:
+
+.. code-block:: python
+
+    capacity = m.var(Capacity).sel(
+        set_technologies=m.sets[SetStorageTechnologies],
+        set_location=m.sets[SetNodes],
+    ).rename(set_technologies="set_storage_technologies", set_location="set_nodes")
 
 The ``.sel({<dimension>: <values>})`` is a fast method to select the values of a
-dimension.
+dimension. In the formulation, give the subscripts explicitly when the caller
+uses a subset index, e.g. ``\sym[h,n,y]{capacity}``.
+
+
+Combining terms on different coordinates
+----------------------------------------
+
+Adding two linear expressions with ``+`` requires that they have the same
+coordinates. When the terms live on different coordinates and a missing term
+counts as zero, use :py:func:`combine <zen_garden.model.algebra.combine>`
+(here illustrated by the ``nodal_net_supply`` expression):
+
+.. code-block:: python
+
+    return combine(
+        m.expr(NodalConversionProduction),
+        -m.expr(NodalConversionConsumption),
+        m.expr(NodalTransportInflow, default=0),
+        -m.expr(NodalTransportOutflow, default=0),
+        ...
+    )
+
+The result is defined on the union of the coordinates (outer join).
+
+
+Aligning parameters
+-------------------
+
+A parameter can have more or fewer coordinates than the expression it is
+compared with. :py:func:`align_to <zen_garden.model.algebra.align_to>` brings
+it onto the coordinates of the expression:
+
+.. code-block:: python
+
+    lhs = combine(m.var(Capacity), -m.expr(SurvivingCapacityAdditions))
+    return lhs == align_to(m.param(ExistingCapacities), lhs, fill=None)
+
+``fill`` is the value for coordinates of the expression that the parameter does
+not have. ``fill=None`` raises instead, which is the safe choice when every row
+must have a right-hand side: Linopy turns a missing (NaN) right-hand side into
+0 and does not drop the row.
 
 
 Map and expand
 --------------
-ZEN-garden has an implemented function that selects and replaces a time
-dimension in one operation. ``map_and_expand`` lives in
-``zen_garden.model.linear_expression``. Storage-state expressions use it to select
-the operational hour corresponding to each year-specific storage hour:
+``map_and_expand`` in ``zen_garden.model.linear_expression`` selects and
+replaces a time dimension in one operation. Storage-state expressions use it to
+select the operational hour corresponding to each year-specific storage hour:
 
 .. code-block:: python
 
-    mapping = model_constructor.time_steps.storage_to_operation
-    years = list(model_constructor.optimization_model.sets["set_years"])
+    mapping = m.time_steps.storage_to_operation
+    years = list(m.sets[SetYears])
     times_power2energy = mapping.loc[
         mapping.index.get_level_values("set_years").isin(years)
     ]
-    storage_flow = map_and_expand(
-        operational_storage_flow, times_power2energy
-    )
+    storage_flow = map_and_expand(operational_storage_flow, times_power2energy)
 
 The mapper is a ``pd.Series`` with a ``(set_years,
 set_representative_hours_storage)`` MultiIndex. Its values are members of
@@ -328,52 +321,14 @@ only the within-year time dimension is mapped.
 
 Align and mask
 --------------
-Sometimes, the dimensions of a mask are not the same as the dimensions of the
-variable or expression that we want to mask. In other cases, the order of the
-indices of dimensions are not aligned. ``align_and_mask`` in
-``zen_garden.model.linear_expression`` aligns the dimensions of the mask and
-variable/expression, and sets the mask.
-
-One such application, from
-:py:meth:`LinearCapexConstraint.build <zen_garden.elements.conversion_technology.constraints.linear_capex_constraint.LinearCapexConstraint.build>`,
-looks like this:
+Sometimes the dimensions of a mask are not the same as the dimensions of the
+variable or expression that we want to mask. ``align_and_mask`` in
+``zen_garden.model.linear_expression`` aligns the mask with the
+variable or expression and applies it:
 
 .. code-block:: python
 
     lhs = align_and_mask(lhs, mask)
 
-We use ``align_and_mask`` analogously to ``.where(mask)`` but for more complex
-(= many dimensions) expressions, where ``.where(mask)`` does not work. You will
-get a feeling for when to use ``.where(mask)`` and where you have to use
-``align_and_mask``.
-
-
-Merging expressions
--------------------
-
-When we want to merge two expressions in one, we can use the ``lp.merge``
-function (here illustrated by the ``nodal_net_supply`` expression):
-
-.. code-block:: python
-
-    lhs = lp.merge(
-        [
-            term_carrier_conversion_out,
-            -term_carrier_conversion_in,
-            term_flow_transport_in,
-            -term_flow_transport_out,
-            -term_flow_storage_charge,
-            term_flow_storage_discharge,
-            term_carrier_import,
-            -term_carrier_export,
-            term_carrier_shed_demand,
-        ],
-        compat="broadcast_equals",
-        join="outer",
-        cls=LinearExpression,
-    )
-
-This function merges the expressions and makes sure that the dimensions are
-compatible. This is often faster and more reliable than using ``+`` or ``-``.
-Passing ``cls=LinearExpression`` (imported from ``linopy.expressions``) keeps
-the result a linear expression rather than a plain ``xarray`` object.
+We use ``align_and_mask`` analogously to ``.where(mask)`` for expressions with
+many dimensions, where ``.where(mask)`` does not work.
