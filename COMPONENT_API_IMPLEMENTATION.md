@@ -138,8 +138,9 @@ Two commits, so reviewers can look at them separately:
   2.2). Explicit `fill=0.0`: `TechnologyConstructionTimeConstraint`,
   `StorageEnergyConstructionTimeConstraint` (no pre-horizon additions in year 0). Migrated: 11
   `lp.merge`, 4 `xr.align`, 5 `align_like`, 3 `_term` (plus the one in
-  `GenericExpression.build`); `align_like` removed from `zen_garden.utils`. Left for PRs 11–17: the 4 `lp.merge(..., dim="group")` concatenations in
-  the nodal carrier expressions and the inner join in `NodalEnergyBalanceConstraint`.
+  `GenericExpression.build`); `align_like` removed from `zen_garden.utils`. Left for PRs
+  11–17: the 4 `lp.merge(..., dim="group")` concatenations in the nodal carrier expressions
+  and the inner join in `NodalEnergyBalanceConstraint`.
 
 ---
 
@@ -155,6 +156,18 @@ Two commits, so reviewers can look at them separately:
 - **Pilot:** migrate three components end to end, to test the API on real code before the mass
   migration: `StorageLevelMaxConstraint`, `TechnologyLifetimeConstraint`, `NodalNetSupply`.
   Adjust the API if the pilot shows problems — this is the cheapest moment.
+- **Done.** Findings from the pilot:
+  - A fourth pilot, `CapacityGrowthFromExistingCapacityEnergy`, was added because none of the
+    three uses `restrict=True`; it replaces two `.sel(...).rename(...)` chains.
+  - `StorageLevelMaxConstraint` needed no `restrict`: its `.sel` selected `CapacityEnergy` to
+    its own sets (a no-op).
+  - Shared helpers (`technology/diffusion.py`, `get_active_vintage_years`) still take the
+    constructor. `m.model_constructor` is a documented escape hatch until they take `m`.
+  - `define` must be a `@staticmethod`; a concrete component implements exactly one of
+    `define` and the legacy hook (`HasDefine` in `building_blocks.py`).
+  - `m.expr(X, default=0)` returns the default only for *skipped* expressions; an expression
+    that is not built yet still raises (it is a missing `dependencies` entry until 3.4).
+  - The `docstring_method` directive also accepts `Class.define`.
 
 ### PR 9: Notation infrastructure (2.5)
 Two commits:

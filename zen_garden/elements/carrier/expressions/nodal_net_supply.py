@@ -45,11 +45,9 @@ class NodalNetSupply(GenericExpression):
         NodalStorageDischarging,
     )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct combine all production, consumption, trade, and storage flows.
-
-        Summary:
+    @staticmethod
+    def define(m):
+        """Summary:
             Combine all production, consumption, trade, and storage flows.
 
         Formulation:
@@ -63,28 +61,17 @@ class NodalNetSupply(GenericExpression):
             =c}F^{ch}_{h,n,y,r} + \\sum_{h:c_h^{ref} =c}F^{dis}_{h,n,y,r}
             +F^{imp}_{c,n,y,r}-F^{exp}_{c,n,y,r} +F^{shed}_{c,n,y,r}
 
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
         Notation:
             Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
         """
-        optimization_model = model_constructor.optimization_model
-        expressions = optimization_model.expressions
         return combine(
-            expressions[NodalConversionProduction],
-            -expressions[NodalConversionConsumption],
-            expressions[NodalTransportInflow],
-            -expressions[NodalTransportOutflow],
-            -expressions[NodalStorageCharging],
-            expressions[NodalStorageDischarging],
-            optimization_model.variables[FlowImport],
-            -optimization_model.variables[FlowExport],
-            optimization_model.variables[ShedDemand],
+            m.expr(NodalConversionProduction),
+            -m.expr(NodalConversionConsumption),
+            m.expr(NodalTransportInflow),
+            -m.expr(NodalTransportOutflow),
+            -m.expr(NodalStorageCharging),
+            m.expr(NodalStorageDischarging),
+            m.var(FlowImport),
+            -m.var(FlowExport),
+            m.var(ShedDemand),
         )

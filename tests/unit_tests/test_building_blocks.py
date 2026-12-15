@@ -5,6 +5,7 @@ import xarray as xr
 
 from zen_garden.model.component_types.building_blocks import (
     MIXINS,
+    HasDefine,
     HasIndexRelations,
     HasIndices,
     HasMaskDefault,
@@ -121,9 +122,10 @@ def test_generic_component_is_the_last_base(generic):
                 HasMasks,
                 HasUnit,
                 HasSymbol,
+                HasDefine,
             },
         ),
-        (GenericConstraint, {HasIndices, HasIndexRelations, HasMasks}),
+        (GenericConstraint, {HasIndices, HasIndexRelations, HasMasks, HasDefine}),
         (GenericMask, {HasIndices}),
         (GenericDomainSet, set()),
         (GenericRelationSet, set()),
@@ -390,3 +392,62 @@ def test_has_symbol_required_unless_switched_off():
     with pytest.raises(TypeError, match="symbol must be a non-empty string"):
         type("_Empty", (HasSymbol,), {"symbol": ""})
     assert not hasattr(_Optional, "symbol")
+
+
+# HasDefine -------------------------------------------------------------------
+
+
+def _constraint_body(**hooks):
+    return {"name": "constraint_hook", "doc": "Hook test.", "indices": (), **hooks}
+
+
+def test_has_define_accepts_a_static_define_or_the_legacy_hook():
+    with_define = type(
+        "_Define",
+        (GenericConstraint,),
+        _constraint_body(define=staticmethod(lambda m: None)),
+    )
+    legacy = type(
+        "_Legacy",
+        (GenericConstraint,),
+        _constraint_body(get_constraint=classmethod(lambda cls, mc: None)),
+    )
+
+    assert with_define.define(None) is None
+    assert legacy.get_constraint(None) is None
+
+
+@pytest.mark.parametrize(
+    ("hooks", "message"),
+    [
+        ({}, "must define define\\(m\\)"),
+        (
+            {
+                "define": staticmethod(lambda m: None),
+                "get_constraint": classmethod(lambda cls, mc: None),
+            },
+            "either define\\(m\\) or get_constraint\\(\\), not both",
+        ),
+        ({"define": classmethod(lambda cls, m: None)}, "must be a @staticmethod"),
+        ({"define": lambda m: None}, "must be a @staticmethod"),
+    ],
+)
+def test_has_define_rejects_invalid_hooks(hooks, message):
+    with pytest.raises(TypeError, match=message):
+        type("_Hooks", (GenericConstraint,), _constraint_body(**hooks))
+
+
+def test_expressions_use_get_expression_as_legacy_hook():
+    with pytest.raises(TypeError, match="get_expression"):
+        type(
+            "_Expression",
+            (GenericExpression,),
+            {
+                "name": "expression_hook",
+                "doc": "Hook test.",
+                "indices": (),
+                "unit_category": {},
+                "define": staticmethod(lambda m: None),
+                "get_expression": classmethod(lambda cls, mc: None),
+            },
+        )

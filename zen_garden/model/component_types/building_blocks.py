@@ -230,6 +230,40 @@ class HasSymbol:
             raise TypeError(f"{cls.__name__}.symbol must be a non-empty string")
 
 
+class HasDefine:
+    """Declare the formulation hook: ``define(m)`` or the legacy hook.
+
+    ``define`` is a ``@staticmethod`` that receives the model view ``m``
+    (:mod:`zen_garden.model.model_view`). Until every component is migrated,
+    a component may instead implement the legacy hook named by the
+    ``Generic*`` class in ``_legacy_hook`` (e.g. ``get_constraint``), which
+    receives the model constructor. A concrete component implements exactly
+    one of the two.
+    """
+
+    _legacy_hook: ClassVar[str]
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        if is_abstract_component(cls):
+            return
+        owner = next(
+            (klass for klass in cls.__mro__ if "define" in klass.__dict__), None
+        )
+        has_define = owner is not None
+        if has_define and not isinstance(owner.__dict__["define"], staticmethod):
+            raise TypeError(f"{cls.__name__}.define must be a @staticmethod")
+        legacy = getattr(cls, cls._legacy_hook)
+        has_legacy = not getattr(legacy, "__isabstractmethod__", False)
+        if has_define and has_legacy:
+            raise TypeError(
+                f"{cls.__name__} must define either define(m) or "
+                f"{cls._legacy_hook}(), not both"
+            )
+        if not has_define and not has_legacy:
+            raise TypeError(f"{cls.__name__} must define define(m)")
+
+
 MIXINS: tuple[type, ...] = (
     HasIndices,
     HasIndexRelations,
@@ -237,4 +271,5 @@ MIXINS: tuple[type, ...] = (
     HasMaskDefault,
     HasUnit,
     HasSymbol,
+    HasDefine,
 )

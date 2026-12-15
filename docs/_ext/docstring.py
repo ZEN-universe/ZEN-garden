@@ -292,13 +292,16 @@ class DocstringMethod(DocstringDirective):
 
             module = importlib.import_module(module_name)
             obj = module
+            owner = None
             for attr in obj_path:
+                owner = obj
                 obj = getattr(obj, attr)
 
-            owner = getattr(obj, "__self__", None)
+            # ``get_constraint`` is a classmethod, ``define`` a staticmethod;
+            # both belong to the constraint class they are looked up on.
             is_constraint = (
-                owner is not None
-                and obj_path[-1] == "get_constraint"
+                isinstance(owner, type)
+                and obj_path[-1] in ("get_constraint", "define")
                 and isinstance(getattr(owner, "name", None), str)
             )
             if is_constraint:

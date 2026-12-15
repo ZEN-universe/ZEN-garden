@@ -9,6 +9,7 @@ from linopy.variables import Variable
 
 from zen_garden.model.algebra import normalize_constant
 from zen_garden.model.component_types.building_blocks import (
+    HasDefine,
     HasIndexRelations,
     HasIndices,
     HasMaskDefault,
@@ -20,6 +21,7 @@ from zen_garden.model.linear_expression import (
     transpose_linear_expression,
     validate_component_indices,
 )
+from zen_garden.model.model_view import call_hook
 
 if TYPE_CHECKING:
     from zen_garden.model.constructor import ModelConstructor
@@ -31,6 +33,7 @@ class GenericExpression(
     HasMaskDefault,
     HasUnit,
     HasSymbol,
+    HasDefine,
     GenericComponent,
 ):
     """Base class for reusable linear expressions.
@@ -38,7 +41,10 @@ class GenericExpression(
     An expression is a named piece of a constraint or objective -- a linopy
     ``LinearExpression`` (or ``xarray.DataArray``) built from variables and
     parameters during model construction, after the variables and before the
-    constraints. :meth:`build` registers it on the optimization model via
+    constraints, by ``define(m)`` (a ``@staticmethod`` that receives the model
+    view, see :mod:`zen_garden.model.model_view`) or, until all expressions
+    are migrated, by ``get_expression(model_constructor)``. :meth:`build`
+    registers it on the optimization model via
     ``optimization_model.add_expression``; it is then reused elsewhere through
     ``optimization_model.expressions[<name>]``. Concrete expressions document
     their public indices (excluding Linopy's internal ``_term`` dimension) and
@@ -50,6 +56,7 @@ class GenericExpression(
 
     dependencies: ClassVar[tuple[type["GenericExpression"], ...]] = ()
     _symbol_required = False
+    _legacy_hook = "get_expression"
     _abstract_component = True
 
     @classmethod
@@ -65,7 +72,9 @@ class GenericExpression(
         if not cls.should_construct(model_constructor):
             registry.mark_skipped(cls, "should_construct() returned False")
             return
-        expression = normalize_constant(cls.get_expression(model_constructor))
+        expression = normalize_constant(
+            call_hook(cls, model_constructor, "get_expression")
+        )
         resolved = None
         performance_mask = None
         if cls.masks:

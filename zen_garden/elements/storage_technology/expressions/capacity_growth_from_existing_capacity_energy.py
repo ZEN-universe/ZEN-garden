@@ -4,7 +4,6 @@ from zen_garden.elements.energy_system.parameters.interval_between_years import 
 from zen_garden.elements.energy_system.parameters.knowledge_depreciation_rate import (
     KnowledgeDepreciationRate,
 )
-from zen_garden.elements.energy_system.sets.set_nodes import SetNodes
 from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.storage_technology.parameters.capacity_existing_energy import (
     CapacityExistingEnergy,
@@ -15,9 +14,6 @@ from zen_garden.elements.storage_technology.variables.capacity_addition_energy i
 from zen_garden.elements.technology.diffusion import storage_energy_diffusion_rate
 from zen_garden.elements.technology.parameters.lifetime import Lifetime
 from zen_garden.elements.technology.parameters.lifetime_existing import LifetimeExisting
-from zen_garden.elements.technology.sets.set_storage_technologies import (
-    SetStorageTechnologies,
-)
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -28,11 +24,9 @@ class CapacityGrowthFromExistingCapacityEnergy(GenericExpression):
     unit_category = {"energy_quantity": 1}
     indices = ("set_storage_technologies", "set_nodes", "set_years")
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        r"""Construct learning from existing storage energy capacity.
-
-        Summary:
+    @staticmethod
+    def define(m):
+        r"""Summary:
             Measure growth supported by depreciated pre-horizon capacity.
 
         Formulation:
@@ -44,41 +38,18 @@ class CapacityGrowthFromExistingCapacityEnergy(GenericExpression):
 
         Notation:
             Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Storage energy growth supported by existing capacity.
         """
-        model = model_constructor.optimization_model
-        technologies = model.sets[SetStorageTechnologies]
-        interval = model.parameters[IntervalBetweenYears]
-        addition = model.variables[CapacityAdditionEnergy]
-        years_from_start = interval * (
-            addition.coords["set_years"] - model.sets[SetYears][0]
+        addition = m.var(CapacityAdditionEnergy)
+        years_from_start = m.param(IntervalBetweenYears) * (
+            addition.coords["set_years"] - m.sets[SetYears][0]
         )
-        existing_lifetime = (
-            model.parameters[LifetimeExisting]
-            .sel(
-                set_technologies=technologies,
-                set_location=model.sets[SetNodes],
-            )
-            .rename(
-                set_technologies="set_storage_technologies",
-                set_location="set_nodes",
-            )
-        )
-        lifetime = (
-            model.parameters[Lifetime]
-            .sel(set_technologies=technologies)
-            .rename(set_technologies="set_storage_technologies")
-        )
-        depreciation = model.parameters[KnowledgeDepreciationRate]
+        existing_lifetime = m.param(LifetimeExisting, restrict=True)
+        lifetime = m.param(Lifetime, restrict=True)
+        depreciation = m.param(KnowledgeDepreciationRate)
         factor = (1 - depreciation) ** (
             years_from_start - 1 + lifetime - existing_lifetime
         )
         factor = factor.where(lifetime >= existing_lifetime - years_from_start, 0)
-        return storage_energy_diffusion_rate(model_constructor) * (
-            model.parameters[CapacityExistingEnergy] * factor
+        return storage_energy_diffusion_rate(m.model_constructor) * (
+            m.param(CapacityExistingEnergy) * factor
         ).sum("set_existing_capacity_ids")

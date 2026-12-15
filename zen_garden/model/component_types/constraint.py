@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, final
 from linopy.constraints import Constraint
 
 from zen_garden.model.component_types.building_blocks import (
+    HasDefine,
     HasIndexRelations,
     HasIndices,
     HasMasks,
@@ -16,16 +17,22 @@ from zen_garden.model.linear_expression import (
     transpose_constraint,
     validate_component_indices,
 )
+from zen_garden.model.model_view import call_hook
 
 if TYPE_CHECKING:
     from zen_garden.model.constructor import ModelConstructor
 
 
-class GenericConstraint(HasIndices, HasIndexRelations, HasMasks, GenericComponent):
+class GenericConstraint(
+    HasIndices, HasIndexRelations, HasMasks, HasDefine, GenericComponent
+):
     """Base class for constraints.
 
     Constraints are stateless: :meth:`build` is a final template method that
-    conditionally constructs, masks, and registers exactly one relation.
+    conditionally constructs, masks, and registers exactly one relation. The
+    relation comes from ``define(m)`` (a ``@staticmethod`` that receives the
+    model view, see :mod:`zen_garden.model.model_view`) or, until all
+    constraints are migrated, from ``get_constraint(model_constructor)``.
 
     A constraint has rows only where its operands exist, so the default
     relations are not applied. ``index_relations`` is optional; relations listed
@@ -33,6 +40,7 @@ class GenericConstraint(HasIndices, HasIndexRelations, HasMasks, GenericComponen
     """
 
     apply_default_relations = False
+    _legacy_hook = "get_constraint"
     _abstract_component = True
 
     def __init_subclass__(cls, **kwargs):
@@ -62,7 +70,7 @@ class GenericConstraint(HasIndices, HasIndexRelations, HasMasks, GenericComponen
             )
             return
 
-        constraint = cls.get_constraint(model_constructor)
+        constraint = call_hook(cls, model_constructor, "get_constraint")
         constraint = transpose_constraint(constraint, cls.indices)
         validate_component_indices(cls.name, cls.indices, constraint)
         mask = optimization_model.masks.combine_for_constraint(

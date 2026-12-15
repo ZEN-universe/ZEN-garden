@@ -138,7 +138,7 @@ level cannot have an unmodeled peak between its start and end. Enforcing the
 capacity limit at both endpoints therefore also enforces it throughout the
 step.
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageLevelMaxConstraint.get_constraint
+.. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageLevelMaxConstraint.define
 
 .. docstring_method:: zen_garden.elements.storage_technology.constraints.FlowStorageSpillageConstraint.get_constraint
 
@@ -174,7 +174,7 @@ remains active, and which bounds apply to additions and total installed
 capacity. General technology notation is defined in
 :ref:`notation.notation`.
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyLifetimeConstraint.get_constraint
+.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyLifetimeConstraint.define
 
 .. docstring_method:: zen_garden.elements.technology.constraints.TechnologyLifetimePreviousConstraint.get_constraint
 

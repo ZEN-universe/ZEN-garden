@@ -19,11 +19,9 @@ class TechnologyLifetimeConstraint(GenericConstraint):
     indices = ("set_technologies", "set_location", "set_years")
     masks = (CapacityAvailableMask,)
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        """Construct define end-of-year capacity from existing and surviving vintages.
-
-        Summary:
+    @staticmethod
+    def define(m):
+        """Summary:
             Define end-of-year capacity from existing and surviving vintages.
 
         Formulation:
@@ -33,24 +31,8 @@ class TechnologyLifetimeConstraint(GenericConstraint):
             K_{h,q,p,y} =k^{existing}_{h,q,p,y} + \\sum_{v \\in \\mathcal
             V^{active}_{h,y}} \\Delta K_{h,q,p,v}
 
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
         Notation:
             Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Constraint over its declared model indices.
         """
-        optimization_model = model_constructor.optimization_model
-        lhs = combine(
-            optimization_model.variables[Capacity],
-            -optimization_model.expressions[SurvivingCapacityAdditions],
-        )
-        rhs = align_to(
-            optimization_model.parameters[ExistingCapacities], lhs, fill=None
-        )
-        return lhs == rhs
+        lhs = combine(m.var(Capacity), -m.expr(SurvivingCapacityAdditions))
+        return lhs == align_to(m.param(ExistingCapacities), lhs, fill=None)
