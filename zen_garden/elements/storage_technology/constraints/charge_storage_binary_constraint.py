@@ -5,9 +5,6 @@ from zen_garden.elements.storage_technology.variables.flow_storage_charge import
     FlowStorageCharge,
 )
 from zen_garden.elements.technology.masks import PowerOperationMask
-from zen_garden.elements.technology.sets.set_storage_technologies import (
-    SetStorageTechnologies,
-)
 from zen_garden.model.component_types.constraint import GenericConstraint
 
 
@@ -25,9 +22,7 @@ class ChargeStorageBinaryConstraint(GenericConstraint):
 
     @classmethod
     def should_construct(cls, model_constructor):
-        return model_constructor.config.system.storage_charge_discharge_binary and bool(
-            model_constructor.optimization_model.sets[SetStorageTechnologies]
-        )
+        return model_constructor.config.system.storage_charge_discharge_binary
 
     @classmethod
     def get_constraint(cls, model_constructor):

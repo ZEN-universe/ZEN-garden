@@ -25,6 +25,12 @@ class ExpressionRegistry(Mapping[str, ExpressionValue]):
         self.structural_masks: dict[str, xr.DataArray] = {}
         self.performance_masks: dict[str, xr.DataArray] = {}
         self.mask_default_values: dict[str, float] = {}
+        # Declared expressions that were not built, with the reason.
+        self.skipped: dict[str, str] = {}
+
+    def mark_skipped(self, specification: type[GenericExpression], reason: str) -> None:
+        """Record that a declared expression was not built, and why."""
+        self.skipped[specification.name] = reason
 
     def declare(self, specification: type[GenericExpression]) -> None:
         """Register expression metadata even when its index sets are empty."""

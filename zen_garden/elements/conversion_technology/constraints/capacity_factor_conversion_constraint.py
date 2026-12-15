@@ -24,12 +24,6 @@ class CapacityFactorConversionConstraint(GenericConstraint):
     masks = (PowerOperationMask,)
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        return bool(
-            model_constructor.optimization_model.sets[SetConversionTechnologies]
-        )
-
-    @classmethod
     def get_constraint(cls, model_constructor):
         """Summary:
         Load is limited by the installed capacity and the maximum load factor.

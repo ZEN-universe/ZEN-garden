@@ -22,6 +22,8 @@ class ConstraintRegistry(Registry):
         """
         self.lp_model = lp_model
         super().__init__()
+        # Constraints that were not built, with the reason.
+        self.skipped: dict[str, str] = {}
 
     def add_constraint(self, name, constraint, doc="", mask=None):
         """Initialization of a constraint.

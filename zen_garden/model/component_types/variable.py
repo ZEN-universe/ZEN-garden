@@ -52,7 +52,12 @@ class GenericVariable(
     @classmethod
     @final
     def build(cls, model_constructor: "ModelConstructor") -> None:
-        """Construct and register this variable on the optimization model."""
+        """Construct and register this variable on the optimization model.
+
+        Unlike expressions and constraints, a variable is registered even when
+        one of its index sets is empty (it then has no entries), because
+        expressions over non-empty sets sum over it.
+        """
         if not cls.should_construct(model_constructor):
             return
         resolved = model_constructor.optimization_model.sets.resolve_indices(

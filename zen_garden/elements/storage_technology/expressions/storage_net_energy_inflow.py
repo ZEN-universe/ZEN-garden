@@ -30,9 +30,6 @@ from zen_garden.elements.storage_technology.variables.flow_storage_discharge imp
 from zen_garden.elements.storage_technology.variables.flow_storage_spillage import (
     FlowStorageSpillage,
 )
-from zen_garden.elements.technology.sets.set_storage_technologies import (
-    SetStorageTechnologies,
-)
 from zen_garden.model.component_types.expression import GenericExpression
 from zen_garden.model.linear_expression import map_and_expand
 
@@ -56,10 +53,6 @@ class StorageNetEnergyInflow(GenericExpression):
         assert mapping is not None
         years = list(model_constructor.optimization_model.sets[SetYears])
         return mapping.loc[mapping.index.get_level_values("set_years").isin(years)]
-
-    @classmethod
-    def should_construct(cls, model_constructor):
-        return bool(model_constructor.optimization_model.sets[SetStorageTechnologies])
 
     @classmethod
     def get_expression(cls, model_constructor):

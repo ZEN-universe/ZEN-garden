@@ -2,9 +2,6 @@ from zen_garden.elements.storage_technology.masks import StorageOperationMask
 from zen_garden.elements.storage_technology.parameters.flow_storage_inflow import (
     FlowStorageInflow,
 )
-from zen_garden.elements.technology.sets.set_storage_technologies import (
-    SetStorageTechnologies,
-)
 from zen_garden.model.component_types.constraint import GenericConstraint
 
 
@@ -19,10 +16,6 @@ class FlowStorageSpillageConstraint(GenericConstraint):
         "set_representative_hours",
     )
     masks = (StorageOperationMask,)
-
-    @classmethod
-    def should_construct(cls, model_constructor):
-        return bool(model_constructor.optimization_model.sets[SetStorageTechnologies])
 
     @classmethod
     def get_constraint(cls, model_constructor):

@@ -57,10 +57,14 @@ class GenericExpression(
     @final
     def build(cls, model_constructor: "ModelConstructor") -> None:
         """Compute the expression and register it on the optimization model."""
-        model_constructor.optimization_model.expressions.declare(cls)
-        if not cls._indices_are_nonempty(
-            model_constructor, cls.indices
-        ) or not cls.should_construct(model_constructor):
+        registry = model_constructor.optimization_model.expressions
+        registry.declare(cls)
+        empty_set = cls._empty_index_set(model_constructor, cls.indices)
+        if empty_set is not None:
+            registry.mark_skipped(cls, f"its index set {empty_set!r} has no members")
+            return
+        if not cls.should_construct(model_constructor):
+            registry.mark_skipped(cls, "should_construct() returned False")
             return
         expression = cls.get_expression(model_constructor)
         if (

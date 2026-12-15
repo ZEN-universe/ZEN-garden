@@ -10,9 +10,6 @@ from zen_garden.elements.storage_technology.storage_time import (
     get_previous_storage_time_step_arrays,
 )
 from zen_garden.elements.storage_technology.variables.storage_level import StorageLevel
-from zen_garden.elements.technology.sets.set_storage_technologies import (
-    SetStorageTechnologies,
-)
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -27,10 +24,6 @@ class StorageLevelChangeAfterSelfDischarge(GenericExpression):
         "set_years",
         "set_representative_hours_storage",
     )
-
-    @classmethod
-    def should_construct(cls, model_constructor):
-        return bool(model_constructor.optimization_model.sets[SetStorageTechnologies])
 
     @classmethod
     def get_expression(cls, model_constructor):

@@ -6,9 +6,6 @@ from zen_garden.elements.storage_technology.parameters.capex_specific_storage_en
 from zen_garden.elements.storage_technology.variables.capacity_addition_energy import (
     CapacityAdditionEnergy,
 )
-from zen_garden.elements.technology.sets.set_storage_technologies import (
-    SetStorageTechnologies,
-)
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -18,10 +15,6 @@ class StorageOvernightCapexEnergy(GenericExpression):
     name = "storage_overnight_capex_energy"
     unit_category = {"money": 1}
     indices = ("set_storage_technologies", "set_nodes", "set_years")
-
-    @classmethod
-    def should_construct(cls, model_constructor):
-        return bool(model_constructor.optimization_model.sets[SetStorageTechnologies])
 
     @classmethod
     def get_expression(cls, model_constructor):

@@ -5,9 +5,6 @@ from zen_garden.elements.storage_technology.expressions.storage_net_energy_inflo
     StorageNetEnergyInflow,
 )
 from zen_garden.elements.storage_technology.masks import StorageStateMask
-from zen_garden.elements.technology.sets.set_storage_technologies import (
-    SetStorageTechnologies,
-)
 from zen_garden.model.component_types.constraint import GenericConstraint
 
 
@@ -22,10 +19,6 @@ class CoupleStorageLevelConstraint(GenericConstraint):
         "set_representative_hours_storage",
     )
     masks = (StorageStateMask,)
-
-    @classmethod
-    def should_construct(cls, model_constructor):
-        return bool(model_constructor.optimization_model.sets[SetStorageTechnologies])
 
     @classmethod
     def get_constraint(cls, model_constructor):

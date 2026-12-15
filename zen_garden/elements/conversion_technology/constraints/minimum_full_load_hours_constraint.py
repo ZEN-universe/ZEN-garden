@@ -34,12 +34,6 @@ class MinimumFullLoadHoursConstraint(GenericConstraint):
     masks = (PowerCapacityYearMask,)
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        return bool(
-            model_constructor.optimization_model.sets[SetConversionTechnologies]
-        )
-
-    @classmethod
     def get_constraint(cls, model_constructor):
         """Summary:
         Sets minimum full load hours for each unit.

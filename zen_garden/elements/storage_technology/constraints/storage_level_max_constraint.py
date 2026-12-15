@@ -23,10 +23,6 @@ class StorageLevelMaxConstraint(GenericConstraint):
     masks = (StorageStateMask,)
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        return bool(model_constructor.optimization_model.sets[SetStorageTechnologies])
-
-    @classmethod
     def get_constraint(cls, model_constructor):
         """Summary:
         Limit maximum storage level to capacity.

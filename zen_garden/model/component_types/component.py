@@ -27,12 +27,44 @@ class GenericComponent(ABC):
     _abstract_component: ClassVar[bool] = True
 
     @staticmethod
-    def _indices_are_nonempty(
+    def _empty_index_set(
         model_constructor: "ModelConstructor", indices: Sequence[str]
-    ) -> bool:
-        """Return whether every registered index contains at least one member."""
+    ) -> str | None:
+        """Return the first index set without members, or ``None``.
+
+        * A set registered in this model is empty when it has no members.
+        * A set that is declared (a ``GenericDomainSet``) but not built in this
+          model, e.g. because its element type has no elements, counts as empty.
+        * Structural indices (``GenericIndex``) are derived dimensions without a
+          registered member list; they are accepted.
+        * Any other name is an error (usually a typo in ``indices``).
+        """
+        from zen_garden.model.component_types.index import STRUCTURAL_INDICES
+        from zen_garden.model.component_types.set import declared_domain_set_names
+
         sets = model_constructor.optimization_model.sets
-        return all(index not in sets or bool(sets[index]) for index in indices)
+        structural = {index.name for index in STRUCTURAL_INDICES}
+        for index in indices:
+            if index in sets:
+                if not sets[index]:
+                    return index
+            elif index in structural:
+                continue
+            elif index in declared_domain_set_names():
+                return index
+            else:
+                raise KeyError(
+                    f"Unknown index {index!r}: it is neither a declared set nor a "
+                    "structural index"
+                )
+        return None
+
+    @classmethod
+    def _index_sets_have_members(
+        cls, model_constructor: "ModelConstructor", indices: Sequence[str]
+    ) -> bool:
+        """Return whether every index set of the component has members."""
+        return cls._empty_index_set(model_constructor, indices) is None
 
     def __init_subclass__(cls, **kwargs: object) -> None:
         super().__init_subclass__(**kwargs)

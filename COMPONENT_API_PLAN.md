@@ -150,9 +150,16 @@ optional `index_relations` lets an author restrict the rows explicitly. When it 
 - Rename `_indices_are_nonempty` to `_index_sets_have_members` so the name says what it checks.
 - Make it strict: today an index name that is not in the set registry counts as non-empty
   (`index not in sets or ...`, `component.py:28`), which hides typos and `GenericIndex` entries.
-  Unknown names should raise. `GenericIndex` entries are checked against their own members.
-- Move the check into the shared `build` preamble, so that it also runs for variables. Today
-  variables skip it.
+  Unknown names should raise.
+  - *Implemented as:* a registered set is empty when it has no members; a declared
+    `GenericDomainSet` that is not built in this model (its element type has no elements) counts
+    as empty; structural indices (`GenericIndex`) have no registered members and are accepted;
+    any other name raises a `KeyError`.
+- ~~Move the check into the shared `build` preamble, so that it also runs for variables.~~
+  *Not done:* skipping variables over empty sets broke 16 end-to-end tests, because expressions
+  over non-empty sets sum over such variables (e.g. `flow_storage_charge` in a model without
+  storage). Variables are therefore always registered, with zero entries when a set is empty;
+  only expressions and constraints are skipped.
 - A skipped component is still *declared* (`expressions.declare(cls)` runs first), so a
   consumer that reads it gets a clear "skipped because set X is empty" error (2.1) and not a
   `KeyError`.

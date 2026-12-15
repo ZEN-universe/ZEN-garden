@@ -24,10 +24,6 @@ class CapacityFactorStorageConstraint(GenericConstraint):
     masks = (PowerOperationMask,)
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        return bool(model_constructor.optimization_model.sets[SetStorageTechnologies])
-
-    @classmethod
     def get_constraint(cls, model_constructor):
         """Summary:
         Limits load of storage technologies by capacity and maximum load factor.

@@ -6,9 +6,6 @@ from zen_garden.elements.storage_technology.expressions.storage_power_capacity_l
 from zen_garden.elements.storage_technology.variables.charge_storage_binary import (
     ChargeStorageBinary,
 )
-from zen_garden.elements.technology.sets.set_storage_technologies import (
-    SetStorageTechnologies,
-)
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -27,9 +24,7 @@ class ChargingModeCapacityLimit(GenericExpression):
 
     @classmethod
     def should_construct(cls, model_constructor):
-        return model_constructor.config.system.storage_charge_discharge_binary and bool(
-            model_constructor.optimization_model.sets[SetStorageTechnologies]
-        )
+        return model_constructor.config.system.storage_charge_discharge_binary
 
     @classmethod
     def get_expression(cls, model_constructor):

@@ -50,12 +50,19 @@ class GenericConstraint(HasIndices, HasIndexRelations, HasMasks, GenericComponen
     @final
     def build(cls, model_constructor: "ModelConstructor") -> None:
         """Construct and register this class's single constraint."""
-        if not cls._indices_are_nonempty(
-            model_constructor, cls.indices
-        ) or not cls.should_construct(model_constructor):
+        optimization_model = model_constructor.optimization_model
+        empty_set = cls._empty_index_set(model_constructor, cls.indices)
+        if empty_set is not None:
+            optimization_model.constraints.skipped[cls.name] = (
+                f"its index set {empty_set!r} has no members"
+            )
+            return
+        if not cls.should_construct(model_constructor):
+            optimization_model.constraints.skipped[cls.name] = (
+                "should_construct() returned False"
+            )
             return
 
-        optimization_model = model_constructor.optimization_model
         constraint = cls.get_constraint(model_constructor)
         constraint = transpose_constraint(constraint, cls.indices)
         validate_component_indices(cls.name, cls.indices, constraint)

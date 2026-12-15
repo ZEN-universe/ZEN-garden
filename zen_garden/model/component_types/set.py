@@ -110,3 +110,15 @@ class GenericRelationSet(GenericComponent):
 
 
 SetDeclaration: TypeAlias = type[GenericDomainSet] | type[GenericRelationSet]
+
+
+def declared_domain_set_names() -> set[str]:
+    """Return the names of all concrete domain-set classes defined so far."""
+    names: set[str] = set()
+    pending = list(GenericDomainSet.__subclasses__())
+    while pending:
+        declaration = pending.pop()
+        pending.extend(declaration.__subclasses__())
+        if not declaration.__dict__.get("_abstract_component", False):
+            names.add(declaration.name)
+    return names

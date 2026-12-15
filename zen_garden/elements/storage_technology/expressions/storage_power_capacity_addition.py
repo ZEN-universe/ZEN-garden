@@ -16,10 +16,6 @@ class StoragePowerCapacityAddition(GenericExpression):
     indices = ("set_storage_technologies", "set_nodes", "set_years")
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        return bool(model_constructor.optimization_model.sets[SetStorageTechnologies])
-
-    @classmethod
     def get_expression(cls, model_constructor):
         """Construct select storage power-capacity additions.
 
