@@ -10,9 +10,10 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class RetrofitBaseActivity(GenericExpression):
-    """Select reference flow for technologies participating in retrofits."""
+    """Reference flow of each retrofit technology."""
 
     name = "retrofit_base_activity"
+    symbol = r"F^{\mathrm{retro}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
         "set_conversion_technologies",
@@ -22,36 +23,13 @@ class RetrofitBaseActivity(GenericExpression):
     )
     dependencies = (ConversionReferenceFlow,)
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct select reference flow for technologies participating in retrofits.
+    formulation = (
+        r"\sym{conversion_reference_flow} \quad \text{for }"
+        r" \idx{set_conversion_technologies} \in \set{set_retrofitting_technologies}"
+    )
 
-        Summary:
-            Select reference flow for technologies participating in retrofits.
-
-        Formulation:
-
-        .. math::
-
-            \\{F^{ref}_{b,n,y,r}:b\\in\\mathcal H^{base}\\}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
-        return optimization_model.expressions[ConversionReferenceFlow].sel(
-            {
-                "set_conversion_technologies": optimization_model.sets[
-                    SetRetrofittingTechnologies
-                ]
-            }
+    @staticmethod
+    def define(m):
+        return m.expr(ConversionReferenceFlow).sel(
+            {"set_conversion_technologies": m.sets[SetRetrofittingTechnologies]}
         )

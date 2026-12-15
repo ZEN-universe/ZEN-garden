@@ -31,6 +31,7 @@ from typing import Any
 # Upper-case entries are established acronyms.
 ABBREVIATIONS: Mapping[str, str] = {
     "add": "addition",
+    "base": "base technology of a retrofit",
     "ann": "annual",
     "bud": "budget",
     "cap": "capital (investment)",
@@ -62,6 +63,7 @@ ABBREVIATIONS: Mapping[str, str] = {
     "on": "on (operating)",
     "op": "operation",
     "out": "output",
+    "ref": "reference carrier",
     "over": "overshoot",
     "retro": "retrofitting",
     "self": "self-discharge",

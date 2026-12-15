@@ -19,9 +19,10 @@ from zen_garden.model.linear_expression import map_and_expand
 
 
 class RetrofitActivity(GenericExpression):
-    """Map reference flow to the configured retrofit technologies."""
+    """Reference flow of the base technology of each retrofit technology."""
 
     name = "retrofit_activity"
+    symbol = r"F^{\mathrm{base}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
         "set_conversion_technologies",
@@ -31,35 +32,17 @@ class RetrofitActivity(GenericExpression):
     )
     dependencies = (ConversionReferenceFlow,)
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct map reference flow to the configured retrofit technologies.
+    formulation = (
+        r"\sym[b,n,y,r]{conversion_reference_flow}"
+        r" \quad \text{with } b \text{ the base technology of }"
+        r" \idx{set_retrofitting_technologies}"
+    )
 
-        Summary:
-            Map reference flow to the configured retrofit technologies.
-
-        Formulation:
-
-        .. math::
-
-            \\{F^{ref}_{h,n,y,r}:h\\in\\mathcal H^{retrofit}(b)\\}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
+    @staticmethod
+    def define(m):
         base_technologies = {}
-        for technology in optimization_model.sets[SetRetrofittingTechnologies]:
-            related = optimization_model.sets.project_relation(
+        for technology in m.sets[SetRetrofittingTechnologies]:
+            related = m.sets.project_relation(
                 RelationRetrofittingTechnologyBaseTechnology,
                 SetConversionTechnologies,
                 set_retrofitting_technologies=technology,
@@ -72,6 +55,4 @@ class RetrofitActivity(GenericExpression):
             base_technologies[technology] = related[0]
         mapping = pd.Series(base_technologies, name="set_conversion_technologies")
         mapping.index.name = "set_conversion_technologies"
-        return map_and_expand(
-            optimization_model.expressions[ConversionReferenceFlow], mapping
-        )
+        return map_and_expand(m.expr(ConversionReferenceFlow), mapping)

@@ -148,7 +148,7 @@ step.
 
 .. docstring_method:: zen_garden.elements.transport_technology.constraints.CapacityFactorTransportConstraint.get_constraint
 
-.. docstring_method:: zen_garden.elements.retrofitting_technology.constraints.RetrofitFlowCouplingConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.retrofitting_technology.constraints.RetrofitFlowCouplingConstraint
 
 This generic constraint applies the appropriate activity-flow expression for
 each technology type.
