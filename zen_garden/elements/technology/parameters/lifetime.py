@@ -5,7 +5,7 @@ class Lifetime(GenericParameter):
     """Lifetime of a newly built technology."""
 
     name = "lifetime"
-    symbol = r"L_{h}"
+    symbol = r"L"
     indices = ("set_technologies",)
     doc = "Parameter which specifies the lifetime of a newly built technology."
     unit_category = {}

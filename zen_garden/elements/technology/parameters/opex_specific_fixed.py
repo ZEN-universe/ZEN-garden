@@ -9,7 +9,7 @@ class OpexSpecificFixed(GenericParameter):
     """Fixed annual specific opex."""
 
     name = "opex_specific_fixed"
-    symbol = r"\kappa^{\mathrm{op,fix}}_{h,y}"
+    symbol = r"\kappa^{\mathrm{op,fix}}"
     indices = ("set_technologies", "set_location", "set_years")
     doc = "Parameter which specifies the fixed annual specific opex."
     unit_category = {"money": 1, "energy_quantity": -1, "time": 1}

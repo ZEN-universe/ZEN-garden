@@ -5,7 +5,8 @@ class SetLocation(GenericDomainSet):
     """Canonical domain containing every node and directed edge."""
 
     name = "set_location"
-    symbol = r"p \in \mathcal{P}"
+    index_symbol = r"p"
+    set_symbol = r"\mathcal{P}"
     doc = "Set of model locations, comprising nodes and directed edges."
 
     @classmethod

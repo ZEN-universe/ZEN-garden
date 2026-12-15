@@ -5,7 +5,7 @@ class CapacityInvestmentExistingEnergy(GenericParameter):
     """Storage energy capacity invested before the modeled horizon."""
 
     name = "capacity_investment_existing_energy"
-    symbol = r"e^{\mathrm{ex,inv}}_{h,n,v}"
+    symbol = r"e^{\mathrm{ex,inv}}"
     indices = (
         "set_storage_technologies",
         "set_nodes",

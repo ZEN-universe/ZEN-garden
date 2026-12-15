@@ -5,7 +5,7 @@ class CapacityAdditionMin(GenericParameter):
     """Parameter which specifies the minimum capacity addition that can be installed."""
 
     name = "capacity_addition_min"
-    symbol = r"\underline{\Delta k}_{h,p,y}"
+    symbol = r"\underline{\Delta k}"
     indices = ("set_technologies",)
     doc = (
         "Parameter which specifies the minimum capacity addition that can be installed."

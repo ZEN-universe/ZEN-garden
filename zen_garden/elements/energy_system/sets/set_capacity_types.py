@@ -5,7 +5,8 @@ class SetCapacityTypes(GenericDomainSet):
     """Available technology capacity categories."""
 
     name = "set_capacity_types"
-    symbol = r"c \in \mathcal{C}"
+    index_symbol = r"q"
+    set_symbol = r"\mathcal{Q}"
     doc = "Set of technology capacity types."
 
     @classmethod

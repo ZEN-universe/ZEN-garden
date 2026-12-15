@@ -3,7 +3,8 @@ from zen_garden.model.component_types.set import GenericDomainSet
 
 class SetCarriers(GenericDomainSet):
     name = "set_carriers"
-    symbol = r"c \in \mathcal{C}"
+    index_symbol = r"c"
+    set_symbol = r"\mathcal{C}"
     doc = "Set of carriers."
 
     @classmethod

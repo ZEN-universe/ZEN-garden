@@ -1,9 +1,13 @@
+from zen_garden.elements.energy_system.sets.set_years_entire_horizon import (
+    SetYearsEntireHorizon,
+)
 from zen_garden.model.component_types.set import GenericDomainSet
 
 
 class SetYears(GenericDomainSet):
     name = "set_years"
-    symbol = r"y \in \mathcal{Y}"
+    set_symbol = r"\mathcal{Y}"
+    subset_of = SetYearsEntireHorizon
     doc = (
         "Set of yearly timesteps within the current foresight horizon. For "
         "simulations with myopic foresight, this set is a subset "

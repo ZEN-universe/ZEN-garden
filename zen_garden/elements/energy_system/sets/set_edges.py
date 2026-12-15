@@ -5,7 +5,8 @@ from .set_location import SetLocation
 
 class SetEdges(GenericDomainSet):
     name = "set_edges"
-    symbol = r"e \in \mathcal{E}"
+    index_symbol = r"e"
+    set_symbol = r"\mathcal{E}"
     doc = "Set of edges."
     subset_of = SetLocation
 

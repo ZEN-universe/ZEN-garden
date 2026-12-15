@@ -5,7 +5,7 @@ class CapacityAdditionMinEnergy(GenericParameter):
     """Minimum storage energy-capacity addition."""
 
     name = "capacity_addition_min_energy"
-    symbol = r"\underline{\Delta e}_{h}"
+    symbol = r"\underline{\Delta e}"
     indices = ("set_storage_technologies",)
     doc = "Minimum energy-capacity addition for a storage technology."
     unit_category = {"energy_quantity": 1}

@@ -5,7 +5,7 @@ class CapacityLowerLimitEnergy(GenericParameter):
     """Lower limit on installed storage energy capacity."""
 
     name = "capacity_lower_limit_energy"
-    symbol = r"\underline{e}_{h,n,y}"
+    symbol = r"\underline{e}"
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     doc = "Lower limit on installed storage energy capacity."
     unit_category = {"energy_quantity": 1}

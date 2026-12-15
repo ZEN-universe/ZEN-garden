@@ -3,7 +3,8 @@ from zen_garden.model.component_types.set import GenericDomainSet
 
 class SetTechnologies(GenericDomainSet):
     name = "set_technologies"
-    symbol = r"h \in \mathcal{H}"
+    index_symbol = r"h"
+    set_symbol = r"\mathcal{H}"
     doc = "Set of technologies."
 
     @classmethod

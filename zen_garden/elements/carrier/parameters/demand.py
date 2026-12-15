@@ -5,7 +5,7 @@ class Demand(GenericParameter):
     """Parameter which specifies the carrier demand."""
 
     name = "demand"
-    symbol = r"d_{c,n,t}"
+    symbol = r"d"
     indices = (
         "set_carriers",
         "set_nodes",

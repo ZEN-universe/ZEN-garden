@@ -8,7 +8,7 @@ class StorageLevel(GenericVariable):
     """Variable for storage level."""
 
     name = "storage_level"
-    symbol = r"S^{\mathrm{level}}_{h,n,\tilde{t}}"
+    symbol = r"S^{\mathrm{level}}"
     indices = (
         "set_storage_technologies",
         "set_nodes",

@@ -7,7 +7,7 @@ class CapacityOnOffHelperVar(TechOnVar):
     """Variable for capacity on/off helper."""
 
     name = "capacity_on_off_helper_var"
-    symbol = r"\widehat{K}_{h,p,t}"
+    symbol = r"\widehat{K}"
     indices = (
         "set_technologies",
         "set_location",

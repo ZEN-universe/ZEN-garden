@@ -8,7 +8,7 @@ class FlowStorageSpillage(GenericVariable):
     """Variable for storage spillage."""
 
     name = "flow_storage_spillage"
-    symbol = r"F^{\mathrm{spill}}_{h,n,t}"
+    symbol = r"F^{\mathrm{spill}}"
     indices = (
         "set_storage_technologies",
         "set_nodes",

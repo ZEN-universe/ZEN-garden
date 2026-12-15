@@ -5,7 +5,7 @@ class Distance(GenericParameter):
     """Distance between nodes."""
 
     name = "distance"
-    symbol = r"d^{\mathrm{dist}}_{h,e}"
+    symbol = r"d^{\mathrm{dist}}"
     indices = ("set_transport_technologies", "set_edges")
     doc = "Distance between two nodes for transport technologies."
     unit_category = {"distance": 1}

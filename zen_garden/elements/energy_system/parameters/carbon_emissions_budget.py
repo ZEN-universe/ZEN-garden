@@ -5,7 +5,7 @@ class CarbonEmissionsBudget(GenericParameter):
     """Carbon emissions budget over the entire horizon."""
 
     name = "carbon_emissions_budget"
-    symbol = r"\overline{m}^{\mathrm{budget}}"
+    symbol = r"\overline{m}^{\mathrm{bud}}"
     indices = ()
     doc = (
         "Parameter which specifies the total budget of carbon emissions until "

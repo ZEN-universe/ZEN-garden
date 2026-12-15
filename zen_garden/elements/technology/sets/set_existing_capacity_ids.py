@@ -5,7 +5,8 @@ class SetExistingCapacityIds(GenericDomainSet):
     """Canonical identifiers for existing technology-capacity vintages."""
 
     name = "set_existing_capacity_ids"
-    symbol = r"v \in \mathcal{V}"
+    index_symbol = r"v"
+    set_symbol = r"\mathcal{V}"
     doc = "Set of identifiers used for existing technology capacities."
 
     @classmethod

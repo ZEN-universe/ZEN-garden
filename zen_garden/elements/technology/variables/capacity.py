@@ -22,7 +22,7 @@ class Capacity(GenericVariable):
     """Variable for installed technology capacity."""
 
     name = "capacity"
-    symbol = r"K_{h,p,y}"
+    symbol = r"K"
     indices = ("set_technologies", "set_location", "set_years")
     doc = "Size of installed technology h at location p and period y."
     unit_category = {"energy_quantity": 1, "time": -1}

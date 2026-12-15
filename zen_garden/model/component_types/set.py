@@ -6,6 +6,7 @@ from abc import abstractmethod
 from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING, Any, ClassVar, TypeAlias, final
 
+from zen_garden.model.component_types.building_blocks import HasSetNotation
 from zen_garden.model.component_types.component import GenericComponent
 from zen_garden.model.registries.set import DomainSet, RelationSet
 
@@ -13,11 +14,14 @@ if TYPE_CHECKING:
     from zen_garden.model.constructor import ModelConstructor
 
 
-class GenericDomainSet(GenericComponent):
-    """Declarative specification for one independent model domain."""
+class GenericDomainSet(HasSetNotation, GenericComponent):
+    """Declarative specification for one independent model domain.
+
+    ``index_symbol`` and ``set_symbol`` give its notation (see
+    ``HasSetNotation``); a subset inherits the index letter of ``subset_of``.
+    """
 
     name: ClassVar[str]
-    symbol: ClassVar[str]
     doc: ClassVar[str]
     subset_of: ClassVar[type[GenericDomainSet] | None] = None
     _abstract_component = True
@@ -26,9 +30,6 @@ class GenericDomainSet(GenericComponent):
         super().__init_subclass__(**kwargs)
         if cls.__dict__.get("_abstract_component", False):
             return
-        symbol = cls.__dict__.get("symbol")
-        if not isinstance(symbol, str) or not symbol.strip():
-            raise TypeError(f"{cls.__name__}.symbol must be a non-empty string")
         if cls.subset_of is not None and not (
             isinstance(cls.subset_of, type)
             and issubclass(cls.subset_of, GenericDomainSet)

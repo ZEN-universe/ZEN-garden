@@ -9,7 +9,7 @@ class FlowStorageCharge(GenericVariable):
     """Variable for carrier flow into storage technology."""
 
     name = "flow_storage_charge"
-    symbol = r"F^{\mathrm{ch}}_{h,n,t}"
+    symbol = r"F^{\mathrm{ch}}"
     indices = (
         "set_storage_technologies",
         "set_nodes",

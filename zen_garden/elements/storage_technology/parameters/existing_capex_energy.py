@@ -13,7 +13,7 @@ class ExistingCapexEnergy(GenericParameter):
     """Outstanding existing storage-energy CAPEX in each modeled year."""
 
     name = "existing_capex_energy"
-    symbol = r"c^{\mathrm{existing,E}}_{h,n,y}"
+    symbol = r"c^{\mathrm{existing,E}}"
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     doc = "Outstanding CAPEX of existing storage energy capacity by year."
     unit_category = {"money": 1}

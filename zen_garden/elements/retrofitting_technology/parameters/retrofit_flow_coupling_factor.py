@@ -8,7 +8,7 @@ class RetrofitFlowCouplingFactor(GenericParameter):
     """Flow coupling between a retrofitting technology and its base technology."""
 
     name = "retrofit_flow_coupling_factor"
-    symbol = r"\eta^{\mathrm{retro}}_{h,n,t}"
+    symbol = r"\eta^{\mathrm{retro}}"
     indices = (
         "set_retrofitting_technologies",
         "set_nodes",

@@ -13,7 +13,7 @@ class ExistingCapacitiesEnergy(GenericParameter):
     """Existing storage energy capacity available in each modeled year."""
 
     name = "existing_capacities_energy"
-    symbol = r"e^{\mathrm{existing}}_{h,n,y}"
+    symbol = r"e^{\mathrm{existing}}"
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     doc = "Existing storage energy capacity remaining in each modeled year."
     unit_category = {"energy_quantity": 1}

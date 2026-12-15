@@ -8,7 +8,7 @@ class CapacityAddition(GenericVariable):
     """Variable for built/added technology capacity."""
 
     name = "capacity_addition"
-    symbol = r"\Delta K_{h,p,y}"
+    symbol = r"\Delta K"
     indices = ("set_technologies", "set_location", "set_years")
     doc = (
         "Size of built technology h (invested capacity after construction) at "

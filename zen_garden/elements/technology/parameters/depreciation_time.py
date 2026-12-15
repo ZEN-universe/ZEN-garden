@@ -9,7 +9,7 @@ class DepreciationTime(GenericParameter):
     """Depreciation time of a newly built technology."""
 
     name = "depreciation_time"
-    symbol = r"L^{\mathrm{dep}}_{h}"
+    symbol = r"L^{\mathrm{dep}}"
     indices = ("set_technologies",)
     doc = (
         "Parameter which specifies the depreciation time of invested "

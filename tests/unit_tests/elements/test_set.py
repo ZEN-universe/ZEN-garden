@@ -16,7 +16,8 @@ BUILD_ORDER: list[str] = []
 
 class SetLocations(GenericDomainSet):
     name = "set_test_locations"
-    symbol = "l"
+    index_symbol = "l"
+    set_symbol = r"\mathcal{L}"
     doc = "Test locations."
 
     @classmethod
@@ -27,7 +28,8 @@ class SetLocations(GenericDomainSet):
 
 class SetNodes(GenericDomainSet):
     name = "set_test_nodes"
-    symbol = "n"
+    index_symbol = "n"
+    set_symbol = r"\mathcal{N}"
     doc = "Test nodes."
     subset_of = SetLocations
     dependencies = (SetLocations,)
@@ -40,7 +42,8 @@ class SetNodes(GenericDomainSet):
 
 class SetSpecialNodes(GenericDomainSet):
     name = "set_test_special_nodes"
-    symbol = "n_s"
+    index_symbol = "n_s"
+    set_symbol = r"\mathcal{N_S}"
     doc = "Test special nodes."
     subset_of = SetNodes
 
@@ -51,7 +54,8 @@ class SetSpecialNodes(GenericDomainSet):
 
 class SetCarriers(GenericDomainSet):
     name = "set_test_carriers"
-    symbol = "c"
+    index_symbol = "c"
+    set_symbol = r"\mathcal{C}"
     doc = "Test carriers."
 
     @classmethod
@@ -87,7 +91,8 @@ class RelationNodeCarrier(GenericRelationSet):
 
 class SetInvalidMapping(GenericDomainSet):
     name = "set_test_invalid_mapping"
-    symbol = "x"
+    index_symbol = "x"
+    set_symbol = r"\mathcal{X}"
     doc = "Invalid mapping-backed domain."
 
     @classmethod
@@ -97,7 +102,8 @@ class SetInvalidMapping(GenericDomainSet):
 
 class DuplicateDomain(GenericDomainSet):
     name = "duplicate_test_set"
-    symbol = "d"
+    index_symbol = "d"
+    set_symbol = r"\mathcal{D}"
     doc = "Duplicate test domain."
 
     @classmethod

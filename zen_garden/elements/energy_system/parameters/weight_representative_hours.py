@@ -5,7 +5,7 @@ class WeightRepresentativeHours(GenericParameter):
     """Amount of original time represented by each operational hour."""
 
     name = "weight_representative_hours"
-    symbol = r"w_r"
+    symbol = r"w"
     indices = ("set_years", "set_representative_hours")
     doc = "Number of original hours represented by a representative hour."
     unit_category = {"time": 1}

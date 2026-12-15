@@ -5,7 +5,7 @@ class CapacityAdditionUnbounded(GenericParameter):
     """Unbounded capacity addition that can be added each year."""
 
     name = "capacity_addition_unbounded"
-    symbol = r"k^{\mathrm{add,free}}_{h}"
+    symbol = r"k^{\mathrm{add,free}}"
     indices = ("set_technologies",)
     doc = (
         "Parameter which specifies the unbounded capacity addition that can "

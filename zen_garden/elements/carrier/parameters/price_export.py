@@ -5,7 +5,7 @@ class PriceExport(GenericParameter):
     """Parameter which specifies the price of carrier export."""
 
     name = "price_export"
-    symbol = r"\pi^{\mathrm{exp}}_{c,n,t}"
+    symbol = r"\pi^{\mathrm{exp}}"
     indices = (
         "set_carriers",
         "set_nodes",

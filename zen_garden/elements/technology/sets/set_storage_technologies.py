@@ -4,7 +4,7 @@ from zen_garden.model.component_types.set import GenericDomainSet
 
 class SetStorageTechnologies(GenericDomainSet):
     name = "set_storage_technologies"
-    symbol = r"h \in \mathcal{H}^{\mathrm{stor}}"
+    set_symbol = r"\mathcal{H}^{\mathrm{stor}}"
     doc = "Set of storage technologies."
     subset_of = SetTechnologies
 

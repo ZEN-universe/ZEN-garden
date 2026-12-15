@@ -5,7 +5,7 @@ class CapacityAdditionMaxEnergy(GenericParameter):
     """Maximum storage energy-capacity addition."""
 
     name = "capacity_addition_max_energy"
-    symbol = r"\overline{\Delta e}_{h}"
+    symbol = r"\overline{\Delta e}"
     indices = ("set_storage_technologies",)
     doc = "Maximum energy-capacity addition for a storage technology."
     unit_category = {"energy_quantity": 1}

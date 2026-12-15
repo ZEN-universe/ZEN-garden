@@ -10,7 +10,7 @@ class FlowTransport(GenericVariable):
     """Variable for carrier flow through transport technology."""
 
     name = "flow_transport"
-    symbol = r"F^{\mathrm{trans}}_{h,e,t}"
+    symbol = r"F^{\mathrm{trans}}"
     indices = (
         "set_transport_technologies",
         "set_edges",

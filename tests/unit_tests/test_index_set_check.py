@@ -16,7 +16,8 @@ from zen_garden.model.registries.set_registry import SetRegistry
 
 class _SetDeclaredButNotBuilt(GenericDomainSet):
     name = "set_test_declared_not_built"
-    symbol = "d"
+    index_symbol = "d"
+    set_symbol = r"\mathcal{D}"
     doc = "Declared, but not built in the test model."
 
     @classmethod

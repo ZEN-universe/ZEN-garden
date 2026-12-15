@@ -9,7 +9,7 @@ class TechnologyInstallation(GenericVariable):
     """Variable for technology installation."""
 
     name = "technology_installation"
-    symbol = r"z^{\mathrm{install}}_{h,p,y}"
+    symbol = r"z^{\mathrm{install}}"
     indices = ("set_technologies", "set_location", "set_years")
     doc = (
         "Binary variable which equals 1 if technology h is installed at "

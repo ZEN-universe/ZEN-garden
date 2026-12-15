@@ -11,7 +11,7 @@ class TechnologyInstallationEnergy(GenericVariable):
     """Whether storage energy capacity is installed in a year."""
 
     name = "technology_installation_energy"
-    symbol = r"z^{\mathrm{install,E}}_{h,n,y}"
+    symbol = r"z^{\mathrm{install,E}}"
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     doc = "One when storage energy capacity is installed at node n in year y."
     unit_category = {}

@@ -5,7 +5,7 @@ class MinLoad(GenericParameter):
     """Minimum load relative to installed capacity."""
 
     name = "min_load"
-    symbol = r"\ell^{\mathrm{min}}_{h,p,t}"
+    symbol = r"\ell^{\mathrm{min}}"
     indices = (
         "set_technologies",
         "set_location",

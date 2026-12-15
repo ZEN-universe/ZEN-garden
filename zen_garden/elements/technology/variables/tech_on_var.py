@@ -11,7 +11,7 @@ class TechOnVar(GenericVariable):
     """Variable for technology on/off binary."""
 
     name = "tech_on_var"
-    symbol = r"z^{\mathrm{on}}_{h,p,t}"
+    symbol = r"z^{\mathrm{on}}"
     indices = (
         "set_technologies",
         "set_location",

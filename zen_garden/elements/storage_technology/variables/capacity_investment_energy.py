@@ -10,7 +10,7 @@ class CapacityInvestmentEnergy(GenericVariable):
     """Investment in storage energy capacity."""
 
     name = "capacity_investment_energy"
-    symbol = r"\Delta E^{\mathrm{inv}}_{h,n,y}"
+    symbol = r"\Delta E^{\mathrm{inv}}"
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     doc = "Investment in storage energy capacity at node n in year y."
     unit_category = {"energy_quantity": 1}

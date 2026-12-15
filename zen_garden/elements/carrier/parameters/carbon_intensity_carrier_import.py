@@ -5,7 +5,7 @@ class CarbonIntensityCarrierImport(GenericParameter):
     """Parameter which specifies the carbon intensity of carrier import."""
 
     name = "carbon_intensity_carrier_import"
-    symbol = r"\varepsilon^{\mathrm{imp}}_{c,y}"
+    symbol = r"\varepsilon^{\mathrm{imp}}"
     indices = ("set_carriers", "set_nodes", "set_years")
     doc = (
         "Parameter which specifies the carrier carbon intensity for carrier "

@@ -5,7 +5,8 @@ class SetRepresentativeHours(GenericDomainSet):
     """Operational representative hours shared by every modeled year."""
 
     name = "set_representative_hours"
-    symbol = r"r \in \mathcal{R}_{y}"
+    index_symbol = r"r"
+    set_symbol = r"\mathcal{R}_{y}"
     doc = "Set of representative operational hours in a modeled year."
 
     @classmethod

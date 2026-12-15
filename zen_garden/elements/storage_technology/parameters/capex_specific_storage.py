@@ -8,7 +8,7 @@ class CapexSpecificStorage(GenericParameter):
     """Specific capex of storage technologies."""
 
     name = "capex_specific_storage"
-    symbol = r"\kappa^{\mathrm{cap}}_{h,q,y}"
+    symbol = r"\kappa^{\mathrm{cap,stor}}"
     indices = (
         "set_storage_technologies",
         "set_nodes",

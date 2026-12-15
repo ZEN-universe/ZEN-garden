@@ -16,7 +16,7 @@ class TransportCapexDistance(GenericParameter):
     """
 
     name = "transport_capex_distance"
-    symbol = r"k^{\mathrm{distance}}_{h,e,y}"
+    symbol = r"k^{\mathrm{dist}}"
     indices = ("set_transport_technologies", "set_edges", "set_years")
     doc = "Distance-dependent capital cost for installing a transport technology."
     unit_category = {"money": 1}

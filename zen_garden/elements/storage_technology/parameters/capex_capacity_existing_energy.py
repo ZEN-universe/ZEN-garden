@@ -5,7 +5,7 @@ class CapexCapacityExistingEnergy(GenericParameter):
     """Outstanding CAPEX of existing storage energy capacity."""
 
     name = "capex_capacity_existing_energy"
-    symbol = r"\kappa^{\mathrm{cap,ex,E}}_{h,n,v}"
+    symbol = r"\kappa^{\mathrm{cap,ex,E}}"
     indices = (
         "set_storage_technologies",
         "set_nodes",

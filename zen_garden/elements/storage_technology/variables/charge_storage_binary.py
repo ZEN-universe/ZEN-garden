@@ -6,7 +6,7 @@ class ChargeStorageBinary(GenericVariable):
     """Variable for charge storage binary."""
 
     name = "charge_storage_binary"
-    symbol = r"z^{\mathrm{ch}}_{h,n,t}"
+    symbol = r"z^{\mathrm{ch}}"
     indices = (
         "set_storage_technologies",
         "set_nodes",

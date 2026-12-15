@@ -5,7 +5,8 @@ from .set_location import SetLocation
 
 class SetNodes(GenericDomainSet):
     name = "set_nodes"
-    symbol = r"n \in \mathcal{N}"
+    index_symbol = r"n"
+    set_symbol = r"\mathcal{N}"
     doc = "Set of nodes."
     subset_of = SetLocation
 

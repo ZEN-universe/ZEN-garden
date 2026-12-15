@@ -10,6 +10,7 @@ from zen_garden.model.component_types.building_blocks import (
     HasIndices,
     HasMaskDefault,
     HasMasks,
+    HasSetNotation,
     HasSymbol,
     HasUnit,
 )
@@ -57,7 +58,8 @@ class _MaskB(GenericMask):
 
 class _DomainA(GenericDomainSet):
     name = "test_set_a"
-    symbol = "a"
+    index_symbol = "a"
+    set_symbol = r"\mathcal{A}"
     doc = "Test set A."
 
     @classmethod
@@ -67,7 +69,8 @@ class _DomainA(GenericDomainSet):
 
 class _DomainB(GenericDomainSet):
     name = "test_set_b"
-    symbol = "b"
+    index_symbol = "b"
+    set_symbol = r"\mathcal{B}"
     doc = "Test set B."
 
     @classmethod
@@ -127,7 +130,7 @@ def test_generic_component_is_the_last_base(generic):
         ),
         (GenericConstraint, {HasIndices, HasIndexRelations, HasMasks, HasDefine}),
         (GenericMask, {HasIndices}),
-        (GenericDomainSet, set()),
+        (GenericDomainSet, {HasSetNotation}),
         (GenericRelationSet, set()),
     ],
 )

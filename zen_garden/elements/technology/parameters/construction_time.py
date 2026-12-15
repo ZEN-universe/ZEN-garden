@@ -5,7 +5,7 @@ class ConstructionTime(GenericParameter):
     """Construction time of a newly built technology."""
 
     name = "construction_time"
-    symbol = r"L^{\mathrm{con}}_{h}"
+    symbol = r"L^{\mathrm{con}}"
     indices = ("set_technologies",)
     doc = "Parameter which specifies the construction time of a newly built technology."
     unit_category = {}

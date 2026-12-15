@@ -5,7 +5,7 @@ class MinFullLoadHoursFraction(GenericParameter):
     """Minimum full load hours as a fraction of total hours."""
 
     name = "min_full_load_hours_fraction"
-    symbol = r"\ell^{\mathrm{FLH,min}}_{h,n,y}"
+    symbol = r"\ell^{\mathrm{FLH,min}}"
     indices = ("set_conversion_technologies", "set_nodes", "set_years")
     doc = (
         "Minimum number of full load hours, expressed as a fraction of the "

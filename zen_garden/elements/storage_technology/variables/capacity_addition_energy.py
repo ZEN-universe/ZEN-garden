@@ -10,7 +10,7 @@ class CapacityAdditionEnergy(GenericVariable):
     """Storage energy capacity completed in a modeled year."""
 
     name = "capacity_addition_energy"
-    symbol = r"\Delta E_{h,n,y}"
+    symbol = r"\Delta E"
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     doc = "Storage energy capacity completed at node n in year y."
     unit_category = {"energy_quantity": 1}

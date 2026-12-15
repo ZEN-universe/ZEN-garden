@@ -5,7 +5,7 @@ class AvailabilityExportYearly(GenericParameter):
     """Parameter which specifies the yearly availability of carrier export."""
 
     name = "availability_export_yearly"
-    symbol = r"a^{\mathrm{exp,yr}}_{c,n,y}"
+    symbol = r"a^{\mathrm{exp,yr}}"
     indices = ("set_carriers", "set_nodes", "set_years")
     doc = (
         "Parameter which specifies the maximum energy that can be exported to "

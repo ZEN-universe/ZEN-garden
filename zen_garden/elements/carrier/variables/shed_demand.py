@@ -7,7 +7,7 @@ class ShedDemand(GenericVariable):
     """Variable for shedding carrier demand."""
 
     name = "shed_demand"
-    symbol = r"F^{\mathrm{shed}}_{c,n,t}"
+    symbol = r"F^{\mathrm{shed}}"
     indices = (
         "set_carriers",
         "set_nodes",

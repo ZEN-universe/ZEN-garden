@@ -31,7 +31,7 @@ class CapacityEnergy(GenericVariable):
     """Installed energy capacity of a storage technology."""
 
     name = "capacity_energy"
-    symbol = r"E_{h,n,y}"
+    symbol = r"E"
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     doc = "Installed energy capacity of storage technology h at node n in year y."
     unit_category = {"energy_quantity": 1}

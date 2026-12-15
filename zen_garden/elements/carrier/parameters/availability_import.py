@@ -5,7 +5,7 @@ class AvailabilityImport(GenericParameter):
     """Parameter which specifies the availability of carrier import."""
 
     name = "availability_import"
-    symbol = r"a^{\mathrm{imp}}_{c,n,t}"
+    symbol = r"a^{\mathrm{imp}}"
     indices = (
         "set_carriers",
         "set_nodes",

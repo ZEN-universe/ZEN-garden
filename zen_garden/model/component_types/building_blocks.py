@@ -230,6 +230,50 @@ class HasSymbol:
             raise TypeError(f"{cls.__name__}.symbol must be a non-empty string")
 
 
+class HasSetNotation:
+    """Declare how a set and its index are written in formulas.
+
+    ``index_symbol`` is the index letter (``n``) and ``set_symbol`` the set
+    (``\\mathcal{N}``). A subset (``subset_of``) inherits the index letter of
+    its parent unless it declares its own; ``set_symbol`` is always required.
+    ``symbol`` is derived as ``index_symbol \\in set_symbol`` for display and
+    must not be declared.
+    """
+
+    index_symbol: ClassVar[str]
+    set_symbol: ClassVar[str]
+    symbol: ClassVar[str]
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        if is_abstract_component(cls):
+            return
+        if "symbol" in cls.__dict__:
+            raise TypeError(
+                f"{cls.__name__} must declare index_symbol and set_symbol "
+                "instead of symbol"
+            )
+        if "index_symbol" not in cls.__dict__:
+            parent = getattr(cls, "subset_of", None)
+            if parent is None:
+                raise TypeError(f"{cls.__name__} must define 'index_symbol'")
+            inherited = getattr(parent, "index_symbol", None)
+            if not isinstance(inherited, str):
+                raise TypeError(
+                    f"{cls.__name__}.subset_of must be a set class with an "
+                    "index_symbol"
+                )
+            cls.index_symbol = inherited
+        for attribute in ("index_symbol", "set_symbol"):
+            value = getattr(cls, attribute, None)
+            if not isinstance(value, str) or not value.strip():
+                raise TypeError(
+                    f"{cls.__name__}.{attribute} must be a non-empty string"
+                )
+        _require_own(cls, "set_symbol")
+        cls.symbol = rf"{cls.index_symbol} \in {cls.set_symbol}"
+
+
 class HasDefine:
     """Declare the formulation hook: ``define(m)`` or the legacy hook.
 
@@ -271,5 +315,6 @@ MIXINS: tuple[type, ...] = (
     HasMaskDefault,
     HasUnit,
     HasSymbol,
+    HasSetNotation,
     HasDefine,
 )

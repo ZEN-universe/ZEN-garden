@@ -17,7 +17,7 @@ class ExistingCapacities(GenericParameter):
     """
 
     name = "existing_capacities"
-    symbol = r"k^{\mathrm{existing}}_{h,q,p,y}"
+    symbol = r"k^{\mathrm{existing}}"
     indices = ("set_technologies", "set_location", "set_years")
     doc = (
         "Installed capacity that remains from investments made before the "

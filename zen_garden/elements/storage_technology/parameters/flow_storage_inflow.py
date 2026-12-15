@@ -5,7 +5,7 @@ class FlowStorageInflow(GenericParameter):
     """Energy inflow into storage technologies."""
 
     name = "flow_storage_inflow"
-    symbol = r"q^{\mathrm{in}}_{h,n,t}"
+    symbol = r"q^{\mathrm{in}}"
     indices = (
         "set_storage_technologies",
         "set_nodes",

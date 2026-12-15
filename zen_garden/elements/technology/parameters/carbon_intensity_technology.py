@@ -9,7 +9,7 @@ class CarbonIntensityTechnology(GenericParameter):
     """Carbon intensity of each technology."""
 
     name = "carbon_intensity_technology"
-    symbol = r"\varepsilon^{\mathrm{op}}_{h}"
+    symbol = r"\varepsilon^{\mathrm{op}}"
     indices = ("set_technologies", "set_location")
     doc = "Parameter which specifies the carbon intensity of each technology."
     unit_category = {"emissions": 1, "energy_quantity": -1}

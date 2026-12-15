@@ -5,7 +5,7 @@ class CapexCapacityExisting(GenericParameter):
     """Total outstanding capex of an existing technology."""
 
     name = "capex_capacity_existing"
-    symbol = r"\kappa^{\mathrm{cap,ex}}_{h,p,v}"
+    symbol = r"\kappa^{\mathrm{cap,ex}}"
     indices = (
         "set_technologies",
         "set_location",

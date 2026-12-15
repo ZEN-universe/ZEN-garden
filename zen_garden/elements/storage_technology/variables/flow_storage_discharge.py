@@ -7,7 +7,7 @@ class FlowStorageDischarge(FlowStorageCharge):
     """Variable for carrier flow out of storage technology."""
 
     name = "flow_storage_discharge"
-    symbol = r"F^{\mathrm{dis}}_{h,n,t}"
+    symbol = r"F^{\mathrm{dis}}"
     indices = (
         "set_storage_technologies",
         "set_nodes",

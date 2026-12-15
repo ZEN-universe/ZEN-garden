@@ -5,7 +5,7 @@ class MaxLoad(GenericParameter):
     """Maximum load relative to installed capacity."""
 
     name = "max_load"
-    symbol = r"\ell^{\mathrm{max}}_{h,p,t}"
+    symbol = r"\ell^{\mathrm{max}}"
     indices = (
         "set_technologies",
         "set_location",

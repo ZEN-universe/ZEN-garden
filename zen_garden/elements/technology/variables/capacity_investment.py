@@ -8,7 +8,7 @@ class CapacityInvestment(GenericVariable):
     """Variable for invested technology capacity."""
 
     name = "capacity_investment"
-    symbol = r"\Delta K^{\mathrm{inv}}_{h,p,y}"
+    symbol = r"\Delta K^{\mathrm{inv}}"
     indices = ("set_technologies", "set_location", "set_years")
     doc = "Size of invested technology h at location p and period y."
     unit_category = {"energy_quantity": 1, "time": -1}

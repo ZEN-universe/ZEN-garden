@@ -5,7 +5,7 @@ class CapacityExistingEnergy(GenericParameter):
     """Existing storage energy capacity by vintage."""
 
     name = "capacity_existing_energy"
-    symbol = r"e^{\mathrm{ex}}_{h,n,v}"
+    symbol = r"e^{\mathrm{ex}}"
     indices = (
         "set_storage_technologies",
         "set_nodes",
