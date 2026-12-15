@@ -10,6 +10,7 @@ from __future__ import annotations
 import pytest
 
 from zen_garden.elements import ELEMENT_TYPE_CLASSES, EnergySystem
+from zen_garden.model import notation
 from zen_garden.model.component_types.building_blocks import HasMasks, HasSymbol
 from zen_garden.model.component_types.component import GenericComponent
 from zen_garden.model.component_types.constraint import GenericConstraint
@@ -227,3 +228,77 @@ def test_masks_fit_the_component_indices(component):
 def test_symbol_mixin_covers_parameters_and_variables():
     assert issubclass(GenericParameter, HasSymbol)
     assert issubclass(GenericVariable, HasSymbol)
+
+
+# Notation (plan 2.5) ---------------------------------------------------------
+
+SYMBOLIC = [
+    component
+    for kind in ("parameters", "variables", "expressions")
+    for component in _components(kind)
+    if getattr(component, "symbol", None)
+]
+
+
+def _related(first: str, second: str) -> bool:
+    """Return whether two sets belong to one subset family (common ancestor)."""
+    return bool(set(_ancestors(first)) & set(_ancestors(second)))
+
+
+def test_index_letters_are_unique_among_unrelated_domain_sets():
+    """Two domain sets share a letter only within one subset family.
+
+    For example, all technology subsets use ``h``.
+    """
+    clashes = [
+        (first.name, second.name, first.index_symbol)
+        for first in DOMAIN_SETS.values()
+        for second in DOMAIN_SETS.values()
+        if first.name < second.name
+        and first.index_symbol == second.index_symbol
+        and not _related(first.name, second.name)
+    ]
+    assert not clashes, f"domain sets share an index letter: {clashes}"
+
+
+@pytest.mark.parametrize(
+    "component",
+    [c for c in _all_components() if getattr(c, "indices", ())],
+    ids=_id,
+)
+def test_indices_of_a_component_have_distinct_letters(component):
+    letters = notation.subscripts(component.indices)
+    assert len(set(letters)) == len(
+        letters
+    ), f"{_id(component)} would render the subscripts {letters}"
+
+
+@pytest.mark.parametrize("component", [c for c in SYMBOLIC if c.indices], ids=_id)
+def test_symbols_of_indexed_components_have_no_subscript(component):
+    """Subscripts are generated from ``indices``; the symbol is the base only."""
+    _, subscript = notation.split_subscript(component.symbol)
+    assert subscript is None, (
+        f"{_id(component)}.symbol ends with the subscript {subscript!r}; "
+        "declare the base symbol only"
+    )
+
+
+def test_full_symbols_are_unique():
+    owners: dict[str, list[str]] = {}
+    for component in SYMBOLIC:
+        owners.setdefault(notation.full_symbol(component), []).append(component.name)
+    duplicates = {symbol: names for symbol, names in owners.items() if len(names) > 1}
+    assert not duplicates, f"components share a symbol: {duplicates}"
+
+
+@pytest.mark.parametrize("component", SYMBOLIC, ids=_id)
+def test_superscripts_use_listed_abbreviations(component):
+    unknown = [
+        word
+        for word in notation.superscript_words(component.symbol)
+        if word not in notation.ABBREVIATIONS
+    ]
+    assert not unknown, (
+        f"{_id(component)} uses superscript words {unknown} that are not in "
+        "notation.ABBREVIATIONS"
+    )

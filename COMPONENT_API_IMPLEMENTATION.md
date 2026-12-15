@@ -179,6 +179,21 @@ Two commits:
    `render_formulation` with `\sym`, `\idx`, `\set`); contract checks from 2.5 (unique letters,
    unique full symbols, abbreviation list); docs table extension (`model_component_table.py`).
 
+**Done.** Notes for review:
+- The subscript differences are listed in the message of commit "Declare set notation as
+  index_symbol/set_symbol".
+- Letter rule as implemented: domain sets share a letter only within one subset family (all
+  technology subsets use `h`). `SetYears` was declared a subset of `SetYearsEntireHorizon`
+  (true; LP unchanged) to resolve the `y` collision. `v` is used by both
+  `set_existing_capacity_ids` (domain set) and `set_time_steps_construction` (structural
+  index); the plan's rule covers domain sets only, so it stays. An added check makes sure no
+  component has the same letter twice in its own indices.
+- `ABBREVIATIONS` holds the words in use today. Open for a domain decision: `ex` (per vintage)
+  vs `existing` (aggregated per year), e.g. `k^{ex}` (`capacity_existing`) vs `k^{existing}`
+  (`existing_capacities`); `existing_capex` uses `k`, `existing_capex_energy` uses `c`;
+  `capex_specific_storage` became `\kappa^{cap,stor}` to differ from conversion.
+- Sphinx builds without warnings; the expressions table is added.
+
 ### PR 10: `formulation` attribute and docs directive (2.3)
 - Optional `formulation` on `GenericExpression` and `GenericConstraint`; `component_formulation`
   directive in `docs/_ext/docstring.py`; expressions table in `sets_params_constraints.rst`.
