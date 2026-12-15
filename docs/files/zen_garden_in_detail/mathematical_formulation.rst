@@ -146,7 +146,7 @@ step.
 
 .. docstring_method:: zen_garden.elements.storage_technology.constraints.DischargeStorageBinaryConstraint.get_constraint
 
-.. docstring_method:: zen_garden.elements.transport_technology.constraints.CapacityFactorTransportConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.transport_technology.constraints.CapacityFactorTransportConstraint
 
 .. component_formulation:: zen_garden.elements.retrofitting_technology.constraints.RetrofitFlowCouplingConstraint
 

@@ -21,64 +21,37 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class TransportOvernightCapex(GenericExpression):
-    """Combine fixed and distance-dependent transport investment costs."""
+    """Fixed and distance-dependent investment cost of transport additions."""
 
     name = "transport_overnight_capex"
+    symbol = r"I^{\mathrm{trans}}"
     unit_category = {"money": 1}
     indices = ("set_technologies", "set_location", "set_years")
+    formulation = (
+        r"\sym[h,p,y]{capex_specific_transport} \, \sym{capacity_addition} "
+        r"+ \sym[h,p,y]{transport_capex_distance} \, \sym{technology_installation} "
+        r"\quad \text{if } h \in \set{set_transport_technologies},\ "
+        r"p \in \set{set_edges},\ \sym[h,p]{distance} < \infty"
+    )
 
     @classmethod
     def should_construct(cls, model_constructor):
         """Return whether transport technologies exist in the model."""
         return bool(model_constructor.optimization_model.sets[SetTransportTechnologies])
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct combine fixed and distance-dependent transport investment costs.
-
-        Summary:
-            Combine fixed and distance-dependent transport investment costs.
-
-        Formulation:
-
-        .. math::
-
-            k^{capex,trans}_{h,e,y} \\Delta K_{h,power,e,y}
-            +k^{distance}_{h,e,y}G_{h,power,e,y}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        model = model_constructor.optimization_model
-        technologies = model.sets[SetTransportTechnologies]
-        edges = model.sets[SetEdges]
-        addition = model.variables[CapacityAddition].sel(
-            set_technologies=technologies,
-            set_location=edges,
-        )
-        installation = model.variables[TechnologyInstallation].sel(
-            set_technologies=technologies,
-            set_location=edges,
-        )
-        fixed = model.parameters[CapexSpecificTransport].rename(
-            set_transport_technologies="set_technologies", set_edges="set_location"
-        )
-        distance_cost = model.parameters[TransportCapexDistance].rename(
-            set_transport_technologies="set_technologies", set_edges="set_location"
-        )
-        available = ~np.isinf(
-            model.parameters[Distance].rename(
-                set_transport_technologies="set_technologies",
-                set_edges="set_location",
-            )
-        )
+    @staticmethod
+    def define(m):
+        selection = {
+            "set_technologies": m.sets[SetTransportTechnologies],
+            "set_location": m.sets[SetEdges],
+        }
+        renames = {
+            "set_transport_technologies": "set_technologies",
+            "set_edges": "set_location",
+        }
+        addition = m.var(CapacityAddition).sel(selection)
+        installation = m.var(TechnologyInstallation).sel(selection)
+        fixed = m.param(CapexSpecificTransport).rename(renames)
+        distance_cost = m.param(TransportCapexDistance).rename(renames)
+        available = ~np.isinf(m.param(Distance).rename(renames))
         return (fixed * addition + distance_cost * installation).where(available)

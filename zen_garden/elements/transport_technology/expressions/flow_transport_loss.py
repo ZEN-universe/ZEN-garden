@@ -10,15 +10,10 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class FlowTransportLoss(GenericExpression):
-    """Carrier flow lost along finite transport routes."""
+    """Hourly carrier flow lost along a transport edge."""
 
     name = "flow_transport_loss"
-    doc = r"""Hourly carrier flow lost along a transport edge.
-
-    .. math::
-
-        \lambda^{\mathrm{trans}}_{h,e}F^{\mathrm{trans}}_{h,e,t}
-    """
+    symbol = r"F^{\mathrm{loss}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
         "set_transport_technologies",
@@ -28,8 +23,8 @@ class FlowTransportLoss(GenericExpression):
     )
     masks = (PowerOperationMask, FiniteTransportRouteMask)
     mask_default_value = 0.0
+    formulation = r"\sym{transport_loss_factor} \, \sym{flow_transport}"
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        model = model_constructor.optimization_model
-        return model.parameters[TransportLossFactor] * model.variables[FlowTransport]
+    @staticmethod
+    def define(m):
+        return m.param(TransportLossFactor) * m.var(FlowTransport)

@@ -12,51 +12,31 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class TransportCapacityOnUnavailableEdges(GenericExpression):
-    """Select transport additions whose configured distance is infinite."""
+    """Transport capacity additions on edges whose distance is infinite."""
 
     name = "transport_capacity_on_unavailable_edges"
+    symbol = r"\Delta K^{\mathrm{unavail}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = ("set_technologies", "set_location", "set_years")
+    formulation = (
+        r"\sym{capacity_addition} \quad \text{if } h \in "
+        r"\set{set_transport_technologies},\ p \in \set{set_edges},\ "
+        r"\sym[h,p]{distance} = \infty"
+    )
 
     @classmethod
     def should_construct(cls, model_constructor):
         """Return whether transport technologies exist in the model."""
         return bool(model_constructor.optimization_model.sets[SetTransportTechnologies])
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct select transport additions whose configured distance is infinite.
-
-        Summary:
-            Select transport additions whose configured distance is infinite.
-
-        Formulation:
-
-        .. math::
-
-            \\{\\Delta K_{h,power,e,y}:d_{h,e}=\\infty\\}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        model = model_constructor.optimization_model
-        technologies = model.sets[SetTransportTechnologies]
-        edges = model.sets[SetEdges]
-        addition = model.variables[CapacityAddition].sel(
-            set_technologies=technologies,
-            set_location=edges,
+    @staticmethod
+    def define(m):
+        addition = m.var(CapacityAddition).sel(
+            set_technologies=m.sets[SetTransportTechnologies],
+            set_location=m.sets[SetEdges],
         )
         unavailable = np.isinf(
-            model.parameters[Distance].rename(
+            m.param(Distance).rename(
                 set_transport_technologies="set_technologies",
                 set_edges="set_location",
             )

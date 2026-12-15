@@ -146,7 +146,6 @@ DOCS_WITH_FORMULATION = frozenset(
         "CostOpexYearlyTotal",
         "CostShedDemand",
         "CostTotal",
-        "FlowTransportLoss",
         "NetPresentCost",
         "StorageEnergyDiffusionLimitLocationConstraint",
         "StorageEnergyDiffusionLimitTotalConstraint",
