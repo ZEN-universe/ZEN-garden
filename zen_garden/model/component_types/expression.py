@@ -1,7 +1,6 @@
 """Generic linear-expression class for OptimizationModel."""
 
 from abc import ABC, abstractmethod
-from inspect import cleandoc
 from typing import TYPE_CHECKING, ClassVar, final
 
 import xarray as xr
@@ -47,8 +46,6 @@ class GenericExpression(GenericComponent, ABC):
         super().__init_subclass__(**kwargs)
         if cls.__dict__.get("_abstract_component", False):
             return
-        if "doc" not in cls.__dict__ and cls.get_expression.__doc__:
-            cls.doc = cleandoc(cls.get_expression.__doc__)
         for attribute in ("indices", "unit_category"):
             if attribute not in cls.__dict__:
                 raise TypeError(f"{cls.__name__} must define {attribute!r}")

@@ -1,13 +1,14 @@
-"""Constructor for elements.
+"""Build context for the components of one element type.
 
 One :class:`ModelConstructor` instance is created per element *type*, given the
 element class as a constructor argument. The element class is the single source
 of truth for the sets, parameters, variables, expressions and constraints of
 that type; they are read off it in :meth:`~ModelConstructor.__init__`.
+``ModelConstructionService`` builds the components in global order and passes
+the constructor of the owning type to each component's ``build``.
 Component-specific behavior is implemented by the
 set/parameter/variable/expression/constraint classes themselves, so no
-subclassing is needed. The optimization objective is a whole-model concern and
-is set by ``ModelConstructionService`` instead.
+subclassing is needed.
 """
 
 import logging
@@ -16,11 +17,7 @@ from typing import TYPE_CHECKING
 from zen_garden.model.component_types.constraint import GenericConstraint
 from zen_garden.model.component_types.expression import GenericExpression
 from zen_garden.model.component_types.parameter import GenericParameter
-from zen_garden.model.component_types.set import (
-    GenericDomainSet,
-    GenericRelationSet,
-    SetDeclaration,
-)
+from zen_garden.model.component_types.set import SetDeclaration
 from zen_garden.model.component_types.variable import GenericVariable
 from zen_garden.model.element import Element
 from zen_garden.service_container import ServiceContainer
@@ -37,7 +34,7 @@ logger = logging.getLogger(__name__)
 
 
 class ModelConstructor:
-    """Builds the model components (sets, parameters, variables, constraints).
+    """Build context of one element type, passed to the components' ``build``.
 
     There is one constructor instance per element *type*, whereas there is one
     :class:`~zen_garden.model.element.Element` instance per concrete element
@@ -110,63 +107,3 @@ class ModelConstructor:
         if self.always_construct:
             return True
         return bool(self.element_registry.all_names_of_elements(self.element_class))
-
-    def construct_sets(self):
-        """Construct this element type's domain sets followed by relations."""
-        logger.info(f"Constructing sets for {self.element_class.__name__}")
-        domains = [
-            declaration
-            for declaration in self.sets
-            if issubclass(declaration, GenericDomainSet)
-        ]
-        relations = [
-            declaration
-            for declaration in self.sets
-            if issubclass(declaration, GenericRelationSet)
-        ]
-        for model_set in GenericDomainSet.construction_order(
-            domains, ignore_missing=True
-        ):
-            model_set.build(self)
-        self.optimization_model.sets.validate_subsets()
-        for relation in GenericRelationSet.construction_order(
-            relations, ignore_missing=True
-        ):
-            relation.build(self)
-
-    def construct_params(self):
-        logger.info(f"Constructing parameters for {self.element_class.name}")
-
-        # Build in dependency order so that derived parameters (which read other
-        # already-registered model parameters in their build()) see their inputs.
-        # ignore_missing: cross-type dependencies (e.g. on "distance") are only
-        # relevant to the input-data pass and may not be in this list.
-        ordered = GenericParameter.construction_order(
-            self.parameters, ignore_missing=True
-        )
-        for parameter in ordered:
-            parameter.build(self)
-
-    def construct_vars(self):
-        """Constructs the Vars of this class."""
-        logger.info(f"Constructing variables for {self.element_class.__name__}")
-
-        for variable in GenericVariable.construction_order(
-            self.variables, ignore_missing=True
-        ):
-            variable.build(self)
-
-    def construct_expressions(self):
-        """Construct reusable linear expressions from parameters and variables."""
-        logger.info(f"Constructing expressions for {self.element_class.__name__}")
-        for expression in self.expressions:
-            expression.build(self)
-
-    def construct_constraints(self):
-        """Constructs the Constraints of this class."""
-        logger.info(f"Constructing constraints for {self.element_class.__name__}")
-
-        for constraint in GenericConstraint.construction_order(
-            self.constraints, ignore_missing=True
-        ):
-            constraint.build(self)

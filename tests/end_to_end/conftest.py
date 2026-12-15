@@ -5,9 +5,8 @@ Nothing happens unless the environment variable ``ZEN_FINGERPRINT_DIR`` is set.
 
 import os
 
-import pytest
-
 import fingerprint
+import pytest
 
 
 @pytest.fixture(autouse=True)
@@ -25,7 +24,9 @@ def _record_fingerprints(monkeypatch):
 
     def construct_and_record(self):
         construct_model(self)
-        fingerprint.record("model", fingerprint.model_fingerprint(self.optimization_model))
+        fingerprint.record(
+            "model", fingerprint.model_fingerprint(self.optimization_model)
+        )
 
     def solve_and_record(self, *args, **kwargs):
         solve(self, *args, **kwargs)
@@ -38,6 +39,8 @@ def _record_fingerprints(monkeypatch):
             },
         )
 
-    monkeypatch.setattr(ModelConstructionService, "construct_model", construct_and_record)
+    monkeypatch.setattr(
+        ModelConstructionService, "construct_model", construct_and_record
+    )
     monkeypatch.setattr(OptimizationStep, "solve", solve_and_record)
     yield

@@ -142,9 +142,7 @@ def model_fingerprint(optimization_model) -> dict[str, Any]:
         kind = (
             "binary"
             if variable.attrs.get("binary")
-            else "integer"
-            if variable.attrs.get("integer")
-            else "continuous"
+            else "integer" if variable.attrs.get("integer") else "continuous"
         )
         variables[name] = {"type": kind, "entries": _variable_entries(variable)}
     constraints = {
