@@ -7,6 +7,10 @@ from zen_garden.elements.energy_system.parameters.discount_rate import DiscountR
 from zen_garden.elements.energy_system.parameters.interval_between_years import (
     IntervalBetweenYears,
 )
+from zen_garden.elements.energy_system.sets.set_years import SetYears
+from zen_garden.elements.energy_system.sets.set_years_entire_horizon import (
+    SetYearsEntireHorizon,
+)
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -14,51 +18,31 @@ class DiscountedAnnualSystemCost(GenericExpression):
     """Apply intra-period economic discounting to annual system cost."""
 
     name = "discounted_annual_system_cost"
+    symbol = r"C^{\mathrm{ann,disc}}"
     unit_category = {"money": 1}
     indices = ("set_years",)
     dependencies = (CostTotal,)
+    formulation = (
+        r"\sym{cost_total} \sum_{i=0}^{d_{y}-1} \left(1 + \sym{discount_rate}\right)"
+        r"^{-\left(\sym{interval_between_years} \, (\idx{set_years} - y_{0})"
+        r" + i\right)}"
+        r" \quad \text{with } y_{0} = \min \set{set_years},\ d_{y} = 1"
+        r" \text{ if } \idx{set_years} = \max \set{set_years_entire_horizon}"
+        r" \text{, else } d_{y} = \sym{interval_between_years}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct apply intra-period economic discounting to annual system cost.
-
-        Summary:
-            Apply intra-period economic discounting to annual system cost.
-
-        Formulation:
-
-        .. math::
-
-            C^{total}_y\\sum_{i=0}^{d_y-1}(1+q)^{-[\\Delta y(y-y_0)+i]}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
-        years = model_constructor.model_schema.set_years
+    @staticmethod
+    def define(m):
+        years = m.sets[SetYears].members.tolist()
+        last_year_of_horizon = m.sets[SetYearsEntireHorizon][-1]
+        interval_between_years = m.param(IntervalBetweenYears)
+        discount_rate = m.param(DiscountRate)
         factor = pd.Series(index=years, dtype=float)
         for year in years:
-            interval = (
-                1
-                if year == model_constructor.model_schema.set_years_entire_horizon[-1]
-                else optimization_model.parameters[IntervalBetweenYears]
-            )
+            interval = 1 if year == last_year_of_horizon else interval_between_years
             factor[year] = sum(
-                (1 / (1 + optimization_model.parameters[DiscountRate]))
-                ** (
-                    optimization_model.parameters[IntervalBetweenYears]
-                    * (year - years[0])
-                    + intermediate_step
-                )
+                (1 / (1 + discount_rate))
+                ** (interval_between_years * (year - years[0]) + intermediate_step)
                 for intermediate_step in range(interval)
             )
-        return optimization_model.expressions[CostTotal] * factor
+        return m.expr(CostTotal) * factor

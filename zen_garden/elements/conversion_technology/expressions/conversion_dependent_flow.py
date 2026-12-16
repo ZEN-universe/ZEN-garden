@@ -14,9 +14,10 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class ConversionDependentFlow(GenericExpression):
-    """Select all configured dependent-carrier conversion flows."""
+    """Input or output flow of each dependent (non-reference) conversion carrier."""
 
     name = "conversion_dependent_flow"
+    symbol = r"F^{\mathrm{conv}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
         "set_conversion_technologies",
@@ -25,40 +26,18 @@ class ConversionDependentFlow(GenericExpression):
         "set_years",
         "set_representative_hours",
     )
+    formulation = (
+        r"\sym{flow_conversion_input} + \sym{flow_conversion_output}"
+        r" \quad \text{for } \idx{set_carriers} \neq c^{\mathrm{ref}}_{h}"
+        r" \text{ an input or output carrier of } \idx{set_conversion_technologies}"
+        r" \text{ (a missing flow counts as zero)}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct select all configured dependent-carrier conversion flows.
-
-        Summary:
-            Select all configured dependent-carrier conversion flows.
-
-        Formulation:
-
-        .. math::
-
-            \\{F^{in}_{h,c,n,y,r}:c \\in \\mathcal C_h^{dep} \\cap \\mathcal C_h^{in}\\}
-            \\cup\\{F^{out}_{h,c,n,y,r}:c \\in \\mathcal C_h^{dep} \\cap \\mathcal
-            C_h^{out}\\}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
-        input_flow = optimization_model.variables[FlowConversionInput]
-        output_flow = optimization_model.variables[FlowConversionOutput]
-        dependent_mask = optimization_model.sets.relation_mask(
-            RelationConversionTechnologyDependentCarrier
-        )
+    @staticmethod
+    def define(m):
+        input_flow = m.var(FlowConversionInput)
+        output_flow = m.var(FlowConversionOutput)
+        dependent_mask = m.relation(RelationConversionTechnologyDependentCarrier)
         input_mask = align_to(dependent_mask, input_flow, fill=False)
         output_mask = align_to(dependent_mask, output_flow, fill=False)
         return combine(input_flow.where(input_mask), 1 * output_flow.where(output_mask))

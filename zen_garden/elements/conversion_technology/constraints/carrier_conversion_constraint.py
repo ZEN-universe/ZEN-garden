@@ -22,40 +22,19 @@ class CarrierConversionConstraint(GenericConstraint):
         "set_years",
         "set_representative_hours",
     )
+    formulation = (
+        r"\sym{conversion_dependent_flow} ="
+        r" \sym{conversion_factor} \, \sym{conversion_reference_flow}"
+    )
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        """Construct couple dependent-carrier flows to conversion reference flow.
-
-        Summary:
-            Couple dependent-carrier flows to conversion reference flow.
-
-        Formulation:
-
-        .. math::
-
-            F^{dep}_{h,c,n,y,r}=\\phi_{h,c,n,y,r}F^{ref}_{h,n,y,r}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Constraint over its declared model indices.
-        """
-        model = model_constructor.optimization_model
-        dependent_flow = model.expressions[ConversionDependentFlow]
-        conversion_factor = align_to(model.parameters[ConversionFactor], dependent_flow)
-        reference_flow = model.expressions[ConversionReferenceFlow].broadcast_like(
+    @staticmethod
+    def define(m):
+        dependent_flow = m.expr(ConversionDependentFlow)
+        conversion_factor = align_to(m.param(ConversionFactor), dependent_flow)
+        reference_flow = m.expr(ConversionReferenceFlow).broadcast_like(
             conversion_factor
         )
         converted_reference_flow = normalize_constant(
             -conversion_factor * reference_flow
         )
-        lhs = combine(dependent_flow, converted_reference_flow)
-        return lhs == 0
+        return combine(dependent_flow, converted_reference_flow) == 0

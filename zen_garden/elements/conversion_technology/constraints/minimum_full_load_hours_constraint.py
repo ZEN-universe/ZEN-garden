@@ -13,17 +13,13 @@ from zen_garden.elements.energy_system.parameters.modeled_year_hours import (
 from zen_garden.elements.energy_system.parameters.weight_representative_hours import (
     WeightRepresentativeHours,
 )
-from zen_garden.elements.energy_system.sets.set_nodes import SetNodes
 from zen_garden.elements.technology.masks import PowerCapacityYearMask
-from zen_garden.elements.technology.sets.set_conversion_technologies import (
-    SetConversionTechnologies,
-)
 from zen_garden.elements.technology.variables.capacity import Capacity
 from zen_garden.model.component_types.constraint import GenericConstraint
 
 
 class MinimumFullLoadHoursConstraint(GenericConstraint):
-    """Minimum Full Load Hours."""
+    """Require a minimum number of full-load hours of each conversion technology."""
 
     name = "constraint_minimum_full_load_hours"
     indices = (
@@ -32,92 +28,27 @@ class MinimumFullLoadHoursConstraint(GenericConstraint):
         "set_years",
     )
     masks = (PowerCapacityYearMask,)
+    formulation = (
+        r"\sum_{\idx{set_representative_hours} \in \set{set_representative_hours}}"
+        r" \sym{weight_representative_hours} \, \sym{conversion_reference_flow}"
+        r" \ge \sym{min_full_load_hours_fraction} \, \sym{modeled_year_hours}"
+        r" \, \sym[h,n,y]{capacity}"
+        r" \quad \text{if } \sym{min_full_load_hours_fraction} \neq 0"
+    )
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        """Summary:
-        Sets minimum full load hours for each unit.
-
-        This constraint requires that a minimum number of full_load_hours be met
-        over the course of year. Full load hours are the amount of hours that
-        a conversion technology would need to run at full capacity in order
-        to produce an output equivalent to its yearly total. The constraint can
-        be used to require a conversion technology to always operate at
-        baseload capacity. This can be helpful for technologies where ramping
-        is not possible or economical for reasons not captured by the model.
-
-        Formulation:
-
-        .. math::
-            \\sum_{t\\in\\mathcal{T}_y} \\Delta t_t F^{\\mathrm{ref}}_{h,n,t} \\geq
-            T^\\mathrm{unaggregated}_y
-            \\underline{\\pi}_{h,n,y} K_{h,n,y}
-            \\qquad \\forall h,n,y
-
-        Notation:
-
-        :math:`T^\\mathrm{unaggregated}_y` is the number of unaggregated hours per
-        year configured in ``system.json``. The duration weights :math:`\\Delta t_t`
-        convert representative operational flows into annual production.
-
-        - :math:`\\underline{\\pi}_{h,n,y}`: minimum number of full load hours,
-          expressed as a fraction of the unaggregated time steps per year. Takes
-          separate values for each technology :math:`h` at node :math:`n` and
-          planning period :math:`y`
-
-        - :math:`K_{h,n,y}`: installed capacity of the technology :math:`h` at
-          node :math:`n` in planning period :math:`y`
-
-        - :math:`F^{\\mathrm{ref}}_{h,n,t}`: reference carrier flow of the technology
-          :math:`h` at node :math:`n` in time step :math:`t` in planning
-          period :math:`y`
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Constraint over its declared model indices.
-        """
-        # get dimensions
-        techs = model_constructor.optimization_model.sets[SetConversionTechnologies]
-        nodes = model_constructor.optimization_model.sets[SetNodes]
-        # define mask
-        min_full_load_hours_fraction = model_constructor.optimization_model.parameters[
-            MinFullLoadHoursFraction
-        ]
+    @staticmethod
+    def define(m):
+        # The fraction is relative to the hours of the modeled year; the
+        # constraint is built only where the fraction is non-zero.
+        fraction = m.param(MinFullLoadHoursFraction)
         mask = xr.DataArray(
-            ~np.isclose(min_full_load_hours_fraction, 0),
-            dims=min_full_load_hours_fraction.dims,
-            coords=min_full_load_hours_fraction.coords,
+            ~np.isclose(fraction, 0), dims=fraction.dims, coords=fraction.coords
         )
-        # create constraint
         term_capacity = (
-            min_full_load_hours_fraction
-            * model_constructor.optimization_model.parameters[ModeledYearHours]
-            * model_constructor.optimization_model.variables[Capacity]
-            .sel(
-                {
-                    "set_technologies": techs,
-                    "set_location": nodes,
-                }
-            )
-            .rename(
-                {
-                    "set_technologies": "set_conversion_technologies",
-                    "set_location": "set_nodes",
-                }
-            )
+            fraction * m.param(ModeledYearHours) * m.var(Capacity, restrict=True)
         )
-        weights = model_constructor.optimization_model.parameters[
-            WeightRepresentativeHours
-        ]
         term_annual_production = (
-            model_constructor.optimization_model.expressions[ConversionReferenceFlow]
-            * weights
+            m.expr(ConversionReferenceFlow) * m.param(WeightRepresentativeHours)
         ).sum("set_representative_hours")
-
         lhs = term_annual_production.where(mask) - term_capacity.where(mask)
-        rhs = 0
-        constraints = lhs >= rhs
-
-        return constraints
+        return lhs >= 0

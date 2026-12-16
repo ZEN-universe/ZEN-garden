@@ -14,13 +14,16 @@ calculations are documented separately in :ref:`api_reference.expressions`.
 
    Important notes on the development and maintenance of this formulation:
 
-   * Constraint ``get_constraint`` docstrings are the source of truth for equations and
-     implementation-specific conditions. They expand reused expressions into variables
-     and parameters. Each constraint is rendered under its declared name using only the
-     summary and formulation sections. Do not write constraint equations into this file.
-     If an equation changes, its docstring should be updated in the same change.
-   * Objective formulas come from the selected expression's declarative ``doc`` field.
-     Update that field when an objective expression changes.
+   * The ``formulation`` attribute of each constraint and expression is the source
+     of truth for equations and implementation-specific conditions. It is rendered
+     with the ``component_formulation`` directive under the component's declared
+     name and one-line ``doc``; symbols, subscripts and the domain are generated
+     from the referenced components. Do not write equations into this file. If an
+     equation changes, update the ``formulation`` in the same change (a build-time
+     check requires it to reference exactly the components that ``define(m)``
+     reads).
+   * Objectives are rendered the same way from the ``formulation`` of the selected
+     expression.
    * :ref:`notation.notation` is the source of truth for sets, parameters,
      variables, symbols, time-step types, descriptions, and units. If a
      symbol or component description changes, its entry in the notation tables
@@ -37,8 +40,7 @@ Total discounted system cost
 The default ``total_cost`` objective minimizes the complete discounted system
 cost over all modeled years.
 
-.. component_documentation:: zen_garden.elements.energy_system.expressions.TotalCost
-   :include-summary:
+.. component_formulation:: zen_garden.elements.energy_system.expressions.TotalCost
 
 Total carbon emissions
 ^^^^^^^^^^^^^^^^^^^^^^
@@ -46,8 +48,7 @@ Total carbon emissions
 The previously supported emissions objective, ``total_carbon_emissions``,
 selects cumulative emissions at the final modeled year.
 
-.. component_documentation:: zen_garden.elements.energy_system.expressions.TotalCarbonEmissions
-   :include-summary:
+.. component_formulation:: zen_garden.elements.energy_system.expressions.TotalCarbonEmissions
 
 Other objectives
 ^^^^^^^^^^^^^^^^
@@ -100,13 +101,13 @@ The parameter and variable definitions used by these constraints are provided
 in :ref:`notation.notation`. The emissions calculations used by the limits are
 documented in :ref:`api_reference.expressions`.
 
-.. docstring_method:: zen_garden.elements.energy_system.constraints.CarbonEmissionsAnnualLimitConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.energy_system.constraints.CarbonEmissionsAnnualLimitConstraint
 
-.. docstring_method:: zen_garden.elements.energy_system.constraints.CarbonEmissionsAnnualOvershootConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.energy_system.constraints.CarbonEmissionsAnnualOvershootConstraint
 
-.. docstring_method:: zen_garden.elements.energy_system.constraints.CarbonEmissionsBudgetConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.energy_system.constraints.CarbonEmissionsBudgetConstraint
 
-.. docstring_method:: zen_garden.elements.energy_system.constraints.CarbonEmissionsBudgetOvershootConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.energy_system.constraints.CarbonEmissionsBudgetOvershootConstraint
 
 
 Operational technology constraints
@@ -115,13 +116,13 @@ Operational technology constraints
 Conversion, storage, transport, and retrofit technology notation is defined in
 the corresponding sections of :ref:`notation.notation`.
 
-.. docstring_method:: zen_garden.elements.conversion_technology.constraints.CapacityFactorConversionConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.conversion_technology.constraints.CapacityFactorConversionConstraint
 
-.. docstring_method:: zen_garden.elements.conversion_technology.constraints.CarrierConversionConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.conversion_technology.constraints.CarrierConversionConstraint
 
 This constraint is currently available only for conversion technologies.
 
-.. docstring_method:: zen_garden.elements.conversion_technology.constraints.MinimumFullLoadHoursConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.conversion_technology.constraints.MinimumFullLoadHoursConstraint
 
 .. docstring_method:: zen_garden.elements.storage_technology.constraints.CapacityFactorStorageConstraint.get_constraint
 

@@ -25,38 +25,18 @@ class ConversionReferenceFlow(GenericExpression):
         "set_years",
         "set_representative_hours",
     )
+    formulation = (
+        r"\sym[h,c^{\mathrm{ref}}_{h},n,y,r]{flow_conversion_input}"
+        r" + \sym[h,c^{\mathrm{ref}}_{h},n,y,r]{flow_conversion_output}"
+        r" \quad \text{with } c^{\mathrm{ref}}_{h} \text{ the reference carrier of } h"
+        r" \text{ (a missing flow counts as zero)}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct the model component.
-
-        Summary:
-            Select each conversion technology's configured reference-carrier flow.
-
-        Formulation:
-
-        .. math::
-
-             \\sum_{c \\in \\mathcal C_h^{ref} \\cap \\mathcal
-            C_h^{in}}F^{in}_{h,c,n,y,r} + \\sum_{c \\in \\mathcal C_h^{ref} \\cap
-            \\mathcal C_h^{out}}F^{out}_{h,c,n,y,r}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
-        input_flow = optimization_model.variables[FlowConversionInput]
-        output_flow = optimization_model.variables[FlowConversionOutput]
-        reference_mask = optimization_model.sets.relation_mask(
+    @staticmethod
+    def define(m):
+        input_flow = m.var(FlowConversionInput)
+        output_flow = m.var(FlowConversionOutput)
+        reference_mask = m.relation(
             RelationTechnologyReferenceCarrier,
             dimensions=("set_conversion_technologies", "set_carriers"),
         )

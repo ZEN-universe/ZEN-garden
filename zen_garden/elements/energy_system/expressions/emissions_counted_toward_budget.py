@@ -11,6 +11,10 @@ from zen_garden.elements.energy_system.expressions.carbon_emissions_cumulative i
 from zen_garden.elements.energy_system.parameters.interval_between_years import (
     IntervalBetweenYears,
 )
+from zen_garden.elements.energy_system.sets.set_years import SetYears
+from zen_garden.elements.energy_system.sets.set_years_entire_horizon import (
+    SetYearsEntireHorizon,
+)
 from zen_garden.elements.energy_system.variables.carbon_emissions_budget_overshoot import (  # noqa: E501
     CarbonEmissionsBudgetOvershoot,
 )
@@ -21,48 +25,32 @@ class EmissionsCountedTowardBudget(GenericExpression):
     """Combine cumulative, annual, and budget-overshoot emissions."""
 
     name = "emissions_counted_toward_budget"
+    symbol = r"M^{\mathrm{bud}}"
     unit_category = {"emissions": 1}
     indices = ("set_years",)
     dependencies = (CarbonEmissionsCumulative, CarbonEmissionsAnnual)
+    formulation = (
+        r"\sym{carbon_emissions_cumulative} - \sym{carbon_emissions_budget_overshoot}"
+        r" + \mathbb{1}_{\idx{set_years} \neq \max \set{set_years_entire_horizon}}"
+        r" \left(\sym{interval_between_years} - 1\right)"
+        r" \sym{carbon_emissions_annual}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct combine cumulative, annual, and budget-overshoot emissions.
-
-        Summary:
-            Combine cumulative, annual, and budget-overshoot emissions.
-
-        Formulation:
-
-        .. math::
-
-            E^{cum}_y-E^{budget+}_y+\\mathbb1_{y\\ne y^{last}}E^{annual}_y(\\Delta y-1)
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
-        years = model_constructor.model_schema.set_years
+    @staticmethod
+    def define(m):
+        # The cumulative emissions count one year of the current period; the
+        # remaining years of the period are extrapolated, except in the last
+        # year of the horizon.
+        years = m.sets[SetYears].members.tolist()
+        last_year_of_horizon = m.sets[SetYearsEntireHorizon][-1]
         not_last_year = xr.DataArray(
-            [
-                year != model_constructor.model_schema.set_years_entire_horizon[-1]
-                for year in years
-            ],
+            [year != last_year_of_horizon for year in years],
             coords={"set_years": years},
             dims="set_years",
         )
         return (
-            optimization_model.expressions[CarbonEmissionsCumulative]
-            - optimization_model.variables[CarbonEmissionsBudgetOvershoot]
-            + optimization_model.expressions[CarbonEmissionsAnnual].where(not_last_year)
-            * (optimization_model.parameters[IntervalBetweenYears] - 1)
+            m.expr(CarbonEmissionsCumulative)
+            - m.var(CarbonEmissionsBudgetOvershoot)
+            + m.expr(CarbonEmissionsAnnual).where(not_last_year)
+            * (m.param(IntervalBetweenYears) - 1)
         )

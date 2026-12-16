@@ -14,6 +14,7 @@ from zen_garden.elements.energy_system.parameters.price_carbon_emissions_annual_
 from zen_garden.elements.energy_system.parameters.price_carbon_emissions_budget_overshoot import (  # noqa: E501
     PriceCarbonEmissionsBudgetOvershoot,
 )
+from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.energy_system.variables.carbon_emissions_annual_overshoot import (  # noqa: E501
     CarbonEmissionsAnnualOvershoot,
 )
@@ -27,61 +28,33 @@ class AnnualCarbonCost(GenericExpression):
     """Combine emissions prices and configured overshoot penalties."""
 
     name = "annual_carbon_cost"
+    symbol = r"C^{\mathrm{CO_2}}"
     unit_category = {"money": 1}
     indices = ("set_years",)
     dependencies = (CarbonEmissionsAnnual,)
+    formulation = (
+        r"\sym{price_carbon_emissions} \, \sym{carbon_emissions_annual}"
+        r" + \mathbb{1}_{\idx{set_years} = \max \set{set_years}}"
+        r" \, \sym{price_carbon_emissions_budget_overshoot}"
+        r" \, \sym{carbon_emissions_budget_overshoot}"
+        r" + \sym{price_carbon_emissions_annual_overshoot}"
+        r" \, \sym{carbon_emissions_annual_overshoot}"
+        r" \quad \text{(an overshoot term is omitted if its price is infinite)}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct combine emissions prices and configured overshoot penalties.
-
-        Summary:
-            Combine emissions prices and configured overshoot penalties.
-
-        Formulation:
-
-        .. math::
-
-            E^{annual}_yp^{CO2}_y +\\mathbb1_{y =y^{last}}E^{budget +}p^{budget +}
-            +E^{annual +}_yp^{annual +}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
-        expression = (
-            optimization_model.expressions[CarbonEmissionsAnnual]
-            * optimization_model.parameters[PriceCarbonEmissions]
-        )
-        budget_price = optimization_model.parameters[
-            PriceCarbonEmissionsBudgetOvershoot
-        ]
+    @staticmethod
+    def define(m):
+        # Read both overshoot variables in every case; each penalty term is
+        # added only if its price is finite.
+        budget_overshoot = m.var(CarbonEmissionsBudgetOvershoot)
+        annual_overshoot = m.var(CarbonEmissionsAnnualOvershoot)
+        budget_price = m.param(PriceCarbonEmissionsBudgetOvershoot)
+        annual_price = m.param(PriceCarbonEmissionsAnnualOvershoot)
+        expression = m.expr(CarbonEmissionsAnnual) * m.param(PriceCarbonEmissions)
         if budget_price != np.inf:
-            last_year = [
-                year == model_constructor.model_schema.set_years[-1]
-                for year in model_constructor.model_schema.set_years
-            ]
-            expression += (
-                optimization_model.variables[CarbonEmissionsBudgetOvershoot].where(
-                    last_year
-                )
-                * budget_price.item()
-            )
-        annual_price = optimization_model.parameters[
-            PriceCarbonEmissionsAnnualOvershoot
-        ]
+            years = m.sets[SetYears].members.tolist()
+            last_year = [year == years[-1] for year in years]
+            expression += budget_overshoot.where(last_year) * budget_price.item()
         if annual_price != np.inf:
-            expression += (
-                optimization_model.variables[CarbonEmissionsAnnualOvershoot]
-                * annual_price.item()
-            )
+            expression += annual_overshoot * annual_price.item()
         return expression

@@ -82,6 +82,7 @@ ABBREVIATIONS: Mapping[str, str] = {
     "E": "energy capacity of storage",
     "EP": "energy-to-power ratio",
     "FLH": "full-load hours",
+    "NPC": "net present cost",
 }
 
 _SUPERSCRIPT = re.compile(r"\^\{(?P<body>(?:[^{}]|\{[^{}]*\})*)\}")

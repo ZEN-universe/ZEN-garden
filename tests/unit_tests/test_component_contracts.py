@@ -125,10 +125,6 @@ DOCS_WITH_FORMULATION = frozenset(
     {
         "CapacityPrevious",
         "CapacityPreviousEnergy",
-        "CarbonEmissionsAnnual",
-        "CarbonEmissionsAnnualLimitConstraint",
-        "CarbonEmissionsBudgetConstraint",
-        "CarbonEmissionsCumulative",
         "CarbonEmissionsTechnology",
         "CarbonEmissionsTechnologyTotal",
         "CostCapexOvernight",
@@ -136,18 +132,13 @@ DOCS_WITH_FORMULATION = frozenset(
         "CostCapexYearly",
         "CostCapexYearlyEnergy",
         "CostCapexYearlyTotal",
-        "CostCarbonEmissionsTotal",
         "CostOpexVariable",
         "CostOpexYearly",
         "CostOpexYearlyTotal",
-        "CostTotal",
-        "NetPresentCost",
         "StorageEnergyDiffusionLimitLocationConstraint",
         "StorageEnergyDiffusionLimitTotalConstraint",
         "StorageEnergyLifetimePreviousConstraint",
         "TechnologyLifetimePreviousConstraint",
-        "TotalCarbonEmissions",
-        "TotalCost",
     }
 )
 

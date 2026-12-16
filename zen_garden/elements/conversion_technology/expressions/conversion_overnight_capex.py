@@ -17,52 +17,26 @@ class ConversionOvernightCapex(GenericExpression):
     """Multiply conversion power additions by their specific CAPEX."""
 
     name = "conversion_overnight_capex"
+    symbol = r"I^{\mathrm{conv}}"
     unit_category = {"money": 1}
     indices = ("set_technologies", "set_location", "set_years")
+    formulation = (
+        r"\sym[h,p,y]{capex_specific_conversion} \, \sym{capacity_addition}"
+        r" \quad \text{if } h \in \set{set_conversion_technologies},\ "
+        r"p \in \set{set_nodes}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct multiply conversion power additions by their specific capex.
-
-        Summary:
-            Multiply conversion power additions by their specific CAPEX.
-
-        Formulation:
-
-        .. math::
-
-            k^{capex,conv}_{h,n,y}\\Delta K_{h,power,n,y}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        model = model_constructor.optimization_model
-        technologies = model.sets[SetConversionTechnologies]
-        nodes = model.sets[SetNodes]
-        addition = model.variables[CapacityAddition].sel(
-            set_technologies=technologies,
-            set_location=nodes,
+    @staticmethod
+    def define(m):
+        addition = m.var(CapacityAddition).sel(
+            set_technologies=m.sets[SetConversionTechnologies],
+            set_location=m.sets[SetNodes],
         )
         specific = (
-            model.parameters[CapexSpecificConversion]
+            m.param(CapexSpecificConversion)
             .rename(
-                {
-                    old: new
-                    for old, new in zip(
-                        model.parameters[CapexSpecificConversion].dims,
-                        ["set_technologies", "set_location", "set_years"],
-                        strict=False,
-                    )
-                }
+                set_conversion_technologies="set_technologies",
+                set_nodes="set_location",
             )
             .broadcast_like(addition.lower)
         )
