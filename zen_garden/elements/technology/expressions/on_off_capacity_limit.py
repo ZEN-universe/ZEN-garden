@@ -2,6 +2,9 @@
 
 import numpy as np
 
+from zen_garden.elements.technology.sets.set_on_off_technologies import (
+    SetOnOffTechnologies,
+)
 from zen_garden.elements.technology.variables.capacity import Capacity
 from zen_garden.elements.technology.variables.tech_on_var import TechOnVar
 from zen_garden.model.component_types.expression import GenericExpression
@@ -21,8 +24,8 @@ class OnOffCapacityLimit(GenericExpression):
 
     @classmethod
     def should_construct(cls, model_constructor):
-        technologies = model_constructor.optimization_model.sets.on_off_technologies()
-        return len(technologies) > 0
+        sets = model_constructor.optimization_model.sets
+        return bool(sets[SetOnOffTechnologies])
 
     @staticmethod
     def define(m):

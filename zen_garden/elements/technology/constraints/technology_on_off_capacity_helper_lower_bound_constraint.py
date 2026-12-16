@@ -1,6 +1,9 @@
 from zen_garden.elements.technology.expressions.on_off_capacity_limit import (
     OnOffCapacityLimit,
 )
+from zen_garden.elements.technology.sets.set_on_off_technologies import (
+    SetOnOffTechnologies,
+)
 from zen_garden.elements.technology.variables.capacity import Capacity
 from zen_garden.elements.technology.variables.capacity_on_off_helper_var import (
     CapacityOnOffHelperVar,
@@ -27,8 +30,8 @@ class TechnologyOnOffCapacityHelperLowerBoundConstraint(GenericConstraint):
 
     @classmethod
     def should_construct(cls, model_constructor):
-        technologies = model_constructor.optimization_model.sets.on_off_technologies()
-        return bool(technologies)
+        sets = model_constructor.optimization_model.sets
+        return bool(sets[SetOnOffTechnologies])
 
     @staticmethod
     def define(m):

@@ -12,6 +12,9 @@ from zen_garden.elements.technology.sets.relation_technology_existing_capacity i
 from zen_garden.elements.technology.sets.set_existing_capacity_ids import (
     SetExistingCapacityIds,
 )
+from zen_garden.elements.technology.sets.set_on_off_technologies import (
+    SetOnOffTechnologies,
+)
 
 
 def on_off_capacity_upper_bound(m, *, existing, addition_max, limit):
@@ -34,7 +37,12 @@ def on_off_capacity_upper_bound(m, *, existing, addition_max, limit):
         technology of the variable has on/off operation.
     """
     technology_set = m.component.indices[0]
-    on_off = list(m.sets.on_off_technologies(technology_set))
+    on_off_technologies = set(m.sets[SetOnOffTechnologies])
+    on_off = [
+        technology
+        for technology in m.sets[technology_set]
+        if technology in on_off_technologies
+    ]
     if not on_off:
         return None
     technologies = {technology_set: on_off}

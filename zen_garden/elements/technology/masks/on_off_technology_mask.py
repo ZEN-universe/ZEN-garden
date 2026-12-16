@@ -1,5 +1,8 @@
 """Mask for technologies configured for on/off operation."""
 
+from zen_garden.elements.technology.sets.set_on_off_technologies import (
+    SetOnOffTechnologies,
+)
 from zen_garden.model.component_types.mask import GenericMask
 
 
@@ -25,8 +28,7 @@ class OnOffTechnologyMask(GenericMask):
                 "set_representative_hours",
             ]
         )
-        technologies = sets.on_off_technologies()
         technology_mask = resolved.structural_mask.coords["set_technologies"].isin(
-            list(technologies)
+            list(sets[SetOnOffTechnologies])
         )
         return resolved.structural_mask & technology_mask

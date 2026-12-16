@@ -4,6 +4,9 @@ from zen_garden.elements.technology.masks import (
     OnOffTechnologyMask,
     PowerOperationMask,
 )
+from zen_garden.elements.technology.sets.set_on_off_technologies import (
+    SetOnOffTechnologies,
+)
 from zen_garden.model.component_types.variable import GenericVariable, VariableType
 
 
@@ -29,5 +32,5 @@ class TechOnVar(GenericVariable):
 
     @classmethod
     def should_construct(cls, model_constructor):
-        technologies = model_constructor.optimization_model.sets.on_off_technologies()
-        return len(technologies) > 0
+        sets = model_constructor.optimization_model.sets
+        return bool(sets[SetOnOffTechnologies])

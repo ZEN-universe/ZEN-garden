@@ -123,7 +123,7 @@ class DuplicateRelation(GenericRelationSet):
 
 def make_registry() -> SetRegistry:
     """Return an isolated canonical set registry for unit tests."""
-    return SetRegistry(MagicMock(), MagicMock())
+    return SetRegistry(MagicMock())
 
 
 def make_constructor(registry: SetRegistry, declarations):

@@ -27,7 +27,7 @@ class _Lookup(dict):
 
 
 def _sets() -> SetRegistry:
-    sets = SetRegistry(MagicMock(), MagicMock())
+    sets = SetRegistry(MagicMock())
     sets.add_domain(DomainSet("set_technologies", ["boiler", "battery", "tank"]))
     sets.add_domain(DomainSet("set_storage_technologies", ["battery", "tank"]))
     sets.add_domain(DomainSet("set_cold_storages", ["tank"]))

@@ -6,6 +6,9 @@ from zen_garden.elements.conversion_technology.expressions.conversion_reference_
 from zen_garden.elements.storage_technology.expressions.storage_throughput import (
     StorageThroughput,
 )
+from zen_garden.elements.technology.sets.set_on_off_technologies import (
+    SetOnOffTechnologies,
+)
 from zen_garden.elements.transport_technology.variables.flow_transport import (
     FlowTransport,
 )
@@ -36,8 +39,8 @@ class TechnologyActivity(GenericExpression):
 
     @classmethod
     def should_construct(cls, model_constructor):
-        technologies = model_constructor.optimization_model.sets.on_off_technologies()
-        return bool(technologies)
+        sets = model_constructor.optimization_model.sets
+        return bool(sets[SetOnOffTechnologies])
 
     @staticmethod
     def define(m):

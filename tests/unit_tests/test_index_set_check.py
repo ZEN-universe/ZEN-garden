@@ -56,7 +56,7 @@ class _ExpressionSwitchedOff(GenericExpression):
 
 
 def _model_constructor():
-    sets = SetRegistry(MagicMock(), MagicMock())
+    sets = SetRegistry(MagicMock())
     sets.add_domain(DomainSet("set_test_full", ["a", "b"]))
     sets.add_domain(DomainSet("set_test_empty", []))
     expressions = ExpressionRegistry()

@@ -10,6 +10,7 @@ from .relation_technology_reference_carrier import (
 )
 from .set_conversion_technologies import SetConversionTechnologies
 from .set_existing_capacity_ids import SetExistingCapacityIds
+from .set_on_off_technologies import SetOnOffTechnologies
 from .set_retrofitting_technologies import SetRetrofittingTechnologies
 from .set_storage_technologies import SetStorageTechnologies
 from .set_transport_technologies import SetTransportTechnologies
@@ -19,6 +20,7 @@ TECHNOLOGY_SETS: list[SetDeclaration] = [
     SetRetrofittingTechnologies,
     SetTransportTechnologies,
     SetStorageTechnologies,
+    SetOnOffTechnologies,
     SetExistingCapacityIds,
     RelationTechnologyExistingCapacity,
     RelationTechnologyReferenceCarrier,
@@ -33,6 +35,7 @@ __all__ = [
     "RelationTechnologyReferenceCarrier",
     "SetConversionTechnologies",
     "SetExistingCapacityIds",
+    "SetOnOffTechnologies",
     "SetRetrofittingTechnologies",
     "SetStorageTechnologies",
     "SetTransportTechnologies",

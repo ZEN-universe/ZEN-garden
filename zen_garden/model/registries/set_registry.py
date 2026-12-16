@@ -19,7 +19,6 @@ from zen_garden.model.registries.set import DomainSet, RelationSet, ResolvedInde
 if TYPE_CHECKING:
     from linopy import Model as LinopyModel
 
-    from zen_garden.model.element_registry import ElementRegistry
     from zen_garden.model.schema import ModelSchema
 
 logger = logging.getLogger(__name__)
@@ -55,14 +54,9 @@ def _coordinate_array(values: Sequence[Any] | pd.Index) -> np.ndarray:
 class SetRegistry(Registry):
     """Store domains, sparse relations, and their xarray coordinates."""
 
-    def __init__(
-        self,
-        model_schema: "ModelSchema",
-        element_registry: "ElementRegistry",
-    ):
+    def __init__(self, model_schema: "ModelSchema"):
         super().__init__()
         self.model_schema = model_schema
-        self.element_registry = element_registry
         self.sets: dict[str, DomainSet] = {}
         self.relations: dict[str, RelationSet] = {}
         self.relation_docs: dict[str, str] = {}
@@ -573,28 +567,6 @@ class SetRegistry(Registry):
                 f"{example['_i'].values[:3].tolist()} (and maybe more)"
             )
         return xr.where(mask, aligned, full)
-
-    def on_off_technologies(self, domain: SetKey = "set_technologies") -> DomainSet:
-        """Return technologies for which on/off operation must be modeled."""
-        domain_name = set_name(domain)
-        return DomainSet(
-            domain_name,
-            (
-                technology
-                for technology in self.sets[domain_name]
-                if self._check_on_off_modeled(str(technology))
-            ),
-        )
-
-    def _check_on_off_modeled(self, technology: str) -> bool:
-        """Return whether a technology needs explicit on/off behavior."""
-        element = self.element_registry.get_element_by_name(technology)
-        if element is None:
-            raise KeyError(f"Technology {technology!r} is not registered")
-        if not hasattr(element, "min_load"):
-            raise AttributeError(f"Technology {technology!r} has no min_load")
-        unique_min_load = list(set(element.min_load.values))
-        return not (len(unique_min_load) == 1 and unique_min_load[0] == 0)
 
     def __getitem__(self, name: SetKey) -> DomainSet:
         """Return a canonical domain by name or declarative set/index class."""

@@ -27,7 +27,7 @@ SNAPSHOT = Path(__file__).parent / "snapshots" / "applied_relations.json"
 
 def _declared_registry(components) -> SetRegistry:
     """Return a set registry with every declared set and relation, without data."""
-    registry = SetRegistry(MagicMock(), MagicMock())
+    registry = SetRegistry(MagicMock())
     for component in components:
         if issubclass(component, GenericDomainSet):
             registry.add_domain(DomainSet(component.name, []))
