@@ -297,11 +297,11 @@ class DocstringMethod(DocstringDirective):
                 owner = obj
                 obj = getattr(obj, attr)
 
-            # ``get_constraint`` is a classmethod, ``define`` a staticmethod;
-            # both belong to the constraint class they are looked up on.
+            # ``define`` is a staticmethod of the constraint class it is
+            # looked up on.
             is_constraint = (
                 isinstance(owner, type)
-                and obj_path[-1] in ("get_constraint", "define")
+                and obj_path[-1] == "define"
                 and isinstance(getattr(owner, "name", None), str)
             )
             if is_constraint:
@@ -409,9 +409,10 @@ class ComponentFormulation(SphinxDirective):
 
     The formulation is resolved with ``zen_garden.model.notation`` (symbols and
     subscripts generated from the components, domain clause appended) and
-    shown as a numbered equation under the component's ``doc``::
+    shown as a numbered equation under the component's ``doc``. The argument
+    is the import path of the component class::
 
-        .. component_formulation:: zen_garden.elements.storage_technology.constraints.StorageLevelMaxConstraint
+        .. component_formulation:: zen_garden.elements.carrier.expressions.CostCarrier
     """
 
     required_arguments = 1

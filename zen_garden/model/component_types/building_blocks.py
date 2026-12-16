@@ -209,22 +209,17 @@ class HasUnit:
 class HasSymbol:
     """Declare the LaTeX symbol of a component.
 
-    ``symbol`` is a non-empty string. It is required in the class body unless
-    the ``Generic*`` class sets ``_symbol_required = False`` (expressions, until
-    all of them have a symbol).
+    ``symbol`` is a non-empty string, required in the class body.
     """
 
     symbol: ClassVar[str]
-    _symbol_required: ClassVar[bool] = True
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
         if is_abstract_component(cls):
             return
         if "symbol" not in cls.__dict__:
-            if cls._symbol_required:
-                raise TypeError(f"{cls.__name__} must define 'symbol'")
-            return
+            raise TypeError(f"{cls.__name__} must define 'symbol'")
         symbol = cls.__dict__["symbol"]
         if not isinstance(symbol, str) or not symbol.strip():
             raise TypeError(f"{cls.__name__}.symbol must be a non-empty string")
@@ -275,17 +270,12 @@ class HasSetNotation:
 
 
 class HasDefine:
-    """Declare the formulation hook: ``define(m)`` or the legacy hook.
+    """Declare the formulation hook ``define(m)``.
 
     ``define`` is a ``@staticmethod`` that receives the model view ``m``
-    (:mod:`zen_garden.model.model_view`). Until every component is migrated,
-    a component may instead implement the legacy hook named by the
-    ``Generic*`` class in ``_legacy_hook`` (e.g. ``get_constraint``), which
-    receives the model constructor. A concrete component implements exactly
-    one of the two.
+    (:mod:`zen_garden.model.model_view`) and returns the component's value.
+    Every concrete component defines it, in its own body or in a base class.
     """
-
-    _legacy_hook: ClassVar[str]
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
@@ -294,18 +284,10 @@ class HasDefine:
         owner = next(
             (klass for klass in cls.__mro__ if "define" in klass.__dict__), None
         )
-        has_define = owner is not None
-        if has_define and not isinstance(owner.__dict__["define"], staticmethod):
-            raise TypeError(f"{cls.__name__}.define must be a @staticmethod")
-        legacy = getattr(cls, cls._legacy_hook)
-        has_legacy = not getattr(legacy, "__isabstractmethod__", False)
-        if has_define and has_legacy:
-            raise TypeError(
-                f"{cls.__name__} must define either define(m) or "
-                f"{cls._legacy_hook}(), not both"
-            )
-        if not has_define and not has_legacy:
+        if owner is None:
             raise TypeError(f"{cls.__name__} must define define(m)")
+        if not isinstance(owner.__dict__["define"], staticmethod):
+            raise TypeError(f"{cls.__name__}.define must be a @staticmethod")
 
 
 class HasFormulation:
@@ -314,22 +296,21 @@ class HasFormulation:
     ``formulation`` is a raw LaTeX string that references components with the
     placeholders of :mod:`zen_garden.model.notation` (``\\sym{capacity}``).
     Only the mathematical core is written: the domain clause, and for
-    expressions the defined symbol, are generated. When a component has both
-    ``define(m)`` and ``formulation``, the components read in code and the
-    components referenced in the formulation must match (checked in
-    ``build``).
+    expressions the defined symbol, are generated. The components read in
+    ``define(m)`` and the components referenced in the formulation must match
+    (checked in ``build``).
     """
 
-    formulation: ClassVar[str | None] = None
+    formulation: ClassVar[str]
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
         if is_abstract_component(cls):
             return
-        formulation = cls.formulation
-        if formulation is not None and (
-            not isinstance(formulation, str) or not formulation.strip()
-        ):
+        formulation = getattr(cls, "formulation", None)
+        if formulation is None:
+            raise TypeError(f"{cls.__name__} must define 'formulation'")
+        if not isinstance(formulation, str) or not formulation.strip():
             raise TypeError(f"{cls.__name__}.formulation must be a non-empty string")
 
 

@@ -1,11 +1,9 @@
 """Generic linear-expression class for OptimizationModel."""
 
-from abc import abstractmethod
 from typing import TYPE_CHECKING, ClassVar, final
 
 import xarray as xr
 from linopy.expressions import LinearExpression
-from linopy.variables import Variable
 
 from zen_garden.model.algebra import normalize_constant
 from zen_garden.model.component_types.building_blocks import (
@@ -43,22 +41,15 @@ class GenericExpression(
     An expression is a named piece of a constraint or objective -- a linopy
     ``LinearExpression`` (or ``xarray.DataArray``) built from variables and
     parameters during model construction, after the variables and before the
-    constraints, by ``define(m)`` (a ``@staticmethod`` that receives the model
-    view, see :mod:`zen_garden.model.model_view`) or, until all expressions
-    are migrated, by ``get_expression(model_constructor)``. :meth:`build`
-    registers it on the optimization model via
-    ``optimization_model.add_expression``; it is then reused elsewhere through
-    ``optimization_model.expressions[<name>]``. Concrete expressions document
-    their public indices (excluding Linopy's internal ``_term`` dimension) and
-    named dependencies as immutable class metadata.
-
-    A ``symbol`` is optional for now; it becomes required once every expression
-    has one (see the notation conventions in the developer guide).
+    constraints, by ``define(m)``, a ``@staticmethod`` that receives the model
+    view (see :mod:`zen_garden.model.model_view`). :meth:`build` registers it
+    on the optimization model via ``optimization_model.add_expression``; other
+    components read it with ``m.expr(...)``. Concrete expressions declare their
+    public indices (excluding Linopy's internal ``_term`` dimension), their
+    ``symbol`` and named dependencies as immutable class metadata.
     """
 
     dependencies: ClassVar[tuple[type["GenericExpression"], ...]] = ()
-    _symbol_required = False
-    _legacy_hook = "get_expression"
     _abstract_component = True
 
     @classmethod
@@ -74,9 +65,7 @@ class GenericExpression(
         if not cls.should_construct(model_constructor):
             registry.mark_skipped(cls, "should_construct() returned False")
             return
-        expression = normalize_constant(
-            call_hook(cls, model_constructor, "get_expression")
-        )
+        expression = normalize_constant(call_hook(cls, model_constructor))
         resolved = None
         performance_mask = None
         if cls.masks:
@@ -113,13 +102,6 @@ class GenericExpression(
             performance_mask=performance_mask,
             mask_default_value=cls.mask_default_value,
         )
-
-    @classmethod
-    @abstractmethod
-    def get_expression(
-        cls, model_constructor: "ModelConstructor"
-    ) -> LinearExpression | Variable | xr.DataArray:
-        """Return the linear expression built from variables and parameters."""
 
     @classmethod
     def should_construct(cls, model_constructor: "ModelConstructor") -> bool:

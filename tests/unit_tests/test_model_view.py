@@ -64,6 +64,7 @@ def _component(indices):
             "name": "constraint_caller",
             "doc": "Caller.",
             "indices": indices,
+            "formulation": "0 = 0",
             "define": staticmethod(lambda m: None),
         },
     )
@@ -220,27 +221,16 @@ def test_model_view_satisfies_the_protocol():
     assert isinstance(ModelView(_constructor()), ModelViewProtocol)
 
 
-def test_call_hook_passes_a_view_to_define_and_the_constructor_to_legacy_hooks():
+def test_call_hook_passes_a_view_to_define():
     constructor = _constructor()
     with_define = _component(())
-    legacy = type(
-        "_Legacy",
-        (GenericConstraint,),
-        {
-            "name": "constraint_legacy",
-            "doc": "Legacy.",
-            "indices": (),
-            "get_constraint": classmethod(lambda cls, mc: mc),
-        },
-    )
     with_define.define = staticmethod(lambda m: m)
 
-    view = call_hook(with_define, constructor, "get_constraint")
+    view = call_hook(with_define, constructor)
 
     assert isinstance(view, ModelView)
     assert view.component is with_define
     assert view.model_constructor is constructor
-    assert call_hook(legacy, constructor, "get_constraint") is constructor
 
 
 # Code reads and formulation ----------------------------------------------------
@@ -267,10 +257,6 @@ def test_check_reads_reports_both_directions():
     assert "in the formulation but not read: ['capacity']" in message
 
 
-def test_check_reads_skips_components_without_formulation():
-    check_reads(_formulated(None), ["anything"])
-
-
 def test_call_hook_checks_the_reads_of_define():
     caller = type(
         "_Checked",
@@ -286,4 +272,4 @@ def test_call_hook_checks_the_reads_of_define():
     constructor = _constructor(parameters={"cost": xr.DataArray(1.0)})
 
     with pytest.raises(ValueError, match=r"not in the formulation: \['cost'\]"):
-        call_hook(caller, constructor, "get_constraint")
+        call_hook(caller, constructor)

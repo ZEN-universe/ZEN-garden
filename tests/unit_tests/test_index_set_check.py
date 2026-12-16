@@ -30,9 +30,11 @@ class _ExpressionOverEmptySet(GenericExpression):
     doc = "Expression over an empty set."
     indices = ("set_test_empty",)
     unit_category = {}
+    symbol = "X^{empty}"
+    formulation = "0"
 
-    @classmethod
-    def get_expression(cls, model_constructor):
+    @staticmethod
+    def define(m):
         raise AssertionError("must not be called for an empty set")
 
 
@@ -41,13 +43,15 @@ class _ExpressionSwitchedOff(GenericExpression):
     doc = "Expression switched off by should_construct."
     indices = ("set_test_full",)
     unit_category = {}
+    symbol = "X^{off}"
+    formulation = "0"
 
     @classmethod
     def should_construct(cls, model_constructor):
         return False
 
-    @classmethod
-    def get_expression(cls, model_constructor):
+    @staticmethod
+    def define(m):
         raise AssertionError("must not be called when switched off")
 
 
@@ -108,9 +112,11 @@ def test_scalar_expressions_are_always_built():
         doc = "Scalar expression."
         indices = ()
         unit_category = {}
+        symbol = "X"
+        formulation = "1"
 
-        @classmethod
-        def get_expression(cls, model_constructor):
+        @staticmethod
+        def define(m):
             return xr.DataArray(1.0)
 
     model_constructor = _model_constructor()

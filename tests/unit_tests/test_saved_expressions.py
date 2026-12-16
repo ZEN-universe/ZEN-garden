@@ -87,9 +87,11 @@ class _DimensionlessExpression(GenericExpression):
     indices = ()
     unit_category = {}
     doc = "The dimensionless constant one."
+    symbol = "X^{one}"
+    formulation = "1"
 
-    @classmethod
-    def get_expression(cls, model_constructor):
+    @staticmethod
+    def define(m):
         return xr.DataArray(1.0)
 
 
@@ -98,9 +100,11 @@ class _IndexedExpression(GenericExpression):
     indices = ("set_test",)
     unit_category = {"money": 1}
     doc = "A test expression indexed by the test set."
+    symbol = "X^{test}"
+    formulation = "1"
 
-    @classmethod
-    def get_expression(cls, model_constructor):
+    @staticmethod
+    def define(m):
         return xr.DataArray([1.0], dims="set_test")
 
 
@@ -112,9 +116,11 @@ def test_expression_contract_and_selection():
 
             name = "missing_units"
             indices = ()
+            symbol = "X"
+            formulation = "1"
 
-            @classmethod
-            def get_expression(cls, model_constructor):
+            @staticmethod
+            def define(m):
                 return xr.DataArray(1.0)
 
     class _ExpressionWithSymbol(GenericExpression):
@@ -124,9 +130,10 @@ def test_expression_contract_and_selection():
         indices = ()
         unit_category = {}
         symbol = "X"
+        formulation = "1"
 
-        @classmethod
-        def get_expression(cls, model_constructor):
+        @staticmethod
+        def define(m):
             return xr.DataArray(1.0)
 
     assert _ExpressionWithSymbol.symbol == "X"
@@ -140,9 +147,10 @@ def test_expression_contract_and_selection():
             indices = ()
             unit_category = {}
             symbol = " "
+            formulation = "1"
 
-            @classmethod
-            def get_expression(cls, model_constructor):
+            @staticmethod
+            def define(m):
                 return xr.DataArray(1.0)
 
     assert _DimensionlessExpression.unit_category == {}
@@ -348,7 +356,6 @@ def test_previous_capacity_expression():
     energy_previous = call_hook(
         CapacityPreviousEnergy,
         SimpleNamespace(optimization_model=energy_model),
-        "get_expression",
     )
     assert energy_previous.item() == 5.0
     assert CapacityPreviousEnergy.masks == (EnergyCapacityAvailableMask,)

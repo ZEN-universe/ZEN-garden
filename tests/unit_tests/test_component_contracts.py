@@ -119,35 +119,17 @@ def test_mask_names_are_unique():
     assert len(names) == len(set(names))
 
 
-# Components whose ``doc`` still embeds the mathematical formulation. The maths
-# moves to the ``formulation`` attribute; remove a name once it is migrated.
-DOCS_WITH_FORMULATION = frozenset(
-    {
-    }
-)
-
-
 @pytest.mark.parametrize("component", _all_components(), ids=_id)
 def test_doc_is_a_single_line(component):
     assert component.doc.strip()
-    if _id(component) in DOCS_WITH_FORMULATION:
-        pytest.skip("doc still embeds the formulation (to be migrated)")
     assert "\n" not in component.doc, f"{_id(component)}.doc spans several lines"
-
-
-def test_pending_doc_migrations_are_still_pending():
-    """Keep DOCS_WITH_FORMULATION free of components that are already migrated."""
-    multi_line = {_id(c) for c in _all_components() if "\n" in c.doc}
-    assert DOCS_WITH_FORMULATION <= multi_line, sorted(
-        DOCS_WITH_FORMULATION - multi_line
-    )
 
 
 @pytest.mark.parametrize(
     "component",
     [
         component
-        for kind in ("parameters", "variables")
+        for kind in ("parameters", "variables", "expressions")
         for component in _components(kind)
     ]
     + list(DOMAIN_SETS.values()),
@@ -205,7 +187,6 @@ SYMBOLIC = [
     component
     for kind in ("parameters", "variables", "expressions")
     for component in _components(kind)
-    if getattr(component, "symbol", None)
 ]
 
 
@@ -264,34 +245,13 @@ FORMULATED = [
     component
     for kind in ("expressions", "constraints")
     for component in _components(kind)
-    if component.formulation
 ]
-# Components with define(m) whose formulation is not written yet; remove a
-# name once its formulation exists.
-DEFINE_WITHOUT_FORMULATION: frozenset[str] = frozenset()
 
 
 @pytest.mark.parametrize("component", FORMULATED, ids=_id)
 def test_formulations_resolve(component):
     """Every placeholder resolves and subscript counts match the indices."""
-    if issubclass(component, GenericExpression):
-        assert getattr(
-            component, "symbol", None
-        ), f"{_id(component)} has a formulation, so it needs a symbol"
     assert notation.render_formulation(component)
-
-
-def test_components_with_define_have_a_formulation():
-    missing = {
-        _id(component)
-        for kind in ("expressions", "constraints")
-        for component in _components(kind)
-        if getattr(component, "define", None) is not None and not component.formulation
-    }
-    assert missing == DEFINE_WITHOUT_FORMULATION, (
-        f"define(m) without formulation: {sorted(missing)}; update "
-        "DEFINE_WITHOUT_FORMULATION only when removing entries"
-    )
 
 
 @pytest.mark.parametrize("component", SYMBOLIC, ids=_id)

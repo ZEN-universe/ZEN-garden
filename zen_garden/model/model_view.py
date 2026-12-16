@@ -267,21 +267,19 @@ def as_view(context: Any) -> ModelView:
 
     Shared helper functions accept either the ``m`` of a ``define(m)`` hook,
     whose reads they then record, or a ``ModelConstructor`` (from
-    ``should_construct`` and legacy hooks).
+    ``should_construct``).
     """
     if isinstance(context, ModelView):
         return context
     return ModelView(context)
 
 
-def call_hook(component: type, model_constructor: ModelConstructor, legacy: str):
-    """Run ``component.define(m)`` if it exists, else the legacy hook.
+def call_hook(component: type, model_constructor: ModelConstructor):
+    """Run ``component.define(m)`` on a fresh view and check its reads.
 
-    With ``define(m)`` and a ``formulation``, the components read in code must
-    be exactly those referenced in the formulation (:func:`check_reads`).
+    With a ``formulation``, the components read in code must be exactly those
+    referenced in the formulation (:func:`check_reads`).
     """
-    if getattr(component, "define", None) is None:
-        return getattr(component, legacy)(model_constructor)
     view = ModelView(model_constructor, component)
     value = component.define(view)
     check_reads(component, view.reads)
@@ -291,18 +289,13 @@ def call_hook(component: type, model_constructor: ModelConstructor, legacy: str)
 def check_reads(component: type, reads: Sequence[Any]) -> None:
     """Raise if code reads and formulation references of a component differ.
 
-    Components without ``formulation`` are not checked.
-
     Raises:
         ValueError: Naming the components that are read but not in the
             formulation, and those in the formulation but not read.
     """
-    formulation = getattr(component, "formulation", None)
-    if not formulation:
-        return
     from zen_garden.model.notation import referenced_components
 
-    referenced = set(referenced_components(formulation))
+    referenced = set(referenced_components(component.formulation))
     read = {_name(key) for key in reads}
     not_documented = sorted(read - referenced)
     not_read = sorted(referenced - read)

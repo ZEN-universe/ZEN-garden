@@ -72,7 +72,9 @@ def test_applied_relations_match_the_snapshot():
     current = applied_relations()
     if os.environ.get("ZEN_UPDATE_SNAPSHOTS") or not SNAPSHOT.exists():
         SNAPSHOT.parent.mkdir(exist_ok=True)
-        SNAPSHOT.write_text(json.dumps(current, indent=1) + "\n", encoding="utf-8")
+        SNAPSHOT.write_text(
+            json.dumps(current, indent=1) + "\n", encoding="utf-8", newline="\n"
+        )
     expected = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
     changed = {
         name: (expected.get(name), current.get(name))

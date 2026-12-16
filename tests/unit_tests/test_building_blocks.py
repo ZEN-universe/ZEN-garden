@@ -263,7 +263,8 @@ def _constraint_class(**attributes):
         "name": "constraint_test",
         "doc": "Test constraint.",
         "indices": (),
-        "get_constraint": classmethod(lambda cls, m: None),
+        "formulation": "0 = 0",
+        "define": staticmethod(lambda m: None),
     }
     body.update(attributes)
     return type("_Constraint", (GenericConstraint,), body)
@@ -347,7 +348,9 @@ def test_expressions_check_masks_like_variables():
                 "indices": (),
                 "unit_category": {},
                 "mask_default_value": 0.0,
-                "get_expression": classmethod(lambda cls, m: None),
+                "symbol": "X",
+                "formulation": "0",
+                "define": staticmethod(lambda m: None),
             },
         )
     with pytest.raises(TypeError, match="must contain GenericMask classes"):
@@ -361,7 +364,9 @@ def test_expressions_check_masks_like_variables():
                 "unit_category": {},
                 "masks": (_DomainA,),
                 "mask_default_value": 0.0,
-                "get_expression": classmethod(lambda cls, m: None),
+                "symbol": "X",
+                "formulation": "0",
+                "define": staticmethod(lambda m: None),
             },
         )
 
@@ -388,54 +393,58 @@ def test_has_unit_is_required_in_the_class_body():
             pass
 
 
-def test_has_symbol_required_unless_switched_off():
+def test_has_symbol_is_required_in_the_class_body():
+    class _Symbol(HasSymbol):
+        symbol = "K"
+
+    assert _Symbol.symbol == "K"
     with pytest.raises(TypeError, match="must define 'symbol'"):
 
         class _Missing(HasSymbol):
             pass
 
-    class _Optional(HasSymbol):
-        _symbol_required = False
+    with pytest.raises(TypeError, match="must define 'symbol'"):
+
+        class _Inherited(_Symbol):
+            pass
 
     with pytest.raises(TypeError, match="symbol must be a non-empty string"):
         type("_Empty", (HasSymbol,), {"symbol": ""})
-    assert not hasattr(_Optional, "symbol")
 
 
 # HasDefine -------------------------------------------------------------------
 
 
 def _constraint_body(**hooks):
-    return {"name": "constraint_hook", "doc": "Hook test.", "indices": (), **hooks}
+    return {
+        "name": "constraint_hook",
+        "doc": "Hook test.",
+        "indices": (),
+        "formulation": "0 = 0",
+        **hooks,
+    }
 
 
-def test_has_define_accepts_a_static_define_or_the_legacy_hook():
+def test_has_define_accepts_a_static_define_also_from_a_base_class():
     with_define = type(
         "_Define",
         (GenericConstraint,),
         _constraint_body(define=staticmethod(lambda m: None)),
     )
-    legacy = type(
-        "_Legacy",
-        (GenericConstraint,),
-        _constraint_body(get_constraint=classmethod(lambda cls, mc: None)),
+    inherited = type(
+        "_Inherited",
+        (with_define,),
+        {"name": "constraint_inherited", "doc": "Inherited.", "indices": ()},
     )
 
     assert with_define.define(None) is None
-    assert legacy.get_constraint(None) is None
+    assert inherited.define(None) is None
 
 
 @pytest.mark.parametrize(
     ("hooks", "message"),
     [
         ({}, "must define define\\(m\\)"),
-        (
-            {
-                "define": staticmethod(lambda m: None),
-                "get_constraint": classmethod(lambda cls, mc: None),
-            },
-            "either define\\(m\\) or get_constraint\\(\\), not both",
-        ),
         ({"define": classmethod(lambda cls, m: None)}, "must be a @staticmethod"),
         ({"define": lambda m: None}, "must be a @staticmethod"),
     ],
@@ -445,34 +454,19 @@ def test_has_define_rejects_invalid_hooks(hooks, message):
         type("_Hooks", (GenericConstraint,), _constraint_body(**hooks))
 
 
-def test_expressions_use_get_expression_as_legacy_hook():
-    with pytest.raises(TypeError, match="get_expression"):
-        type(
-            "_Expression",
-            (GenericExpression,),
-            {
-                "name": "expression_hook",
-                "doc": "Hook test.",
-                "indices": (),
-                "unit_category": {},
-                "define": staticmethod(lambda m: None),
-                "get_expression": classmethod(lambda cls, mc: None),
-            },
-        )
-
-
 # HasFormulation --------------------------------------------------------------
 
 
-def test_formulation_is_optional_and_must_be_a_non_empty_string():
+def test_formulation_is_required_and_must_be_a_non_empty_string():
     class _Formulated(HasFormulation):
         formulation = r"\sym{capacity} \le 1"
 
-    class _Plain(HasFormulation):
-        pass
-
     assert _Formulated.formulation == r"\sym{capacity} \le 1"
-    assert _Plain.formulation is None
+    with pytest.raises(TypeError, match="must define 'formulation'"):
+
+        class _Missing(HasFormulation):
+            pass
+
     for invalid in ("", "  ", 1):
         with pytest.raises(TypeError, match="formulation must be a non-empty"):
             type("_Invalid", (HasFormulation,), {"formulation": invalid})

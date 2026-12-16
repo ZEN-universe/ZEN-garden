@@ -1,9 +1,6 @@
 """Generic constraint class for OptimizationModel."""
 
-from abc import abstractmethod
 from typing import TYPE_CHECKING, final
-
-from linopy.constraints import Constraint
 
 from zen_garden.model.component_types.building_blocks import (
     HasDefine,
@@ -36,9 +33,8 @@ class GenericConstraint(
 
     Constraints are stateless: :meth:`build` is a final template method that
     conditionally constructs, masks, and registers exactly one relation. The
-    relation comes from ``define(m)`` (a ``@staticmethod`` that receives the
-    model view, see :mod:`zen_garden.model.model_view`) or, until all
-    constraints are migrated, from ``get_constraint(model_constructor)``.
+    relation comes from ``define(m)``, a ``@staticmethod`` that receives the
+    model view (see :mod:`zen_garden.model.model_view`).
 
     A constraint has rows only where its operands exist, so the default
     relations are not applied. ``index_relations`` is optional; relations listed
@@ -46,7 +42,6 @@ class GenericConstraint(
     """
 
     apply_default_relations = False
-    _legacy_hook = "get_constraint"
     _abstract_component = True
 
     def __init_subclass__(cls, **kwargs):
@@ -76,7 +71,7 @@ class GenericConstraint(
             )
             return
 
-        constraint = call_hook(cls, model_constructor, "get_constraint")
+        constraint = call_hook(cls, model_constructor)
         constraint = transpose_constraint(constraint, cls.indices)
         validate_component_indices(cls.name, cls.indices, constraint)
         mask = optimization_model.masks.combine_for_constraint(
@@ -98,8 +93,3 @@ class GenericConstraint(
     def should_construct(cls, model_constructor: "ModelConstructor") -> bool:
         """Return whether the constraint applies to the current model."""
         return True
-
-    @classmethod
-    @abstractmethod
-    def get_constraint(cls, model_constructor: "ModelConstructor") -> Constraint:
-        """Return this class's mathematical constraint relation."""
