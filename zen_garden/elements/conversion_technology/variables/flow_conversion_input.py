@@ -1,6 +1,5 @@
 from typing import ClassVar
 
-import numpy as np
 import xarray as xr
 
 from zen_garden.elements.conversion_technology.parameters.conversion_factor import (
@@ -40,56 +39,35 @@ class FlowConversionInput(GenericVariable):
     )
 
     @classmethod
-    def get_bounds(cls, model_constructor, index_sets):
-        optimization_model = model_constructor.optimization_model
-        index_values, index_names = index_sets
-        sets = optimization_model.sets
-        index_arrs = sets.tuple_to_arr(index_values, index_names)
-        coords = {
-            name: sets.get_coord(data, name).data
-            for data, name in zip(index_arrs, index_names, strict=False)
-        }
-        lower = xr.DataArray(0.0, coords=coords, dims=index_names)
-        upper = xr.DataArray(np.inf, coords=coords, dims=index_names)
-        technology_set, _, node_set, year_set, _ = [sets[name] for name in index_names]
-        for tech in technology_set:
-            carriers = sets.project_relation(
-                cls.index_relations[0],
-                SetCarriers,
-                set_conversion_technologies=tech,
-            )
-            reference_carrier = sets.project_relation(
-                RelationTechnologyReferenceCarrier,
-                SetCarriers,
-                set_conversion_technologies=tech,
-            )[0]
-            for carrier in carriers:
-                if carrier == reference_carrier:
-                    conversion_factor_lower = conversion_factor_upper = 1
-                else:
-                    conversion_factor = optimization_model.parameters[
-                        ConversionFactor
-                    ].loc[tech, carrier, node_set]
-                    conversion_factor_lower = conversion_factor.min().data
-                    conversion_factor_upper = conversion_factor.max().data
-                    if 0 in conversion_factor_upper:
-                        rounding = (
-                            model_constructor.config.solver.rounding_decimal_points_tsa
-                        )
-                        raise ValueError(
-                            f"Maximum conversion factor of {tech} for carrier "
-                            f"{carrier} is 0.\n Potentially, the conversion factor "
-                            f"is too small (1e-{rounding}), so that it is rounded "
-                            "to 0 after the time series aggregation."
-                        )
+    def get_bounds(cls, m):
+        """Bound the flow by the capacity bounds times the conversion factor.
 
-                capacity = optimization_model.variables[Capacity]
-                lower.loc[tech, carrier, ...] = (
-                    capacity.lower.loc[tech, node_set, year_set].data[..., None]
-                    * conversion_factor_lower
-                )
-                upper.loc[tech, carrier, ...] = (
-                    capacity.upper.loc[tech, node_set, year_set].data[..., None]
-                    * conversion_factor_upper
-                )
-        return lower, upper
+        The reference carrier has factor 1; other carriers use the smallest and
+        largest conversion factor of the technology over nodes and time.
+        """
+        technologies_carriers = ("set_conversion_technologies", "set_carriers")
+        carriers = list(m.sets[SetCarriers])
+        factor = m.param(ConversionFactor).sel(set_nodes=list(m.sets["set_nodes"]))
+        other_dims = [dim for dim in factor.dims if dim not in technologies_carriers]
+        reference = m.relation(
+            RelationTechnologyReferenceCarrier, technologies_carriers
+        )
+        flows = m.relation(cls.index_relations[0], technologies_carriers)
+        factor_lower = factor.min(other_dims).reindex(set_carriers=carriers)
+        factor_upper = factor.max(other_dims).reindex(set_carriers=carriers)
+        factor_lower = xr.where(reference, 1.0, factor_lower)
+        factor_upper = xr.where(reference, 1.0, factor_upper)
+        zero = flows & (factor_upper == 0)
+        if zero.any():
+            technology, carrier = (
+                zero.where(zero, drop=True).stack(_i=zero.dims)["_i"].values[0]
+            )
+            rounding = m.config.solver.rounding_decimal_points_tsa
+            raise ValueError(
+                f"Maximum conversion factor of {technology} for carrier {carrier} "
+                "is 0.\n Potentially, the conversion factor is too small "
+                f"(1e-{rounding}), so that it is rounded to 0 after the time "
+                "series aggregation."
+            )
+        capacity = m.var(Capacity, restrict=True)
+        return capacity.lower * factor_lower, capacity.upper * factor_upper

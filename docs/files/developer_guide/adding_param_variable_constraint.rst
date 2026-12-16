@@ -281,9 +281,15 @@ and declares:
   of the parameters.
 - ``variable_type``: ``"continuous"`` (the default), ``"binary"``, or
   ``"integer"``.
-- ``bounds``: optional constant bounds, such as ``(0.0, np.inf)``.
-- ``get_bounds(cls, model_constructor, index_sets)``: an optional classmethod
-  for bounds that depend on model data. If omitted, ``bounds`` is used.
+- ``lower`` and ``upper``: optional constant bounds; ``None`` (the default)
+  means unbounded, e.g. ``lower = 0.0`` for a non-negative variable.
+- ``get_bounds(cls, m)``: an optional classmethod for bounds that depend on
+  model data. It returns ``(lower, upper)``, each ``None``, a number, or an
+  ``xarray.DataArray`` over some or all of the indices (broadcast over the
+  others). For example, a flow bounded by the capacity returns
+  ``capacity.lower, capacity.upper`` with
+  ``capacity = m.var(Capacity, restrict=True)``. Write it vectorized; there
+  is no per-index callback.
 - ``masks`` and ``mask_default_value``: an optional tuple of
   :py:class:`GenericMask <zen_garden.model.component_types.mask.GenericMask>`
   subclasses (see :ref:`adding_elements.restricting`) and the value that
@@ -305,7 +311,7 @@ and declares:
         )
         doc = "Node- and time-dependent carrier import from the grid."
         unit_category = {"energy_quantity": 1, "time": -1}
-        bounds = (0.0, np.inf)
+        lower = 0.0
 
 The class is added to the element's variable list, e.g.
 :py:data:`CARRIER_VARIABLES <zen_garden.elements.carrier.variables.CARRIER_VARIABLES>`

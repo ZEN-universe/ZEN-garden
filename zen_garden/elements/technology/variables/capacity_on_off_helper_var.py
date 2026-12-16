@@ -1,5 +1,3 @@
-import numpy as np
-
 from zen_garden.elements.technology.variables.tech_on_var import TechOnVar
 
 
@@ -16,8 +14,5 @@ class CapacityOnOffHelperVar(TechOnVar):
     )
     doc = "Product of installed capacity and the technology on/off state."
     unit_category = {"energy_quantity": 1, "time": -1}
+    lower = 0.0
     variable_type = "continuous"
-
-    @classmethod
-    def get_bounds(cls, model_constructor, index_sets):
-        return 0.0, np.inf

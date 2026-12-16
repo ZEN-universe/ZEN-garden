@@ -7,11 +7,9 @@ from .mask import GenericMask
 from .parameter import GenericParameter, ParameterData, ParameterInputData
 from .set import GenericDomainSet, GenericRelationSet, SetDeclaration
 from .variable import (
-    BoundFunction,
-    BoundValue,
+    Bound,
     GenericVariable,
     VariableBounds,
-    VariableIndexSet,
     VariableType,
 )
 
@@ -24,12 +22,10 @@ __all__ = [
     "GenericDomainSet",
     "GenericRelationSet",
     "GenericVariable",
-    "BoundFunction",
-    "BoundValue",
+    "Bound",
     "ParameterData",
     "ParameterInputData",
     "SetDeclaration",
     "VariableBounds",
-    "VariableIndexSet",
     "VariableType",
 ]

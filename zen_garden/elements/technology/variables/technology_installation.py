@@ -19,7 +19,3 @@ class TechnologyInstallation(GenericVariable):
     variable_type = "binary"
     masks = (CapacityAdditionEligibleMask, InstallationRelevantMask)
     mask_default_value = 0.0
-
-    @classmethod
-    def get_bounds(cls, model_constructor, index_sets):
-        return None

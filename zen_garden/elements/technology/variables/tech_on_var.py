@@ -28,10 +28,6 @@ class TechOnVar(GenericVariable):
     mask_default_value = 0.0
 
     @classmethod
-    def get_bounds(cls, model_constructor, index_sets):
-        return None
-
-    @classmethod
     def should_construct(cls, model_constructor):
         technologies = model_constructor.optimization_model.sets.on_off_technologies()
         return len(technologies) > 0

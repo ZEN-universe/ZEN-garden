@@ -1,5 +1,3 @@
-import numpy as np
-
 from zen_garden.elements.technology.masks import CapacityAdditionEligibleMask
 from zen_garden.model.component_types.variable import GenericVariable
 
@@ -15,6 +13,6 @@ class CapacityAddition(GenericVariable):
         "location p and period y."
     )
     unit_category = {"energy_quantity": 1, "time": -1}
-    bounds = (0, np.inf)
+    lower = 0.0
     masks = (CapacityAdditionEligibleMask,)
     mask_default_value = 0.0

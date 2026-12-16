@@ -1,5 +1,3 @@
-import numpy as np
-
 from zen_garden.elements.storage_technology.masks.energy_investment_eligible_mask import (  # noqa: E501
     EnergyInvestmentEligibleMask,
 )
@@ -14,6 +12,6 @@ class CapacityInvestmentEnergy(GenericVariable):
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     doc = "Investment in storage energy capacity at node n in year y."
     unit_category = {"energy_quantity": 1}
-    bounds = (0, np.inf)
+    lower = 0.0
     masks = (EnergyInvestmentEligibleMask,)
     mask_default_value = 0.0

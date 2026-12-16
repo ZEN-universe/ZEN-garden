@@ -529,56 +529,50 @@ class SetRegistry(Registry):
         mask = xr.DataArray(False, coords=coords, dims=backend_names)
         if len(index_values):
             mask.loc[index_arrs] = True
-        lower, upper = self._create_variable_bounds(
-            bounds,
-            mask,
-            index_arrs,
-            index_values,
-        )
+        lower, upper = self._create_variable_bounds(bounds, mask)
         return mask, lower, upper
 
     @staticmethod
-    def _create_variable_bounds(
-        bounds: Any,
-        mask: xr.DataArray,
-        index_arrs: tuple[xr.DataArray | np.ndarray, ...],
-        index_values: Sequence[Any] | pd.Series,
-    ) -> tuple[Any, Any]:
-        """Create explicit-dimension lower and upper bound arrays."""
-        if bounds is None:
+    def _create_variable_bounds(bounds: Any, mask: xr.DataArray) -> tuple[Any, Any]:
+        """Broadcast ``(lower, upper)`` onto the coordinates of ``mask``.
+
+        A bound is ``None`` (unbounded), a number (applied everywhere), or a
+        DataArray over some of the dimensions of ``mask``; a DataArray must
+        have a value wherever ``mask`` is True.
+        """
+        lower, upper = bounds if bounds is not None else (None, None)
+        if lower is None and upper is None:
             return -np.inf, np.inf
-        lower = xr.full_like(mask, -np.inf, dtype=float)
-        upper = xr.full_like(mask, np.inf, dtype=float)
-        if isinstance(bounds, tuple):
-            if isinstance(bounds[0], xr.DataArray):
-                lower.loc[index_arrs] = bounds[0].loc[index_arrs]
-                upper.loc[index_arrs] = bounds[1].loc[index_arrs]
-            else:
-                lower[...] = bounds[0]
-                upper[...] = bounds[1]
-        elif isinstance(bounds, np.ndarray):
-            lower.loc[index_arrs] = bounds[:, 0]
-            upper.loc[index_arrs] = bounds[:, 1]
-        elif callable(bounds):
-            low_values: list[Any] = []
-            high_values: list[Any] = []
-            for value in index_values:
-                arguments = (
-                    value
-                    if len(index_arrs) > 1 and isinstance(value, tuple)
-                    else (value,)
-                )
-                low, high = bounds(*arguments)
-                low_values.append(low)
-                high_values.append(high)
-            lower.loc[index_arrs] = low_values
-            upper.loc[index_arrs] = high_values
-        else:
+        return (
+            SetRegistry._broadcast_bound(lower, mask, -np.inf),
+            SetRegistry._broadcast_bound(upper, mask, np.inf),
+        )
+
+    @staticmethod
+    def _broadcast_bound(
+        bound: Any, mask: xr.DataArray, unbounded: float
+    ) -> xr.DataArray:
+        """Return ``bound`` on the coordinates of ``mask``."""
+        full = xr.full_like(mask, unbounded, dtype=float)
+        if bound is None:
+            return full
+        if not isinstance(bound, xr.DataArray):
+            full[...] = bound
+            return full
+        if mask.size == 0:
+            return full
+        aligned = bound.reindex(
+            {dimension: mask.coords[dimension].values for dimension in bound.dims}
+        )
+        aligned = aligned.broadcast_like(mask).transpose(*mask.dims)
+        missing = mask & aligned.isnull()
+        if missing.any():
+            example = missing.where(missing, drop=True).stack(_i=missing.dims)
             raise ValueError(
-                "bounds must be None, a tuple, an array, or a callable; "
-                f"received {type(bounds).__name__}"
+                "variable bounds have no value at "
+                f"{example['_i'].values[:3].tolist()} (and maybe more)"
             )
-        return lower, upper
+        return xr.where(mask, aligned, full)
 
     def on_off_technologies(self, domain: SetKey = "set_technologies") -> DomainSet:
         """Return technologies for which on/off operation must be modeled."""

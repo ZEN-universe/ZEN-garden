@@ -23,9 +23,5 @@ class ChargeStorageBinary(GenericVariable):
     mask_default_value = 0.0
 
     @classmethod
-    def get_bounds(cls, model_constructor, index_sets):
-        return None
-
-    @classmethod
     def should_construct(cls, model_constructor):
         return model_constructor.config.system.storage_charge_discharge_binary
