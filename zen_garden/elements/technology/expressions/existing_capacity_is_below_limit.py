@@ -8,36 +8,16 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class ExistingCapacityIsBelowLimit(GenericExpression):
-    """Indicate where existing capacity is below the configured upper limit."""
+    """Indicator that existing capacity is below the capacity limit."""
 
     name = "existing_capacity_is_below_limit"
+    symbol = r"K^{\mathrm{ex,below}}"
     unit_category = {}
     indices = ("set_technologies", "set_location", "set_years")
+    formulation = (
+        r"\mathbb{1}\left[\sym{existing_capacities} < \sym{capacity_limit}\right]"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct the model component.
-
-        Summary:
-            Indicate where existing capacity is below the configured upper limit.
-
-        Formulation:
-
-        .. math::
-
-            k^{existing}_{h,q,p,y}<\\bar k_{h,q,p,y}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        parameters = model_constructor.optimization_model.parameters
-        return parameters[ExistingCapacities] < parameters[CapacityLimit]
+    @staticmethod
+    def define(m):
+        return m.param(ExistingCapacities) < m.param(CapacityLimit)

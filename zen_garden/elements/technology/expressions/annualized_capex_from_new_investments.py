@@ -19,42 +19,29 @@ from zen_garden.model.linear_expression import transpose_linear_expression
 
 
 class AnnualizedCapexFromNewInvestments(GenericExpression):
-    """Annualize active overnight-CAPEX vintages."""
+    """Annualized overnight CAPEX of the vintages that are still depreciated."""
 
     name = "annualized_capex_from_new_investments"
+    symbol = r"C^{\mathrm{cap,inv}}"
     unit_category = {"money": 1}
     indices = ("set_technologies", "set_location", "set_years")
     dependencies = (CostCapexOvernight,)
+    formulation = (
+        r"\alpha_{h} \sum_{y' = \max\left(y_0,\ y - \lfloor "
+        r"\sym{depreciation_time} / \sym{interval_between_years} \rfloor + 1"
+        r"\right)}^{y} \sym[h,p,y']{cost_capex_overnight}"
+        r" \quad \text{with } \alpha_{h} = \frac{\sym{discount_rate} "
+        r"(1 + \sym{discount_rate})^{\sym{depreciation_time}}}"
+        r"{(1 + \sym{discount_rate})^{\sym{depreciation_time}} - 1}"
+        r" \text{ (} 1 / \sym{depreciation_time} \text{ if } "
+        r"\sym{discount_rate} = 0\text{) and } y_0 \text{ the first modeled year}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct annualize active overnight-capex vintages.
-
-        Summary:
-            Annualize active overnight-CAPEX vintages.
-
-        Formulation:
-
-        .. math::
-
-            \\sum_{v\\in\\mathcal V^{depr}_{h,y}}a(q,d_h)C^{capex,overnight}_{h,q,p,v}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
-        yearly_capex = optimization_model.variables[Capacity]
-        discount_rate = optimization_model.parameters[DiscountRate]
-        depreciation_time = optimization_model.parameters[DepreciationTime]
+    @staticmethod
+    def define(m):
+        template = m.template(Capacity)
+        discount_rate = m.param(DiscountRate)
+        depreciation_time = m.param(DepreciationTime)
         annuity = (
             ((1 + discount_rate) ** depreciation_time * discount_rate)
             / ((1 + discount_rate) ** depreciation_time - 1)
@@ -65,24 +52,18 @@ class AnnualizedCapexFromNewInvestments(GenericExpression):
             [
                 (technology, year, vintage)
                 for technology, year in itertools.product(
-                    optimization_model.sets[SetTechnologies],
-                    optimization_model.sets[SetYears],
+                    m.sets[SetTechnologies], m.sets[SetYears]
                 )
                 for vintage in get_active_vintage_years(
-                    model_constructor,
-                    technology,
-                    year,
-                    use_depreciation_time=True,
+                    m, technology, year, use_depreciation_time=True
                 )
             ],
             names=["set_technologies", "set_years", "set_years_prev"],
         )
         active = pd.Series(1, index=vintages).to_xarray()
-        active = active.broadcast_like(yearly_capex.lower).fillna(0)
-        active = active.transpose(*yearly_capex.dims, "set_years_prev")
-        capex = optimization_model.expressions[CostCapexOvernight].rename(
-            {"set_years": "set_years_prev"}
-        )
+        active = active.broadcast_like(template).fillna(0)
+        active = active.transpose(*template.dims, "set_years_prev")
+        capex = m.expr(CostCapexOvernight).rename({"set_years": "set_years_prev"})
         capex = transpose_linear_expression(
             1 * capex.broadcast_like(active), active.dims
         )

@@ -26,23 +26,10 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class CarbonEmissionsTechnology(GenericExpression):
-    """Hourly operating emissions for every technology type."""
+    """Hourly operating emissions of every technology."""
 
     name = "carbon_emissions_technology"
-    doc = r"""Hourly operating emissions, expanded by technology type.
-
-    .. math::
-
-        \begin{cases}
-        \varepsilon^{\mathrm{op}}_h
-        F^{\mathrm{out}}_{h,c_h^{\mathrm{ref}},n,t},&h\in\mathcal H^{conv},\\
-        \varepsilon^{\mathrm{op}}_h
-        (F^{\mathrm{charge}}_{h,n,t}+F^{\mathrm{discharge}}_{h,n,t}),
-        &h\in\mathcal H^{stor},\\
-        \varepsilon^{\mathrm{op}}_hF^{\mathrm{trans}}_{h,e,t},
-        &h\in\mathcal H^{trans}.
-        \end{cases}
-    """
+    symbol = r"M^{\mathrm{tech}}"
     unit_category = {"emissions": 1, "time": -1}
     indices = (
         "set_technologies",
@@ -53,38 +40,46 @@ class CarbonEmissionsTechnology(GenericExpression):
     dependencies = (ConversionReferenceFlow, StorageThroughput)
     masks = (PowerOperationMask,)
     mask_default_value = 0.0
+    formulation = (
+        r"\sym{carbon_intensity_technology} \, "
+        r"\sym[h,p,y,r]{conversion_reference_flow} \text{ if } "
+        r"h \in \set{set_conversion_technologies},\quad "
+        r"\sym{carbon_intensity_technology} \, \sym{storage_throughput} "
+        r"\text{ if } h \in \set{set_storage_technologies},\quad "
+        r"\sym{carbon_intensity_technology} \, \sym[h,p,y,r]{flow_transport} "
+        r"\text{ if } h \in \set{set_transport_technologies}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        model = model_constructor.optimization_model
+    @staticmethod
+    def define(m):
+        intensity = m.param(CarbonIntensityTechnology)
+        # Read every flow, also of technology types without members, so that
+        # the reads do not depend on the sets.
+        conversion_flow = m.expr(ConversionReferenceFlow, default=0)
+        storage_flow = m.expr(StorageThroughput, default=0)
+        transport_flow = m.var(FlowTransport)
         pieces = []
-        nodes = model.sets[SetNodes]
-        conversion = model.sets[SetConversionTechnologies]
+        nodes = m.sets[SetNodes]
+        conversion = m.sets[SetConversionTechnologies]
         if conversion:
-            factor = model.parameters[CarbonIntensityTechnology].sel(
-                set_technologies=conversion, set_location=nodes
-            )
+            factor = intensity.sel(set_technologies=conversion, set_location=nodes)
             pieces.append(
                 factor
-                * model.expressions[ConversionReferenceFlow].rename(
+                * conversion_flow.rename(
                     set_conversion_technologies="set_technologies",
                     set_nodes="set_location",
                 )
             )
-        storage = model.sets[SetStorageTechnologies]
+        storage = m.sets[SetStorageTechnologies]
         if storage:
-            factor = model.parameters[CarbonIntensityTechnology].sel(
-                set_technologies=storage, set_location=nodes
-            )
-            pieces.append(factor * model.expressions[StorageThroughput])
-        transport = model.sets[SetTransportTechnologies]
+            factor = intensity.sel(set_technologies=storage, set_location=nodes)
+            pieces.append(factor * storage_flow)
+        transport = m.sets[SetTransportTechnologies]
         if transport:
-            factor = model.parameters[CarbonIntensityTechnology].sel(
-                set_technologies=transport
-            )
+            factor = intensity.sel(set_technologies=transport)
             pieces.append(
                 factor
-                * model.variables[FlowTransport].rename(
+                * transport_flow.rename(
                     set_transport_technologies="set_technologies",
                     set_edges="set_location",
                 )

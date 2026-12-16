@@ -17,49 +17,31 @@ class CapacityGrowthFromExistingCapacity(GenericExpression):
     """Capacity growth supported by depreciated pre-horizon capacity."""
 
     name = "capacity_growth_from_existing_capacity"
+    symbol = r"K^{\mathrm{diff,ex}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = ("set_technologies", "set_location", "set_years")
+    formulation = (
+        r"\left((1 + \sym{max_diffusion_rate})^{\sym{interval_between_years}} - 1"
+        r"\right) \sum_{\idx{set_existing_capacity_ids}} "
+        r"\sym{capacity_existing} \, "
+        r"(1 - \sym{knowledge_depreciation_rate})^{\sym{interval_between_years} "
+        r"(y - y_0) - 1 + \sym{lifetime} - \sym{lifetime_existing}} "
+        r"\quad \text{summing only vintages with } \sym{lifetime} \ge "
+        r"\sym{lifetime_existing} - \sym{interval_between_years} (y - y_0)"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct capacity growth supported by depreciated pre-horizon capacity.
-
-        Summary:
-            Capacity growth supported by depreciated pre-horizon capacity.
-
-        Formulation:
-
-        .. math::
-
-            d_{h,p,y} \\sum_{h\\prime}k^{existing}_{h\\prime,p}(1-\\delta_h)^{ \\Delta
-            y(y-y_0)-1 +\\tau_h-\\tau^{existing}_{h\\prime}}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        model = model_constructor.optimization_model
-        interval = model.parameters[IntervalBetweenYears]
-        capacity_addition = model.variables[CapacityAddition]
-        capacity_existing = model.parameters[CapacityExisting]
-        years_from_start = interval * (
-            capacity_addition.coords["set_years"] - model.sets[SetYears][0]
-        )
-        lifetime_existing = model.parameters[LifetimeExisting]
-        lifetime = model.parameters[Lifetime]
-        depreciation = model.parameters[KnowledgeDepreciationRate]
+    @staticmethod
+    def define(m):
+        # y_0 is the first modeled year.
+        years = m.template(CapacityAddition).coords["set_years"]
+        years_from_start = m.param(IntervalBetweenYears) * (years - m.sets[SetYears][0])
+        lifetime_existing = m.param(LifetimeExisting)
+        lifetime = m.param(Lifetime)
+        depreciation = m.param(KnowledgeDepreciationRate)
         factor = (1 - depreciation) ** (
             years_from_start - 1 + lifetime - lifetime_existing
         )
         factor = factor.where(lifetime >= lifetime_existing - years_from_start, 0)
-        return diffusion_rate(model_constructor) * (capacity_existing * factor).sum(
+        return diffusion_rate(m) * (m.param(CapacityExisting) * factor).sum(
             "set_existing_capacity_ids"
         )

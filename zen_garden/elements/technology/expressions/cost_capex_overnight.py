@@ -13,23 +13,10 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class CostCapexOvernight(GenericExpression):
-    """Overnight capacity-addition cost across all technology types."""
+    """Overnight investment cost of power-capacity additions of every technology."""
 
     name = "cost_capex_overnight"
-    doc = r"""Overnight power-capacity investment cost.
-
-    .. math::
-
-        \begin{cases}
-        \kappa^{\mathrm{capex,conv}}_{h,n,y}\Delta K_{h,n,y},
-        &h\in\mathcal H^{conv},\\
-        \kappa^{\mathrm{capex,stor}}_{h,n,y}\Delta K_{h,n,y},
-        &h\in\mathcal H^{stor},\\
-        \kappa^{\mathrm{capex,trans}}_{h,e,y}\Delta K_{h,e,y}
-        +\kappa^{\mathrm{distance}}_{h,e,y}G_{h,e,y},
-        &h\in\mathcal H^{trans}.
-        \end{cases}
-    """
+    symbol = r"I"
     unit_category = {"money": 1}
     indices = ("set_technologies", "set_location", "set_years")
     dependencies = (
@@ -39,17 +26,22 @@ class CostCapexOvernight(GenericExpression):
     )
     masks = (CapacityAdditionEligibleMask,)
     mask_default_value = 0.0
+    formulation = (
+        r"\sym{conversion_overnight_capex} + \sym{storage_overnight_capex}"
+        r" + \sym{transport_overnight_capex}"
+        r" \quad \text{(a term that is not defined counts as zero)}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        model = model_constructor.optimization_model
+    @staticmethod
+    def define(m):
+        # A skipped expression (no technologies of its type) gives 0 and is left
+        # out of the sum.
         pieces = [
-            model.expressions[expression]
+            m.expr(expression, default=0)
             for expression in (
                 ConversionOvernightCapex,
                 StorageOvernightCapex,
                 TransportOvernightCapex,
             )
-            if expression in model.expressions
         ]
-        return combine(*pieces)
+        return combine(*[piece for piece in pieces if not isinstance(piece, int)])

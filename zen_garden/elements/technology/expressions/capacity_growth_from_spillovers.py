@@ -26,8 +26,19 @@ class CapacityGrowthFromSpillovers(GenericExpression):
     """Capacity growth supported by local and cross-location installation knowledge."""
 
     name = "capacity_growth_from_spillovers"
+    symbol = r"K^{\mathrm{diff,spillover}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = ("set_technologies", "set_location", "set_years")
+    formulation = (
+        r"\left((1 + \sym{max_diffusion_rate})^{\sym{interval_between_years}} - 1"
+        r"\right) \sum_{y' \in \set{set_years}:\ y' < y} "
+        r"\left(\sym[h,p,y']{capacity_addition} + \sym{knowledge_spillover_rate} "
+        r"\sum_{\idx{set_nodes} \in \set{set_nodes} \setminus \{p\}} "
+        r"\sym[h,n,y']{capacity_addition}\right) "
+        r"(1 - \sym{knowledge_depreciation_rate})^{\sym{interval_between_years} "
+        r"(y - 1 - y')} \quad \text{spillover term only for } "
+        r"h \notin \set{set_transport_technologies},\ p \in \set{set_nodes}"
+    )
 
     @classmethod
     def should_construct(cls, model_constructor):
@@ -35,40 +46,20 @@ class CapacityGrowthFromSpillovers(GenericExpression):
             KnowledgeSpilloverRate
         ] != float("inf")
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct the model component.
-
-        Summary:
-            Capacity growth supported by local and cross-location installation
-            knowledge.
-
-        Formulation:
-
-        .. math::
-
-            d_{h,p,y} \\sum_{v<y}[ \\Delta K_{h,q,p,v} +s_h \\sum_{p\\prime\\ne p}
-            \\Delta K_{h,q,p\\prime,v}](1-\\delta_h)^{ \\Delta y(y-1-v)}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        model = model_constructor.optimization_model
-        capacity_addition = model.variables[CapacityAddition]
+    @staticmethod
+    def define(m):
+        # Read every component up front, so that the reads are the same when
+        # there is only one modeled year.
+        capacity_addition = m.var(CapacityAddition)
+        interval = m.param(IntervalBetweenYears)
+        depreciation = m.param(KnowledgeDepreciationRate)
+        spillover_value = m.param(KnowledgeSpilloverRate)
+        rate = diffusion_rate(m)
         years = pd.MultiIndex.from_tuples(
             [
                 (year, previous)
                 for year, previous in itertools.product(
-                    model.sets[SetYears], model.sets[SetYears]
+                    m.sets[SetYears], m.sets[SetYears]
                 )
                 if previous < year
             ],
@@ -77,8 +68,6 @@ class CapacityGrowthFromSpillovers(GenericExpression):
         if not len(years):
             return capacity_addition.where(xr.DataArray(False))
 
-        interval = model.parameters[IntervalBetweenYears]
-        depreciation = model.parameters[KnowledgeDepreciationRate]
         factors_series = pd.Series(
             {
                 (year, previous): (1 - depreciation)
@@ -104,16 +93,14 @@ class CapacityGrowthFromSpillovers(GenericExpression):
         additions_at_nodes = (
             additions.rename({"set_location": "set_location_temp"})
             .broadcast_like(location_index)
-            .sel(set_location_temp=model.sets[SetNodes])
+            .sel(set_location_temp=m.sets[SetNodes])
             .sum("set_location_temp")
         )
         spillovers = additions_at_nodes - additions
-        spillover_rate = xr.full_like(
-            spillovers.const, model.parameters[KnowledgeSpilloverRate]
-        )
-        type_mask = technology_type_mask(model_constructor)
+        spillover_rate = xr.full_like(spillovers.const, spillover_value)
+        type_mask = technology_type_mask(m)
         node_mask = capacity_addition.coords["set_location"].isin(
-            list(model.sets[SetNodes])
+            list(m.sets[SetNodes])
         )
         node_mask = node_mask.reindex(
             set_location=spillover_rate.coords["set_location"], fill_value=False
@@ -122,6 +109,4 @@ class CapacityGrowthFromSpillovers(GenericExpression):
             additions
             + spillover_rate.where(type_mask, 0).where(node_mask, 0) * spillovers
         )
-        return diffusion_rate(model_constructor) * (knowledge * factors).sum(
-            "set_years_prev"
-        )
+        return rate * (knowledge * factors).sum("set_years_prev")

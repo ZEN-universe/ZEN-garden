@@ -10,40 +10,21 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class AnnualTechnologyEmissions(GenericExpression):
-    """Aggregate technology emissions over technologies, locations, and hours."""
+    """Technology emissions summed over technologies, locations and hours."""
 
     name = "annual_technology_emissions"
+    symbol = r"M^{\mathrm{tech,yr}}"
     unit_category = {"emissions": 1}
     indices = ("set_years",)
     dependencies = (CarbonEmissionsTechnology,)
+    formulation = (
+        r"\sum_{\idx{set_technologies},\idx{set_location},"
+        r"\idx{set_representative_hours}} \sym{weight_representative_hours} \, "
+        r"\sym{carbon_emissions_technology}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct the model component.
-
-        Summary:
-            Aggregate technology emissions over technologies, locations, and hours.
-
-        Formulation:
-
-        .. math::
-
-            \\sum_{h,p,r}w_rE^{technology}_{h,p,y,r}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
+    @staticmethod
+    def define(m):
         return (
-            optimization_model.expressions[CarbonEmissionsTechnology]
-            * optimization_model.parameters[WeightRepresentativeHours]
+            m.expr(CarbonEmissionsTechnology) * m.param(WeightRepresentativeHours)
         ).sum(["set_technologies", "set_location", "set_representative_hours"])

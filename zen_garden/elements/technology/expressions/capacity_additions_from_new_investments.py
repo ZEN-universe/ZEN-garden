@@ -13,44 +13,25 @@ from zen_garden.model.linear_expression import transpose_linear_expression
 
 
 class CapacityAdditionsFromNewInvestments(GenericExpression):
-    """Map modeled investment decisions to their commissioning years."""
+    """Capacity commissioned from investments made within the modeled horizon."""
 
     name = "capacity_additions_from_new_investments"
+    symbol = r"\Delta K^{\mathrm{new}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = ("set_technologies", "set_location", "set_years")
+    formulation = (
+        r"\sum_{y' \in \set{set_years}:\ y' = y - \lceil \sym{construction_time} / "
+        r"\sym{interval_between_years} \rceil} \sym[h,p,y']{capacity_investment}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct map modeled investment decisions to their commissioning years.
-
-        Summary:
-            Map modeled investment decisions to their commissioning years.
-
-        Formulation:
-
-        .. math::
-
-            \\sum_{v\\in\\mathcal Y:v+\\tau_h^{construction}=y}K^{investment}_{h,q,p,v}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
-        addition = optimization_model.variables[CapacityAddition]
-        investment = optimization_model.variables[CapacityInvestment]
-        mapping = get_investment_time_mapping(model_constructor)
+    @staticmethod
+    def define(m):
+        addition = m.template(CapacityAddition)
+        investment = m.var(CapacityInvestment)
+        mapping = get_investment_time_mapping(m)
         current = mapping[
             mapping.index.get_level_values("set_time_steps_construction").isin(
-                optimization_model.sets[SetYears]
+                m.sets[SetYears]
             )
         ]
         current = current.to_xarray().broadcast_like(investment.mask).fillna(0)

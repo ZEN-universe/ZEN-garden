@@ -6,34 +6,24 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class CostCapexYearlyTotal(GenericExpression):
-    """Total annual power- and energy-capacity CAPEX."""
+    """Total annualized CAPEX of power and storage energy capacity."""
 
     name = "cost_capex_yearly_total"
-    doc = r"""Total annualized power- and storage-energy CAPEX.
-
-    .. math::
-
-        \sum_{h,p}a(r^{\mathrm{disc}},d_h)\left[
-        k^{\mathrm{existing,capex}}_{h,p,y}
-        +\sum_{v\in\mathcal V^{\mathrm{depr}}_{h,y}}
-        \kappa^{\mathrm{capex}}_{h,p,v}\Delta K_{h,p,v}\right]
-        +\sum_{h\in\mathcal H^{stor},n}a(r^{\mathrm{disc}},d_h)\left[
-        c^{\mathrm{existing,E}}_{h,n,y}
-        +\sum_{v\in\mathcal V^{\mathrm{depr}}_{h,y}}
-        \kappa^{\mathrm{capex,E}}_{h,n,v}\Delta E_{h,n,v}\right]
-    """
+    symbol = r"C^{\mathrm{cap,tot}}"
     unit_category = {"money": 1}
     indices = ("set_years",)
     dependencies = (CostCapexYearly, CostCapexYearlyEnergy)
+    formulation = (
+        r"\sum_{\idx{set_technologies},\idx{set_location}} \sym{cost_capex_yearly}"
+        r" + \sum_{\idx{set_storage_technologies},\idx{set_nodes}} "
+        r"\sym{cost_capex_yearly_energy}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        model = model_constructor.optimization_model
-        total = model.expressions[CostCapexYearly].sum(
-            ["set_technologies", "set_location"]
-        )
-        if CostCapexYearlyEnergy in model.expressions:
-            total += model.expressions[CostCapexYearlyEnergy].sum(
-                ["set_storage_technologies", "set_nodes"]
-            )
+    @staticmethod
+    def define(m):
+        total = m.expr(CostCapexYearly).sum(["set_technologies", "set_location"])
+        # 0 if the storage energy CAPEX was skipped (no storage technologies).
+        energy = m.expr(CostCapexYearlyEnergy, default=0)
+        if not isinstance(energy, int):
+            total += energy.sum(["set_storage_technologies", "set_nodes"])
         return total

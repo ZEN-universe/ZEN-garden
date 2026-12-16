@@ -19,41 +19,30 @@ class CapacityGrowthFromLocalLearning(GenericExpression):
     """Capacity growth supported by depreciated additions at the same location."""
 
     name = "capacity_growth_from_local_learning"
+    symbol = r"K^{\mathrm{diff,local}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = ("set_technologies", "set_location", "set_years")
+    formulation = (
+        r"\left((1 + \sym{max_diffusion_rate})^{\sym{interval_between_years}} - 1"
+        r"\right) \sum_{y' \in \set{set_years}:\ y' < y} "
+        r"\sym[h,p,y']{capacity_addition} \, "
+        r"(1 - \sym{knowledge_depreciation_rate})^{\sym{interval_between_years} "
+        r"(y - 1 - y')}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct the model component.
-
-        Summary:
-            Capacity growth supported by depreciated additions at the same location.
-
-        Formulation:
-
-        .. math::
-
-            d_{h,p,y}\\sum_{v<y}\\Delta K_{h,q,p,v}(1-\\delta_h)^{\\Delta y(y-1-v)}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        model = model_constructor.optimization_model
-        capacity_addition = model.variables[CapacityAddition]
+    @staticmethod
+    def define(m):
+        # Read every component up front, so that the reads are the same when
+        # there is only one modeled year.
+        capacity_addition = m.var(CapacityAddition)
+        interval = m.param(IntervalBetweenYears)
+        depreciation = m.param(KnowledgeDepreciationRate)
+        rate = diffusion_rate(m)
         years = pd.MultiIndex.from_tuples(
             [
                 (year, previous)
                 for year, previous in itertools.product(
-                    model.sets[SetYears], model.sets[SetYears]
+                    m.sets[SetYears], m.sets[SetYears]
                 )
                 if previous < year
             ],
@@ -62,8 +51,6 @@ class CapacityGrowthFromLocalLearning(GenericExpression):
         if not len(years):
             return capacity_addition.where(xr.DataArray(False))
 
-        interval = model.parameters[IntervalBetweenYears]
-        depreciation = model.parameters[KnowledgeDepreciationRate]
         factors_series = pd.Series(
             {
                 (year, previous): (1 - depreciation)
@@ -77,6 +64,4 @@ class CapacityGrowthFromLocalLearning(GenericExpression):
             {"set_years": "set_years_prev"}
         ).broadcast_like(previous_years)
         factors = factors_series.to_xarray().broadcast_like(additions.lower).fillna(0)
-        return diffusion_rate(model_constructor) * (additions * factors).sum(
-            "set_years_prev"
-        )
+        return rate * (additions * factors).sum("set_years_prev")

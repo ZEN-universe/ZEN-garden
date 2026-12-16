@@ -5,21 +5,16 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class CapacityPrevious(GenericExpression):
-    """Installed capacity before additions made in the current year."""
+    """Installed capacity before the additions made in the current year."""
 
     name = "capacity_previous"
-    doc = r"""Installed power capacity before current-year additions.
-
-    .. math::
-
-        K_{h,p,y}-\Delta K_{h,p,y}
-    """
+    symbol = r"K^{\mathrm{prev}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = ("set_technologies", "set_location", "set_years")
     masks = (CapacityAvailableMask,)
     mask_default_value = 0.0
+    formulation = r"\sym{capacity} - \sym{capacity_addition}"
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        model = model_constructor.optimization_model
-        return model.variables[Capacity] - model.variables[CapacityAddition]
+    @staticmethod
+    def define(m):
+        return m.var(Capacity) - m.var(CapacityAddition)

@@ -123,15 +123,6 @@ def test_mask_names_are_unique():
 # moves to the ``formulation`` attribute; remove a name once it is migrated.
 DOCS_WITH_FORMULATION = frozenset(
     {
-        "CapacityPrevious",
-        "CarbonEmissionsTechnology",
-        "CarbonEmissionsTechnologyTotal",
-        "CostCapexOvernight",
-        "CostCapexYearly",
-        "CostCapexYearlyTotal",
-        "CostOpexVariable",
-        "CostOpexYearly",
-        "CostOpexYearlyTotal",
     }
 )
 

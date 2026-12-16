@@ -328,8 +328,7 @@ def test_previous_capacity_expression():
     capacity = xr.DataArray([[[5.0]], [[4.0]], [[np.nan]]], coords=coordinates)
     additions = xr.DataArray([[[0.0]], [[1.5]], [[np.nan]]], coords=coordinates)
     model = SimpleNamespace(variables={Capacity: capacity, CapacityAddition: additions})
-    constructor = SimpleNamespace(optimization_model=model)
-    previous = CapacityPrevious.get_expression(constructor)
+    previous = CapacityPrevious.define(SimpleNamespace(var=model.variables.get))
     assert previous.sel(set_technologies="existing").item() == 5.0
     assert previous.sel(set_technologies="new").item() == 2.5
     assert np.isnan(previous.sel(set_technologies="inactive").item())

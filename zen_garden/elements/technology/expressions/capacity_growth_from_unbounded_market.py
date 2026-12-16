@@ -14,68 +14,54 @@ from zen_garden.elements.technology.sets.relation_technology_reference_carrier i
 from zen_garden.model.component_types.expression import GenericExpression
 
 
+def _class_technologies(m, technology):
+    """Return the technologies of the same element type as ``technology``.
+
+    The element type is looked up in the element registry (not a model
+    component), so this is not recorded as a read.
+    """
+    element = m.model_constructor.element_registry.get_element_by_name(technology)
+    if element is None:
+        raise ValueError(f"Element {technology} not found")
+    return m.sets[element.label]
+
+
 class CapacityGrowthFromUnboundedMarket(GenericExpression):
     """Capacity growth supported by peers serving the same reference carrier."""
 
     name = "capacity_growth_from_unbounded_market"
+    symbol = r"K^{\mathrm{diff,free}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = ("set_technologies", "set_location", "set_years")
     dependencies = (CapacityPrevious,)
+    formulation = (
+        r"\sum_{h' \ne h:\ c^{\mathrm{ref}}_{h'} = c^{\mathrm{ref}}_{h}} "
+        r"\sym{market_share_unbounded} \, \sym[h',p,y]{capacity_previous}"
+        r" \quad \text{summing over the technologies } h' \text{ of the same "
+        r"technology type as } h"
+    )
 
     @staticmethod
-    def _class_technologies(model_constructor, technology):
-        """Return technologies belonging to the same concrete element class."""
-        model = model_constructor.optimization_model
-        element = model_constructor.element_registry.get_element_by_name(technology)
-        if element is None:
-            raise ValueError(f"Element {technology} not found")
-        return model.sets[element.label]
-
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct the model component.
-
-        Summary:
-            Capacity growth supported by peers serving the same reference carrier.
-
-        Formulation:
-
-        .. math::
-
-             \\sum_{h\\prime\\ne h:c_{h\\prime}^{ref}
-            =c_h^{ref}}s^{market}K^{previous}_{h\\prime,q,p,y}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        model = model_constructor.optimization_model
-        capacity_previous = model.expressions[CapacityPrevious]
+    def define(m):
+        capacity_previous = m.expr(CapacityPrevious)
+        market_share = m.param(MarketShareUnbounded)
         reference_carriers = {
-            technology: model.sets.project_relation(
+            technology: m.sets.project_relation(
                 RelationTechnologyReferenceCarrier,
                 SetCarriers,
                 set_technologies=technology,
             )[0]
-            for technology in model.sets[SetTechnologies]
+            for technology in m.sets[SetTechnologies]
         }
         shares = {
             (technology, other): (
-                model.parameters[MarketShareUnbounded]
+                market_share
                 if other != technology
                 and reference_carriers[technology] == reference_carriers[other]
                 else 0
             )
-            for technology in model.sets[SetTechnologies]
-            for other in cls._class_technologies(model_constructor, technology)
+            for technology in m.sets[SetTechnologies]
+            for other in _class_technologies(m, technology)
         }
         shares = pd.Series(shares)
         shares.index.names = ["set_technologies", "set_other_technologies"]

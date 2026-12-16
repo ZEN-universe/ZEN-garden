@@ -23,8 +23,20 @@ class CapacityGrowthFromExistingCapacityWithSpillovers(GenericExpression):
     """Capacity growth supported by existing capacity with location spillovers."""
 
     name = "capacity_growth_from_existing_capacity_with_spillovers"
+    symbol = r"K^{\mathrm{diff,ex,spillover}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = ("set_technologies", "set_location", "set_years")
+    formulation = (
+        r"\left((1 + \sym{max_diffusion_rate})^{\sym{interval_between_years}} - 1"
+        r"\right) \sum_{\idx{set_existing_capacity_ids}} \left(\sym{capacity_existing}"
+        r" + \sym{knowledge_spillover_rate} \sum_{p' \ne p} "
+        r"\sym[h,p',v]{capacity_existing}\right) "
+        r"(1 - \sym{knowledge_depreciation_rate})^{\sym{interval_between_years} "
+        r"(y - y_0) - 1 + \sym{lifetime} - \sym{lifetime_existing}} "
+        r"\quad \text{summing only vintages with } \sym{lifetime} \ge "
+        r"\sym{lifetime_existing} - \sym{interval_between_years} (y - y_0)"
+        r"\text{; no spillover term for } h \in \set{set_transport_technologies}"
+    )
 
     @classmethod
     def should_construct(cls, model_constructor):
@@ -32,51 +44,23 @@ class CapacityGrowthFromExistingCapacityWithSpillovers(GenericExpression):
             KnowledgeSpilloverRate
         ] != float("inf")
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct the model component.
-
-        Summary:
-            Capacity growth supported by existing capacity with location spillovers.
-
-        Formulation:
-
-        .. math::
-
-            d_{h,p,y} \\sum_{h\\prime}[k^{existing}_{h\\prime,p} +s_h
-            \\sum_{p\\prime\\ne p}k^{existing}_{h\\prime,p\\prime}](1-\\delta_h)^{
-            \\Delta y(y-y_0)-1 +\\tau_h-\\tau^{existing}_{h\\prime}}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        model = model_constructor.optimization_model
-        interval = model.parameters[IntervalBetweenYears]
-        capacity_addition = model.variables[CapacityAddition]
-        capacity_existing = model.parameters[CapacityExisting]
-        years_from_start = interval * (
-            capacity_addition.coords["set_years"] - model.sets[SetYears][0]
-        )
-        lifetime_existing = model.parameters[LifetimeExisting]
-        lifetime = model.parameters[Lifetime]
-        depreciation = model.parameters[KnowledgeDepreciationRate]
+    @staticmethod
+    def define(m):
+        # y_0 is the first modeled year.
+        years = m.template(CapacityAddition).coords["set_years"]
+        years_from_start = m.param(IntervalBetweenYears) * (years - m.sets[SetYears][0])
+        lifetime_existing = m.param(LifetimeExisting)
+        lifetime = m.param(Lifetime)
+        depreciation = m.param(KnowledgeDepreciationRate)
         factor = (1 - depreciation) ** (
             years_from_start - 1 + lifetime - lifetime_existing
         )
         factor = factor.where(lifetime >= lifetime_existing - years_from_start, 0)
-        spillover_rate = model.parameters[KnowledgeSpilloverRate]
-        capacity_existing = capacity_existing + spillover_rate * (
+        capacity_existing = m.param(CapacityExisting)
+        # Spillovers from other locations apply to node technologies only.
+        capacity_existing = capacity_existing + m.param(KnowledgeSpilloverRate) * (
             capacity_existing.sum("set_location") - capacity_existing
-        ).where(technology_type_mask(model_constructor), 0)
-        return diffusion_rate(model_constructor) * (capacity_existing * factor).sum(
+        ).where(technology_type_mask(m), 0)
+        return diffusion_rate(m) * (capacity_existing * factor).sum(
             "set_existing_capacity_ids"
         )

@@ -17,48 +17,28 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class AnnualFixedOpex(GenericExpression):
-    """Calculate fixed OPEX from installed power and energy capacity."""
+    """Fixed OPEX of installed power capacity and storage energy capacity."""
 
     name = "annual_fixed_opex"
+    symbol = r"C^{\mathrm{op,fix}}"
     unit_category = {"money": 1}
     indices = ("set_technologies", "set_location", "set_years")
+    formulation = (
+        r"\sym{opex_specific_fixed} \, \sym{capacity}"
+        r" + \sym[h,p,y]{opex_specific_fixed_energy} \, \sym[h,p,y]{capacity_energy}"
+        r" \quad \text{with the second term only for } "
+        r"h \in \set{set_storage_technologies}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct calculate fixed opex from installed power and energy capacity.
-
-        Summary:
-            Calculate fixed OPEX from installed power and energy capacity.
-
-        Formulation:
-
-        .. math::
-
-            \\sum_qk^{opex,fixed}_{h,q,p,y}K_{h,q,p,y}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
-        power_cost = (
-            optimization_model.parameters[OpexSpecificFixed]
-            * optimization_model.variables[Capacity]
-        )
-        if not optimization_model.sets[SetStorageTechnologies]:
+    @staticmethod
+    def define(m):
+        power_cost = m.param(OpexSpecificFixed) * m.var(Capacity)
+        # Read in every case, so that the reads do not depend on the sets; the
+        # storage variable and parameter exist (empty) without storage.
+        storage_energy_cost = m.param(OpexSpecificFixedEnergy) * m.var(CapacityEnergy)
+        if not m.sets[SetStorageTechnologies]:
             return power_cost
-        storage_energy_cost = (
-            optimization_model.parameters[OpexSpecificFixedEnergy]
-            * optimization_model.variables[CapacityEnergy]
-        ).rename(
+        storage_energy_cost = storage_energy_cost.rename(
             {
                 "set_storage_technologies": "set_technologies",
                 "set_nodes": "set_location",

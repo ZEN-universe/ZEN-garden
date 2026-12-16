@@ -7,44 +7,28 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class AnnualizedCapexFromExistingCapacity(GenericExpression):
-    """Annualize remaining overnight CAPEX of existing capacity."""
+    """Annualized remaining overnight CAPEX of existing capacity."""
 
     name = "annualized_capex_from_existing_capacity"
+    symbol = r"C^{\mathrm{cap,ex}}"
     unit_category = {"money": 1}
     indices = ("set_technologies", "set_location", "set_years")
+    formulation = (
+        r"\frac{\sym{discount_rate} "
+        r"(1 + \sym{discount_rate})^{\sym{depreciation_time}}}"
+        r"{(1 + \sym{discount_rate})^{\sym{depreciation_time}} - 1} \, "
+        r"\sym{existing_capex} \quad \text{or } \sym{existing_capex} / "
+        r"\sym{depreciation_time} \text{ if } \sym{discount_rate} = 0"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct annualize remaining overnight capex of existing capacity.
-
-        Summary:
-            Annualize remaining overnight CAPEX of existing capacity.
-
-        Formulation:
-
-        .. math::
-
-            a(q,d_h)k^{existing,capex}_{h,p,y}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
-        discount_rate = optimization_model.parameters[DiscountRate]
-        depreciation_time = optimization_model.parameters[DepreciationTime]
+    @staticmethod
+    def define(m):
+        discount_rate = m.param(DiscountRate)
+        depreciation_time = m.param(DepreciationTime)
         annuity = (
             ((1 + discount_rate) ** depreciation_time * discount_rate)
             / ((1 + discount_rate) ** depreciation_time - 1)
             if discount_rate != 0
             else 1 / depreciation_time
         )
-        return annuity * optimization_model.parameters[ExistingCapex]
+        return annuity * m.param(ExistingCapex)

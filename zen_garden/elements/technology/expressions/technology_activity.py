@@ -14,9 +14,10 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class TechnologyActivity(GenericExpression):
-    """Combine conversion, storage, and transport operational activity."""
+    """Operational activity of conversion, storage and transport technologies."""
 
     name = "technology_activity"
+    symbol = r"F^{\mathrm{act}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
         "set_technologies",
@@ -25,54 +26,36 @@ class TechnologyActivity(GenericExpression):
         "set_representative_hours",
     )
     dependencies = (ConversionReferenceFlow, StorageThroughput)
+    formulation = (
+        r"\sym[h,p,y,r]{conversion_reference_flow} \text{ if } "
+        r"h \in \set{set_conversion_technologies},\quad "
+        r"\sym{storage_throughput} \text{ if } h \in \set{set_storage_technologies},"
+        r"\quad \sym[h,p,y,r]{flow_transport} \text{ if } "
+        r"h \in \set{set_transport_technologies}"
+    )
 
     @classmethod
     def should_construct(cls, model_constructor):
         technologies = model_constructor.optimization_model.sets.on_off_technologies()
         return bool(technologies)
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct combine conversion, storage, and transport operational activity.
-
-        Summary:
-            Combine conversion, storage, and transport operational activity.
-
-        Formulation:
-
-        .. math::
-
-            \\begin{cases}F^{ref}_{h,p,y,r}&h \\in \\mathcal
-            H^{conv}\\\\F^{trans}_{h,p,y,r}&h \\in \\mathcal
-            H^{trans}\\\\F^{ch}_{h,p,y,r} +F^{dis}_{h,p,y,r}&h \\in \\mathcal
-            H^{storage}\\end{cases}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
-        conversion = optimization_model.expressions[ConversionReferenceFlow].rename(
+    @staticmethod
+    def define(m):
+        conversion = m.expr(ConversionReferenceFlow).rename(
             {
                 "set_conversion_technologies": "set_technologies",
                 "set_nodes": "set_location",
             }
         )
-        transport = optimization_model.variables[FlowTransport].rename(
+        transport = m.var(FlowTransport).rename(
             {
                 "set_transport_technologies": "set_technologies",
                 "set_edges": "set_location",
             }
         )
         activities = [conversion, 1 * transport]
-        if StorageThroughput in optimization_model.expressions:
-            activities.append(optimization_model.expressions[StorageThroughput])
+        # 0 if the storage throughput was skipped (no storage technologies).
+        storage = m.expr(StorageThroughput, default=0)
+        if not isinstance(storage, int):
+            activities.append(storage)
         return combine(*activities)

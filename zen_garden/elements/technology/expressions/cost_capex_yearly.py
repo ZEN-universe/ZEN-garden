@@ -12,22 +12,10 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class CostCapexYearly(GenericExpression):
-    """Annualized CAPEX from existing and modeled capacity."""
+    """Annualized CAPEX of existing capacity and modeled investments."""
 
     name = "cost_capex_yearly"
-    doc = r"""Annualized power-capacity investment cost.
-
-    .. math::
-
-        a(r^{\mathrm{disc}},d_h)\left[
-        k^{\mathrm{existing,capex}}_{h,p,y}
-        +\sum_{v\in\mathcal V^{\mathrm{depr}}_{h,y}}
-        \underbrace{\kappa^{\mathrm{capex}}_{h,p,v}\Delta K_{h,p,v}
-        +\mathbb 1_{h\in\mathcal H^{trans}}
-        \kappa^{\mathrm{distance}}_{h,p,v}G_{h,p,v}}
-        _{\text{applicable conversion, storage, or transport investment}}
-        \right]
-    """
+    symbol = r"C^{\mathrm{cap}}"
     unit_category = {"money": 1}
     indices = ("set_technologies", "set_location", "set_years")
     dependencies = (
@@ -36,17 +24,20 @@ class CostCapexYearly(GenericExpression):
     )
     masks = (CapexActiveMask,)
     mask_default_value = 0.0
+    formulation = (
+        r"\sym{annualized_capex_from_existing_capacity}"
+        r" + \sym{annualized_capex_from_new_investments}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        model = model_constructor.optimization_model
-        expression = model.expressions[AnnualizedCapexFromNewInvestments]
+    @staticmethod
+    def define(m):
+        new = m.expr(AnnualizedCapexFromNewInvestments)
+        # The existing CAPEX is a parameter: add it to the constant.
         data = xr.Dataset(
             {
-                "coeffs": expression.coeffs,
-                "vars": expression.vars,
-                "const": expression.const
-                + model.expressions[AnnualizedCapexFromExistingCapacity],
+                "coeffs": new.coeffs,
+                "vars": new.vars,
+                "const": new.const + m.expr(AnnualizedCapexFromExistingCapacity),
             }
         )
-        return LinearExpression(data, model.lp_model)
+        return LinearExpression(data, new.model)

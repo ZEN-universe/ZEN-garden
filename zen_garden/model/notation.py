@@ -30,6 +30,7 @@ from typing import Any
 # Words allowed in superscripts, ``^{\mathrm{word,word}}``, with their meaning.
 # Upper-case entries are established acronyms.
 ABBREVIATIONS: Mapping[str, str] = {
+    "act": "activity",
     "add": "addition",
     "ann": "annual",
     "base": "base technology of a retrofit",
@@ -80,6 +81,7 @@ ABBREVIATIONS: Mapping[str, str] = {
     "spillover": "knowledge spillover",
     "stor": "storage",
     "surv": "surviving (not yet retired)",
+    "tech": "technology",
     "tot": "total over the index sets",
     "trans": "transport",
     "unavail": "unavailable (infinite distance)",
