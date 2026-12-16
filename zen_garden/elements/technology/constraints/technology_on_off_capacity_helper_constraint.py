@@ -1,3 +1,9 @@
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetRepresentativeHours,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.expressions.on_off_capacity_limit import (
     OnOffCapacityLimit,
 )
@@ -17,10 +23,10 @@ class TechnologyOnOffCapacityHelperConstraint(GenericConstraint):
 
     name = "constraint_technology_on_off_capacity_helper"
     indices = (
-        "set_technologies",
-        "set_location",
-        "set_years",
-        "set_representative_hours",
+        SetTechnologies,
+        SetLocation,
+        SetYears,
+        SetRepresentativeHours,
     )
     formulation = (
         r"\sym{capacity_on_off_helper_var} \le \sym{on_off_capacity_limit} \, "

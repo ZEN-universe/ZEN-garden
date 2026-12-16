@@ -1,6 +1,11 @@
 """Annualized CAPEX attributable to existing capacity."""
 
 from zen_garden.elements.energy_system.parameters.discount_rate import DiscountRate
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.parameters.depreciation_time import DepreciationTime
 from zen_garden.elements.technology.parameters.existing_capex import ExistingCapex
 from zen_garden.model.component_types.expression import GenericExpression
@@ -12,7 +17,7 @@ class AnnualizedCapexFromExistingCapacity(GenericExpression):
     name = "annualized_capex_from_existing_capacity"
     symbol = r"C^{\mathrm{cap,ex}}"
     unit_category = {"money": 1}
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     formulation = (
         r"\frac{\sym{discount_rate} "
         r"(1 + \sym{discount_rate})^{\sym{depreciation_time}}}"

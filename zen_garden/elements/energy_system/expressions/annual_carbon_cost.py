@@ -30,7 +30,7 @@ class AnnualCarbonCost(GenericExpression):
     name = "annual_carbon_cost"
     symbol = r"C^{\mathrm{CO_2}}"
     unit_category = {"money": 1}
-    indices = ("set_years",)
+    indices = (SetYears,)
     dependencies = (CarbonEmissionsAnnual,)
     formulation = (
         r"\sym{price_carbon_emissions} \, \sym{carbon_emissions_annual}"

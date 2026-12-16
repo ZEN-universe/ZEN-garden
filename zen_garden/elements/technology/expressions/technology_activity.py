@@ -3,6 +3,12 @@
 from zen_garden.elements.conversion_technology.expressions.conversion_reference_flow import (  # noqa: E501
     ConversionReferenceFlow,
 )
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetRepresentativeHours,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.storage_technology.expressions.storage_throughput import (
     StorageThroughput,
 )
@@ -23,10 +29,10 @@ class TechnologyActivity(GenericExpression):
     symbol = r"F^{\mathrm{act}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
-        "set_technologies",
-        "set_location",
-        "set_years",
-        "set_representative_hours",
+        SetTechnologies,
+        SetLocation,
+        SetYears,
+        SetRepresentativeHours,
     )
     dependencies = (ConversionReferenceFlow, StorageThroughput)
     formulation = (

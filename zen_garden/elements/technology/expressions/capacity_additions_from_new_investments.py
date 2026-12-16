@@ -1,5 +1,6 @@
 """Capacity commissioned from decisions inside the modeled horizon."""
 
+from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
 from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.technology.construction_time import (
     get_investment_time_mapping,
@@ -18,7 +19,7 @@ class CapacityAdditionsFromNewInvestments(GenericExpression):
     name = "capacity_additions_from_new_investments"
     symbol = r"\Delta K^{\mathrm{new}}"
     unit_category = {"energy_quantity": 1, "time": -1}
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     formulation = (
         r"\sum_{y' \in \set{set_years}:\ y' = y - \lceil \sym{construction_time} / "
         r"\sym{interval_between_years} \rceil} \sym[h,p,y']{capacity_investment}"

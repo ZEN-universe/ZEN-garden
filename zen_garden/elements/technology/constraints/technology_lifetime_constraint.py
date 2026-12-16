@@ -1,5 +1,10 @@
 """End-of-year available-capacity constraint."""
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.expressions.surviving_capacity_additions import (
     SurvivingCapacityAdditions,
 )
@@ -16,7 +21,7 @@ class TechnologyLifetimeConstraint(GenericConstraint):
     """Define end-of-year capacity from existing and surviving vintages."""
 
     name = "constraint_technology_lifetime"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     masks = (CapacityAvailableMask,)
     formulation = (
         r"\sym{capacity} = \sym{existing_capacities}"

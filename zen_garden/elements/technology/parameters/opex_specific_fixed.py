@@ -1,3 +1,8 @@
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.transport_technology.parameters.distance import Distance
 from zen_garden.model.component_types.parameter import (
     GenericParameter,
@@ -10,7 +15,7 @@ class OpexSpecificFixed(GenericParameter):
 
     name = "opex_specific_fixed"
     symbol = r"\kappa^{\mathrm{op,fix}}"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     doc = "Parameter which specifies the fixed annual specific opex."
     unit_category = {"money": 1, "energy_quantity": -1, "time": 1}
     dependencies = (Distance,)

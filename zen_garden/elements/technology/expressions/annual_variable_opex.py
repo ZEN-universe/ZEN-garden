@@ -3,6 +3,11 @@
 from zen_garden.elements.energy_system.parameters.weight_representative_hours import (
     WeightRepresentativeHours,
 )
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.expressions.cost_opex_variable import (
     CostOpexVariable,
 )
@@ -15,7 +20,7 @@ class AnnualVariableOpex(GenericExpression):
     name = "annual_variable_opex"
     symbol = r"C^{\mathrm{op,var,yr}}"
     unit_category = {"money": 1}
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     dependencies = (CostOpexVariable,)
     formulation = (
         r"\sum_{\idx{set_representative_hours}} \sym{weight_representative_hours}"

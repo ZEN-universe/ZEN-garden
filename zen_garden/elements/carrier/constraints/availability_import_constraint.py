@@ -2,6 +2,12 @@ from zen_garden.elements.carrier.parameters.availability_import import (
     AvailabilityImport,
 )
 from zen_garden.elements.carrier.variables.flow_import import FlowImport
+from zen_garden.elements.energy_system.sets import (
+    SetCarriers,
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.model.component_types.constraint import GenericConstraint
 
 
@@ -10,10 +16,10 @@ class AvailabilityImportConstraint(GenericConstraint):
 
     name = "constraint_availability_import"
     indices = (
-        "set_carriers",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetCarriers,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     formulation = r"\sym{flow_import} \le \sym{availability_import}"
 

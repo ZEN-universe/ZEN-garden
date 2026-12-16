@@ -28,6 +28,9 @@ Pattern rules (enforced by ``tests/unit_tests/test_building_blocks.py``):
 
 from __future__ import annotations
 
+import os
+import sys
+import warnings
 from typing import TYPE_CHECKING, Any, ClassVar
 
 if TYPE_CHECKING:
@@ -56,8 +59,12 @@ def _is_relation_class(value: object) -> bool:
 class HasIndices:
     """Declare the sets a component is defined over.
 
-    ``indices`` is a tuple of set names, required in the class body of every
-    concrete component, without duplicates. Use ``()`` for a scalar component.
+    ``indices`` is a tuple of set classes (``GenericDomainSet`` or
+    ``GenericIndex`` subclasses), required in the class body of every concrete
+    component, without duplicates. Use ``()`` for a scalar component. The
+    classes are replaced by their names when the class is created, so
+    ``cls.indices`` is always a tuple of set names. Set names given as strings
+    are still accepted, but deprecated.
     """
 
     indices: ClassVar[tuple[str, ...]]
@@ -69,10 +76,47 @@ class HasIndices:
         indices = _require_own(cls, "indices")
         if not isinstance(indices, tuple):
             raise TypeError(f"{cls.__name__}.indices must be a tuple")
-        if not all(isinstance(index, str) and index for index in indices):
-            raise TypeError(f"{cls.__name__}.indices must contain non-empty set names")
-        if len(set(indices)) != len(indices):
+        names = tuple(_index_name(cls, index) for index in indices)
+        if len(set(names)) != len(names):
             raise TypeError(f"{cls.__name__}.indices must not contain duplicates")
+        cls.indices = names
+
+
+def _stacklevel_outside_this_package() -> int:
+    """Return the ``warnings`` stacklevel of the class definition.
+
+    Counted from the caller of this function: the first frame outside
+    ``component_types`` (whose ``__init_subclass__`` chain varies in depth)
+    and outside frozen modules (``abc.ABCMeta.__new__``).
+    """
+    package = os.path.dirname(os.path.abspath(__file__))
+    frame = sys._getframe(1)
+    level = 1
+    while frame is not None:
+        filename = frame.f_code.co_filename
+        if not (filename.startswith("<frozen") or filename.startswith(package)):
+            break
+        frame = frame.f_back
+        level += 1
+    return level
+
+
+def _index_name(cls: type, index: object) -> str:
+    """Return the set name of one ``indices`` entry of ``cls``."""
+    if isinstance(index, type) and issubclass(index, HasSetNotation):
+        return index.name
+    if isinstance(index, str) and index:
+        warnings.warn(
+            f"{cls.__name__}.indices names the set {index!r} as a string; "
+            "declare the set class instead",
+            DeprecationWarning,
+            stacklevel=_stacklevel_outside_this_package(),
+        )
+        return index
+    raise TypeError(
+        f"{cls.__name__}.indices must contain set classes (GenericDomainSet or "
+        f"GenericIndex), got {index!r}"
+    )
 
 
 class HasIndexRelations:

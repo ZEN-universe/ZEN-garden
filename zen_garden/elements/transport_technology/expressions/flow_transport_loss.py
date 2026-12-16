@@ -1,4 +1,10 @@
+from zen_garden.elements.energy_system.sets import (
+    SetEdges,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.elements.technology.masks import PowerOperationMask
+from zen_garden.elements.technology.sets import SetTransportTechnologies
 from zen_garden.elements.transport_technology.masks import FiniteTransportRouteMask
 from zen_garden.elements.transport_technology.parameters.transport_loss_factor import (
     TransportLossFactor,
@@ -16,10 +22,10 @@ class FlowTransportLoss(GenericExpression):
     symbol = r"F^{\mathrm{loss}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
-        "set_transport_technologies",
-        "set_edges",
-        "set_years",
-        "set_representative_hours",
+        SetTransportTechnologies,
+        SetEdges,
+        SetYears,
+        SetRepresentativeHours,
     )
     masks = (PowerOperationMask, FiniteTransportRouteMask)
     mask_default_value = 0.0

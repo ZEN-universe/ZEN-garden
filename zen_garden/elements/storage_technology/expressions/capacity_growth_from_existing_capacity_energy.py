@@ -4,6 +4,7 @@ from zen_garden.elements.energy_system.parameters.interval_between_years import 
 from zen_garden.elements.energy_system.parameters.knowledge_depreciation_rate import (
     KnowledgeDepreciationRate,
 )
+from zen_garden.elements.energy_system.sets import SetNodes
 from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.storage_technology.parameters.capacity_existing_energy import (
     CapacityExistingEnergy,
@@ -14,6 +15,7 @@ from zen_garden.elements.storage_technology.variables.capacity_addition_energy i
 from zen_garden.elements.technology.diffusion import storage_energy_diffusion_rate
 from zen_garden.elements.technology.parameters.lifetime import Lifetime
 from zen_garden.elements.technology.parameters.lifetime_existing import LifetimeExisting
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -23,7 +25,7 @@ class CapacityGrowthFromExistingCapacityEnergy(GenericExpression):
     name = "capacity_growth_from_existing_capacity_energy"
     symbol = r"E^{\mathrm{diff,ex}}"
     unit_category = {"energy_quantity": 1}
-    indices = ("set_storage_technologies", "set_nodes", "set_years")
+    indices = (SetStorageTechnologies, SetNodes, SetYears)
     formulation = (
         r"\left((1 + \sym{max_diffusion_rate})^{\sym{interval_between_years}} - 1"
         r"\right) \sum_{\idx{set_existing_capacity_ids}} "

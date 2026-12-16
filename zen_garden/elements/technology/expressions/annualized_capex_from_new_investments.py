@@ -5,6 +5,7 @@ import itertools
 import pandas as pd
 
 from zen_garden.elements.energy_system.parameters.discount_rate import DiscountRate
+from zen_garden.elements.energy_system.sets import SetLocation
 from zen_garden.elements.energy_system.sets.set_technologies import SetTechnologies
 from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.technology.expressions.cost_capex_overnight import (
@@ -24,7 +25,7 @@ class AnnualizedCapexFromNewInvestments(GenericExpression):
     name = "annualized_capex_from_new_investments"
     symbol = r"C^{\mathrm{cap,inv}}"
     unit_category = {"money": 1}
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     dependencies = (CostCapexOvernight,)
     formulation = (
         r"\alpha_{h} \sum_{y' = \max\left(y_0,\ y - \lfloor "

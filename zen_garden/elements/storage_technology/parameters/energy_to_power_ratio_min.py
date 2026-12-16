@@ -1,3 +1,4 @@
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.parameter import GenericParameter
 
 
@@ -6,6 +7,6 @@ class EnergyToPowerRatioMin(GenericParameter):
 
     name = "energy_to_power_ratio_min"
     symbol = r"r^{\mathrm{EP,min}}"
-    indices = ("set_storage_technologies",)
+    indices = (SetStorageTechnologies,)
     doc = "Minimum energy-to-power ratio for storage technologies."
     unit_category = {"time": 1}

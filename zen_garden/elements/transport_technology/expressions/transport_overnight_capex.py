@@ -2,6 +2,11 @@
 
 import numpy as np
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.energy_system.sets.set_edges import SetEdges
 from zen_garden.elements.technology.sets.set_transport_technologies import (
     SetTransportTechnologies,
@@ -26,7 +31,7 @@ class TransportOvernightCapex(GenericExpression):
     name = "transport_overnight_capex"
     symbol = r"I^{\mathrm{trans}}"
     unit_category = {"money": 1}
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     formulation = (
         r"\sym[h,p,y]{capex_specific_transport} \, \sym{capacity_addition} "
         r"+ \sym[h,p,y]{transport_capex_distance} \, \sym{technology_installation} "

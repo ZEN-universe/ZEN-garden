@@ -1,3 +1,8 @@
+from zen_garden.elements.energy_system.sets import SetNodes
+from zen_garden.elements.technology.sets import (
+    SetExistingCapacityIds,
+    SetStorageTechnologies,
+)
 from zen_garden.model.component_types.parameter import GenericParameter
 
 
@@ -7,9 +12,9 @@ class CapexCapacityExistingEnergy(GenericParameter):
     name = "capex_capacity_existing_energy"
     symbol = r"\kappa^{\mathrm{cap,ex,E}}"
     indices = (
-        "set_storage_technologies",
-        "set_nodes",
-        "set_existing_capacity_ids",
+        SetStorageTechnologies,
+        SetNodes,
+        SetExistingCapacityIds,
     )
     doc = "Outstanding CAPEX of existing storage energy capacity."
     unit_category = {"money": 1}

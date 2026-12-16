@@ -1,5 +1,10 @@
 """Operational mask derived from available power capacity."""
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.energy_system.sets.set_representative_hours import (
     SetRepresentativeHours,
 )
@@ -14,10 +19,10 @@ class PowerOperationMask(GenericMask):
 
     name = "power_operation"
     indices = (
-        "set_technologies",
-        "set_location",
-        "set_years",
-        "set_representative_hours",
+        SetTechnologies,
+        SetLocation,
+        SetYears,
+        SetRepresentativeHours,
     )
     dependencies = (CapacityAvailableMask,)
 

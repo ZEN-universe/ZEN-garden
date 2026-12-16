@@ -20,7 +20,7 @@ class DiscountedAnnualSystemCost(GenericExpression):
     name = "discounted_annual_system_cost"
     symbol = r"C^{\mathrm{ann,disc}}"
     unit_category = {"money": 1}
-    indices = ("set_years",)
+    indices = (SetYears,)
     dependencies = (CostTotal,)
     formulation = (
         r"\sym{cost_total} \sum_{i=0}^{d_{y}-1} \left(1 + \sym{discount_rate}\right)"

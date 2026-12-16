@@ -3,6 +3,12 @@
 from zen_garden.elements.conversion_technology.expressions.conversion_reference_flow import (  # noqa: E501
     ConversionReferenceFlow,
 )
+from zen_garden.elements.energy_system.sets import (
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
+from zen_garden.elements.technology.sets import SetConversionTechnologies
 from zen_garden.elements.technology.sets.set_retrofitting_technologies import (
     SetRetrofittingTechnologies,
 )
@@ -16,10 +22,10 @@ class RetrofitBaseActivity(GenericExpression):
     symbol = r"F^{\mathrm{retro}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
-        "set_conversion_technologies",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetConversionTechnologies,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     dependencies = (ConversionReferenceFlow,)
 

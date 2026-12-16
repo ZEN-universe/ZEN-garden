@@ -1,6 +1,7 @@
 import xarray as xr
 from linopy.expressions import LinearExpression
 
+from zen_garden.elements.energy_system.sets import SetNodes, SetYears
 from zen_garden.elements.storage_technology.expressions.annualized_capex_from_existing_capacity_energy import (  # noqa: E501
     AnnualizedCapexFromExistingCapacityEnergy,
 )
@@ -8,6 +9,7 @@ from zen_garden.elements.storage_technology.expressions.annualized_capex_from_ne
     AnnualizedCapexFromNewInvestmentsEnergy,
 )
 from zen_garden.elements.storage_technology.masks import EnergyCapexActiveMask
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -17,7 +19,7 @@ class CostCapexYearlyEnergy(GenericExpression):
     name = "cost_capex_yearly_energy"
     symbol = r"C^{\mathrm{cap,E}}"
     unit_category = {"money": 1}
-    indices = ("set_storage_technologies", "set_nodes", "set_years")
+    indices = (SetStorageTechnologies, SetNodes, SetYears)
     dependencies = (
         AnnualizedCapexFromNewInvestmentsEnergy,
         AnnualizedCapexFromExistingCapacityEnergy,

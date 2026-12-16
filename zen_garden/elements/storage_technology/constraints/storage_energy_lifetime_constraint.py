@@ -1,3 +1,4 @@
+from zen_garden.elements.energy_system.sets import SetNodes, SetYears
 from zen_garden.elements.storage_technology.expressions.surviving_capacity_additions_energy import (  # noqa: E501
     SurvivingCapacityAdditionsEnergy,
 )
@@ -8,6 +9,7 @@ from zen_garden.elements.storage_technology.parameters.existing_capacities_energ
 from zen_garden.elements.storage_technology.variables.capacity_energy import (
     CapacityEnergy,
 )
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.algebra import align_to, combine
 from zen_garden.model.component_types.constraint import GenericConstraint
 
@@ -16,7 +18,7 @@ class StorageEnergyLifetimeConstraint(GenericConstraint):
     """Define storage energy capacity from existing and surviving vintages."""
 
     name = "constraint_storage_energy_lifetime"
-    indices = ("set_storage_technologies", "set_nodes", "set_years")
+    indices = (SetStorageTechnologies, SetNodes, SetYears)
     masks = (EnergyCapacityAvailableMask,)
     formulation = (
         r"\sym{capacity_energy} = \sym{existing_capacities_energy}"

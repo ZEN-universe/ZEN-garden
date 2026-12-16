@@ -1,5 +1,10 @@
 """Power-capacity availability mask by year."""
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.masks.capacity_available_mask import (
     CapacityAvailableMask,
 )
@@ -10,7 +15,7 @@ class PowerCapacityYearMask(GenericMask):
     """Power-capacity availability without the capacity-type dimension."""
 
     name = "power_capacity_year"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     dependencies = (CapacityAvailableMask,)
 
     @classmethod

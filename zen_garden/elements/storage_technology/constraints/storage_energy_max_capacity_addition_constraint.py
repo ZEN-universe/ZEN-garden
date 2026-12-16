@@ -1,5 +1,6 @@
 import numpy as np
 
+from zen_garden.elements.energy_system.sets import SetNodes, SetYears
 from zen_garden.elements.storage_technology.masks import (
     EnergyCapacityAdditionEligibleMask,
 )
@@ -12,6 +13,7 @@ from zen_garden.elements.storage_technology.variables.capacity_addition_energy i
 from zen_garden.elements.storage_technology.variables.technology_installation_energy import (  # noqa: E501
     TechnologyInstallationEnergy,
 )
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.constraint import GenericConstraint
 
 
@@ -19,7 +21,7 @@ class StorageEnergyMaxCapacityAdditionConstraint(GenericConstraint):
     """Enforce the maximum storage energy-capacity addition."""
 
     name = "constraint_storage_energy_max_capacity_addition"
-    indices = ("set_storage_technologies", "set_nodes", "set_years")
+    indices = (SetStorageTechnologies, SetNodes, SetYears)
     masks = (EnergyCapacityAdditionEligibleMask,)
     formulation = (
         r"\sym{capacity_addition_energy} \le \sym{capacity_addition_max_energy} \, "

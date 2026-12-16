@@ -6,6 +6,7 @@ from zen_garden.elements.carrier.expressions.annual_import_quantity import (
 from zen_garden.elements.carrier.parameters.availability_import_yearly import (
     AvailabilityImportYearly,
 )
+from zen_garden.elements.energy_system.sets import SetCarriers, SetNodes, SetYears
 from zen_garden.model.component_types.constraint import GenericConstraint
 
 
@@ -13,7 +14,7 @@ class AvailabilityImportYearlyConstraint(GenericConstraint):
     """Limit annual imports to their carrier- and node-specific availability."""
 
     name = "constraint_availability_import_yearly"
-    indices = ("set_carriers", "set_nodes", "set_years")
+    indices = (SetCarriers, SetNodes, SetYears)
     formulation = (
         r"\sym{annual_import_quantity} \le \sym{availability_import_yearly}"
         r" \quad \text{if } \sym{availability_import_yearly} < \infty"

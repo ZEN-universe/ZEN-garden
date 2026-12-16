@@ -1,5 +1,6 @@
 import numpy as np
 
+from zen_garden.elements.energy_system.sets import SetTechnologies, SetYears
 from zen_garden.elements.technology.diffusion import (
     diffusion_rate,
     technology_location_mask,
@@ -25,7 +26,7 @@ class TechnologyDiffusionLimitTotalConstraint(GenericConstraint):
     """Limit aggregate additions without counting cross-location spillovers twice."""
 
     name = "constraint_technology_diffusion_limit_total"
-    indices = ("set_technologies", "set_years")
+    indices = (SetTechnologies, SetYears)
     formulation = (
         r"\sum_{\idx{set_location} \in \set{set_location}} \sym{capacity_addition}"
         r" \le \sum_{\idx{set_location} \in \set{set_location}} \left("

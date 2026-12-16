@@ -3,6 +3,11 @@
 from linopy.expressions import LinearExpression
 
 from zen_garden.elements.carrier.variables.flow_import import FlowImport
+from zen_garden.elements.energy_system.sets import (
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.elements.energy_system.sets.set_carriers import SetCarriers
 from zen_garden.elements.storage_technology.variables.flow_storage_discharge import (
     FlowStorageDischarge,
@@ -20,10 +25,10 @@ class NodalStorageDischarging(GenericExpression):
     symbol = r"F^{\mathrm{dis}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
-        "set_carriers",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetCarriers,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     formulation = (
         r"\sum_{\idx{set_storage_technologies} \in \set{set_storage_technologies}:"

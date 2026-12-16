@@ -2,6 +2,7 @@ from zen_garden.elements.carrier.expressions.cost_carrier_total import CostCarri
 from zen_garden.elements.energy_system.expressions.cost_carbon_emissions_total import (
     CostCarbonEmissionsTotal,
 )
+from zen_garden.elements.energy_system.sets import SetYears
 from zen_garden.elements.technology.expressions.cost_capex_yearly_total import (
     CostCapexYearlyTotal,
 )
@@ -17,7 +18,7 @@ class CostTotal(GenericExpression):
     name = "cost_total"
     symbol = r"C^{\mathrm{ann}}"
     unit_category = {"money": 1}
-    indices = ("set_years",)
+    indices = (SetYears,)
     dependencies = (
         CostCapexYearlyTotal,
         CostOpexYearlyTotal,

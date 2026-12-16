@@ -1,3 +1,9 @@
+from zen_garden.elements.energy_system.sets import (
+    SetCarriers,
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.model.component_types.parameter import GenericParameter
 
 
@@ -7,10 +13,10 @@ class PriceImport(GenericParameter):
     name = "price_import"
     symbol = r"\pi^{\mathrm{imp}}"
     indices = (
-        "set_carriers",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetCarriers,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     doc = "Parameter which specifies the import carrier price."
     unit_category = {"money": 1, "energy_quantity": -1}

@@ -1,5 +1,10 @@
 """Power-capacity addition mask."""
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.masks.capacity_addition_eligible_mask import (
     CapacityAdditionEligibleMask,
 )
@@ -10,7 +15,7 @@ class PowerCapacityAdditionMask(GenericMask):
     """Eligible power-capacity additions without the capacity-type dimension."""
 
     name = "power_capacity_addition"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     dependencies = (CapacityAdditionEligibleMask,)
 
     @classmethod

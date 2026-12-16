@@ -3,6 +3,13 @@ import pandas as pd
 from zen_garden.elements.conversion_technology.sets.relation_conversion_technology_dependent_carrier import (  # noqa: E501
     RelationConversionTechnologyDependentCarrier,
 )
+from zen_garden.elements.energy_system.sets import (
+    SetCarriers,
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
+from zen_garden.elements.technology.sets import SetConversionTechnologies
 from zen_garden.model.component_types.parameter import (
     GenericParameter,
     ParameterInputData,
@@ -15,11 +22,11 @@ class ConversionFactor(GenericParameter):
     name = "conversion_factor"
     symbol = r"\eta^{\mathrm{conv}}"
     indices = (
-        "set_conversion_technologies",
-        "set_carriers",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetConversionTechnologies,
+        SetCarriers,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     doc = (
         "Parameter which specifies the slope of the conversion efficiency if "

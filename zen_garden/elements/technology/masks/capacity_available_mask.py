@@ -1,5 +1,10 @@
 """Mask for capacity available by model year."""
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.masks.existing_capacity_mask import (
     ExistingCapacityMask,
 )
@@ -13,7 +18,7 @@ class CapacityAvailableMask(GenericMask):
     """Existing or potentially constructed capacity available by model year."""
 
     name = "capacity_available"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     dependencies = (ExistingCapacityMask, PotentialNewCapacityMask)
 
     @classmethod

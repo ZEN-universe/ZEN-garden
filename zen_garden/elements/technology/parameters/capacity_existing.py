@@ -1,3 +1,5 @@
+from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
+from zen_garden.elements.technology.sets import SetExistingCapacityIds
 from zen_garden.model.component_types.parameter import GenericParameter
 
 
@@ -7,9 +9,9 @@ class CapacityExisting(GenericParameter):
     name = "capacity_existing"
     symbol = r"k^{\mathrm{ex}}"
     indices = (
-        "set_technologies",
-        "set_location",
-        "set_existing_capacity_ids",
+        SetTechnologies,
+        SetLocation,
+        SetExistingCapacityIds,
     )
     doc = "Parameter which specifies the existing technology size."
     unit_category = {"energy_quantity": 1, "time": -1}

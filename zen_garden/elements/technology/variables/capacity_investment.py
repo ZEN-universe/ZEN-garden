@@ -1,3 +1,8 @@
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.masks import InvestmentEligibleMask
 from zen_garden.model.component_types.variable import GenericVariable
 
@@ -7,7 +12,7 @@ class CapacityInvestment(GenericVariable):
 
     name = "capacity_investment"
     symbol = r"\Delta K^{\mathrm{inv}}"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     doc = "Size of invested technology h at location p and period y."
     unit_category = {"energy_quantity": 1, "time": -1}
     lower = 0.0

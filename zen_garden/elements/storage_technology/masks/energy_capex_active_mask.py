@@ -1,3 +1,8 @@
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.storage_technology.masks.energy_existing_capex_mask import (
     EnergyExistingCapexMask,
 )
@@ -11,7 +16,7 @@ class EnergyCapexActiveMask(GenericMask):
     """Existing or modeled storage-energy CAPEX active in a modeled year."""
 
     name = "energy_capex_active"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     dependencies = (EnergyExistingCapexMask, EnergyModeledCapexMask)
 
     @classmethod

@@ -2,6 +2,11 @@
 
 import numpy as np
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.expressions.existing_capacity_is_below_limit import (  # noqa: E501
     ExistingCapacityIsBelowLimit,
 )
@@ -15,7 +20,7 @@ class TechnologyCapacityLimitReachedConstraint(GenericConstraint):
     """Prevent additions where existing capacity already reaches the limit."""
 
     name = "constraint_technology_capacity_limit_reached"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     masks = (CapacityAdditionEligibleMask,)
     formulation = (
         r"\sym{capacity_addition} = 0 \quad \text{if } "

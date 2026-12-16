@@ -1,3 +1,8 @@
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.parameters._existing_quantity import (
     compute_existing_quantity,
 )
@@ -20,7 +25,7 @@ class ExistingCapex(GenericParameter):
 
     name = "existing_capex"
     symbol = r"k^{\mathrm{existing,capex}}"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     doc = "Overnight capital cost associated with existing capacity."
     unit_category = {"money": 1}
     dependencies = (CapexCapacityExisting, LifetimeExisting, Lifetime)

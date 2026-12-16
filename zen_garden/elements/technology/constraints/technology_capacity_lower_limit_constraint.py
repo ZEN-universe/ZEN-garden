@@ -1,3 +1,8 @@
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.masks import CapacityAvailableMask
 from zen_garden.elements.technology.parameters.capacity_lower_limit import (
     CapacityLowerLimit,
@@ -10,7 +15,7 @@ class TechnologyCapacityLowerLimitConstraint(GenericConstraint):
     """Keep installed capacity at or above each positive lower limit."""
 
     name = "constraint_technology_capacity_lower_limit"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     masks = (CapacityAvailableMask,)
     formulation = (
         r"\sym{capacity} \ge \sym{capacity_lower_limit} \quad \text{if } "

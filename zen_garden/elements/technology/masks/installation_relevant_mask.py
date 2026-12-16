@@ -3,6 +3,11 @@
 import numpy as np
 import xarray as xr
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.energy_system.sets.set_edges import SetEdges
 from zen_garden.elements.technology.parameters.capacity_addition_max import (
     CapacityAdditionMax,
@@ -25,7 +30,7 @@ class InstallationRelevantMask(GenericMask):
     """Positions where the installation binary has a nonzero model role."""
 
     name = "installation_relevant"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
 
     @classmethod
     def get_mask(cls, m):

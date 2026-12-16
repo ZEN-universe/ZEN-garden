@@ -7,6 +7,13 @@ from zen_garden.elements.conversion_technology.expressions.conversion_reference_
 from zen_garden.elements.conversion_technology.parameters.conversion_factor import (
     ConversionFactor,
 )
+from zen_garden.elements.energy_system.sets import (
+    SetCarriers,
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
+from zen_garden.elements.technology.sets import SetConversionTechnologies
 from zen_garden.model.algebra import align_to, combine, normalize_constant
 from zen_garden.model.component_types.constraint import GenericConstraint
 
@@ -16,11 +23,11 @@ class CarrierConversionConstraint(GenericConstraint):
 
     name = "constraint_carrier_conversion"
     indices = (
-        "set_conversion_technologies",
-        "set_carriers",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetConversionTechnologies,
+        SetCarriers,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     formulation = (
         r"\sym{conversion_dependent_flow} ="

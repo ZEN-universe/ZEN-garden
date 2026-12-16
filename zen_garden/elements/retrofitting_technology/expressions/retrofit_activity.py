@@ -5,6 +5,11 @@ import pandas as pd
 from zen_garden.elements.conversion_technology.expressions.conversion_reference_flow import (  # noqa: E501
     ConversionReferenceFlow,
 )
+from zen_garden.elements.energy_system.sets import (
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.elements.retrofitting_technology.sets.relation_retrofitting_technology_base_technology import (  # noqa: E501
     RelationRetrofittingTechnologyBaseTechnology,
 )
@@ -25,10 +30,10 @@ class RetrofitActivity(GenericExpression):
     symbol = r"F^{\mathrm{base}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
-        "set_conversion_technologies",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetConversionTechnologies,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     dependencies = (ConversionReferenceFlow,)
 

@@ -1,3 +1,5 @@
+from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
+from zen_garden.elements.technology.sets import SetExistingCapacityIds
 from zen_garden.model.component_types.parameter import GenericParameter
 
 
@@ -7,9 +9,9 @@ class CapexCapacityExisting(GenericParameter):
     name = "capex_capacity_existing"
     symbol = r"\kappa^{\mathrm{cap,ex}}"
     indices = (
-        "set_technologies",
-        "set_location",
-        "set_existing_capacity_ids",
+        SetTechnologies,
+        SetLocation,
+        SetExistingCapacityIds,
     )
     doc = (
         "Parameter which specifies the total capex of an existing technology "

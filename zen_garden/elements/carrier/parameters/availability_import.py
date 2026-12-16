@@ -1,3 +1,9 @@
+from zen_garden.elements.energy_system.sets import (
+    SetCarriers,
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.model.component_types.parameter import GenericParameter
 
 
@@ -7,10 +13,10 @@ class AvailabilityImport(GenericParameter):
     name = "availability_import"
     symbol = r"a^{\mathrm{imp}}"
     indices = (
-        "set_carriers",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetCarriers,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     doc = (
         "Parameter which specifies the maximum energy that can be imported "

@@ -1,3 +1,8 @@
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYearsEntireHorizon,
+)
 from zen_garden.model.component_types.parameter import GenericParameter
 
 
@@ -7,9 +12,9 @@ class CapacityInvestmentExisting(GenericParameter):
     name = "capacity_investment_existing"
     symbol = r"k^{\mathrm{ex,inv}}"
     indices = (
-        "set_technologies",
-        "set_location",
-        "set_years_entire_horizon",
+        SetTechnologies,
+        SetLocation,
+        SetYearsEntireHorizon,
     )
     doc = "Parameter which specifies the size of the previously invested capacities."
     unit_category = {"energy_quantity": 1, "time": -1}

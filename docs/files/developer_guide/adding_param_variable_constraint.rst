@@ -154,7 +154,14 @@ and declares:
   in the ``attributes.yaml``/``.csv`` input files (see :ref:`input_structure.attribute_files`).
 - ``symbol``: the base symbol, e.g. ``d`` or ``\kappa^{\mathrm{cap}}``, without
   subscripts (see :ref:`adding_elements.notation`).
-- ``indices``: the sets that the parameter is indexed by in the optimization model.
+- ``indices``: the set classes that the parameter is indexed by in the
+  optimization model, e.g. ``(SetCarriers, SetNodes)``. The classes are
+  imported from the ``sets`` package of their element, such as
+  ``zen_garden.elements.energy_system.sets``; the structural indices (e.g.
+  ``SetConstructionTimeSteps``) come from
+  ``zen_garden.model.component_types.index``. When the class is created,
+  ``indices`` becomes the tuple of set names. Set names given as strings
+  still work but raise a ``DeprecationWarning``.
 - ``doc``: one sentence describing the parameter.
 - ``unit_category``: a dictionary with the unit-dimensionality categories of the
   parameter and their power (``+1`` or ``-1``), used for unit conversion and
@@ -175,16 +182,25 @@ entire class:
 .. code-block:: python
 
     # zen_garden/elements/carrier/parameters/demand.py
+    from zen_garden.elements.energy_system.sets import (
+        SetCarriers,
+        SetNodes,
+        SetRepresentativeHours,
+        SetYears,
+    )
+    from zen_garden.model.component_types.parameter import GenericParameter
+
+
     class Demand(GenericParameter):
         """Parameter which specifies the carrier demand."""
 
         name = "demand"
         symbol = r"d"
         indices = (
-            "set_carriers",
-            "set_nodes",
-            "set_years",
-            "set_representative_hours",
+            SetCarriers,
+            SetNodes,
+            SetYears,
+            SetRepresentativeHours,
         )
         doc = "Parameter which specifies the carrier demand."
         unit_category = {"energy_quantity": 1, "time": -1}
@@ -304,10 +320,10 @@ and declares:
         name = "flow_import"
         symbol = r"F^{\mathrm{imp}}"
         indices = (
-            "set_carriers",
-            "set_nodes",
-            "set_years",
-            "set_representative_hours",
+            SetCarriers,
+            SetNodes,
+            SetYears,
+            SetRepresentativeHours,
         )
         doc = "Node- and time-dependent carrier import from the grid."
         unit_category = {"energy_quantity": 1, "time": -1}
@@ -320,7 +336,7 @@ element class exposes through its ``variables`` attribute.
 
 The base class's ``build`` classmethod resolves ``indices`` into canonical
 domain combinations and a structural mask through the model's set registry (for
-a single set, use a one-item tuple such as ``indices = ("set_years",)``), then
+a single set, use a one-item tuple such as ``indices = (SetYears,)``), then
 registers the variable through
 ``model_constructor.optimization_model.add_variable()``.
 
@@ -360,10 +376,10 @@ element class exposes through its ``constraints`` attribute.
 
         name = "constraint_storage_level_max"
         indices = (
-            "set_storage_technologies",
-            "set_nodes",
-            "set_years",
-            "set_representative_hours_storage",
+            SetStorageTechnologies,
+            SetNodes,
+            SetYears,
+            SetRepresentativeHoursStorage,
         )
         masks = (StorageStateMask,)
         formulation = r"\sym{storage_level} \le \sym{capacity_energy}"
@@ -525,7 +541,7 @@ makes it sparse. Choose the mechanism by what decides the sparsity:
    * - Subset index
      - The component exists for a subset of a domain (a subset declared with
        ``subset_of``).
-     - ``indices = ("set_storage_technologies", ...)``
+     - ``indices = (SetStorageTechnologies, ...)``
    * - Relation set (default)
      - A structural combination of domain members is valid or not; it applies
        to every variable and parameter on these dimensions unless
@@ -556,10 +572,10 @@ Masks are reusable :py:class:`GenericMask
     class PowerOperationMask(GenericMask):
         name = "power_operation"
         indices = (
-            "set_technologies",
-            "set_location",
-            "set_years",
-            "set_representative_hours",
+            SetTechnologies,
+            SetLocation,
+            SetYears,
+            SetRepresentativeHours,
         )
         dependencies = (CapacityAvailableMask,)
 
@@ -607,10 +623,10 @@ constraint, with a ``symbol`` and a ``unit_category`` in addition:
         symbol = r"F^{\mathrm{loss}}"
         unit_category = {"energy_quantity": 1, "time": -1}
         indices = (
-            "set_transport_technologies",
-            "set_edges",
-            "set_years",
-            "set_representative_hours",
+            SetTransportTechnologies,
+            SetEdges,
+            SetYears,
+            SetRepresentativeHours,
         )
         masks = (PowerOperationMask, FiniteTransportRouteMask)
         mask_default_value = 0.0

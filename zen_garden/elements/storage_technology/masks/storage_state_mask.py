@@ -1,5 +1,11 @@
 """Mask for storage state variables and constraints."""
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetRepresentativeHoursStorage,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.energy_system.sets.set_nodes import SetNodes
 from zen_garden.elements.storage_technology.masks.energy_capacity_available_mask import (  # noqa: E501
     EnergyCapacityAvailableMask,
@@ -19,10 +25,10 @@ class StorageStateMask(GenericMask):
 
     name = "storage_state"
     indices = (
-        "set_technologies",
-        "set_location",
-        "set_years",
-        "set_representative_hours_storage",
+        SetTechnologies,
+        SetLocation,
+        SetYears,
+        SetRepresentativeHoursStorage,
     )
     dependencies = (
         CapacityAvailableMask,

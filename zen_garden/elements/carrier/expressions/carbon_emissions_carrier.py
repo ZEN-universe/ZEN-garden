@@ -6,6 +6,12 @@ from zen_garden.elements.carrier.parameters.carbon_intensity_carrier_import impo
 )
 from zen_garden.elements.carrier.variables.flow_export import FlowExport
 from zen_garden.elements.carrier.variables.flow_import import FlowImport
+from zen_garden.elements.energy_system.sets import (
+    SetCarriers,
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -15,7 +21,7 @@ class CarbonEmissionsCarrier(GenericExpression):
     name = "carbon_emissions_carrier"
     symbol = r"M^{\mathrm{carrier}}"
     unit_category = {"emissions": 1, "time": -1}
-    indices = ("set_carriers", "set_nodes", "set_years", "set_representative_hours")
+    indices = (SetCarriers, SetNodes, SetYears, SetRepresentativeHours)
     formulation = (
         r"\sym{carbon_intensity_carrier_import} \, \sym{flow_import}"
         r" - \sym{carbon_intensity_carrier_export} \, \sym{flow_export}"

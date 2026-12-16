@@ -1,5 +1,6 @@
 """Investment decisions whose commissioning occurs after the horizon."""
 
+from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
 from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.technology.construction_time import (
     get_investment_time_mapping,
@@ -8,6 +9,7 @@ from zen_garden.elements.technology.variables.capacity_investment import (
     CapacityInvestment,
 )
 from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component_types.index import SetConstructionTimeSteps
 from zen_garden.model.linear_expression import align_and_mask
 
 
@@ -18,9 +20,9 @@ class InvestmentsBeyondHorizon(GenericExpression):
     symbol = r"\Delta K^{\mathrm{inv,beyond}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
-        "set_technologies",
-        "set_location",
-        "set_time_steps_construction",
+        SetTechnologies,
+        SetLocation,
+        SetConstructionTimeSteps,
     )
     formulation = (
         r"\sym[h,p,v]{capacity_investment} \quad \text{if } v + \lceil "

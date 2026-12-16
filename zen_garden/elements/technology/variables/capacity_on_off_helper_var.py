@@ -1,3 +1,9 @@
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetRepresentativeHours,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.variables.tech_on_var import TechOnVar
 
 
@@ -7,10 +13,10 @@ class CapacityOnOffHelperVar(TechOnVar):
     name = "capacity_on_off_helper_var"
     symbol = r"\widehat{K}"
     indices = (
-        "set_technologies",
-        "set_location",
-        "set_years",
-        "set_representative_hours",
+        SetTechnologies,
+        SetLocation,
+        SetYears,
+        SetRepresentativeHours,
     )
     doc = "Product of installed capacity and the technology on/off state."
     unit_category = {"energy_quantity": 1, "time": -1}

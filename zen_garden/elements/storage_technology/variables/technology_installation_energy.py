@@ -1,9 +1,11 @@
+from zen_garden.elements.energy_system.sets import SetNodes, SetYears
 from zen_garden.elements.storage_technology.masks.energy_capacity_addition_eligible_mask import (  # noqa: E501
     EnergyCapacityAdditionEligibleMask,
 )
 from zen_garden.elements.storage_technology.masks.energy_installation_relevant_mask import (  # noqa: E501
     EnergyInstallationRelevantMask,
 )
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.variable import GenericVariable
 
 
@@ -12,7 +14,7 @@ class TechnologyInstallationEnergy(GenericVariable):
 
     name = "technology_installation_energy"
     symbol = r"z^{\mathrm{install,E}}"
-    indices = ("set_storage_technologies", "set_nodes", "set_years")
+    indices = (SetStorageTechnologies, SetNodes, SetYears)
     doc = "One when storage energy capacity is installed at node n in year y."
     unit_category = {}
     variable_type = "binary"

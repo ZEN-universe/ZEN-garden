@@ -1,3 +1,4 @@
+from zen_garden.elements.energy_system.sets import SetYears
 from zen_garden.elements.storage_technology.expressions.cost_capex_yearly_energy import (  # noqa: E501
     CostCapexYearlyEnergy,
 )
@@ -11,7 +12,7 @@ class CostCapexYearlyTotal(GenericExpression):
     name = "cost_capex_yearly_total"
     symbol = r"C^{\mathrm{cap,tot}}"
     unit_category = {"money": 1}
-    indices = ("set_years",)
+    indices = (SetYears,)
     dependencies = (CostCapexYearly, CostCapexYearlyEnergy)
     formulation = (
         r"\sum_{\idx{set_technologies},\idx{set_location}} \sym{cost_capex_yearly}"

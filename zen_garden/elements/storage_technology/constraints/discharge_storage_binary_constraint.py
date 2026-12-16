@@ -1,3 +1,8 @@
+from zen_garden.elements.energy_system.sets import (
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.elements.storage_technology.expressions.charging_mode_capacity_limit import (  # noqa: E501
     ChargingModeCapacityLimit,
 )
@@ -8,6 +13,7 @@ from zen_garden.elements.storage_technology.variables.flow_storage_discharge imp
     FlowStorageDischarge,
 )
 from zen_garden.elements.technology.masks import PowerOperationMask
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.constraint import GenericConstraint
 
 
@@ -16,10 +22,10 @@ class DischargeStorageBinaryConstraint(GenericConstraint):
 
     name = "constraint_discharge_storage_binary"
     indices = (
-        "set_storage_technologies",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetStorageTechnologies,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     masks = (PowerOperationMask,)
     formulation = (

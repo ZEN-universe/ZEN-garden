@@ -1,5 +1,6 @@
 import numpy as np
 
+from zen_garden.elements.energy_system.sets import SetNodes, SetYears
 from zen_garden.elements.storage_technology.expressions.storage_energy_capacity_addition import (  # noqa: E501
     StorageEnergyCapacityAddition,
 )
@@ -10,6 +11,7 @@ from zen_garden.elements.storage_technology.parameters.energy_to_power_ratio_max
     EnergyToPowerRatioMax,
 )
 from zen_garden.elements.technology.masks import CapacityAdditionAnyTypeMask
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.constraint import GenericConstraint
 
 
@@ -17,7 +19,7 @@ class CapacityEnergyToPowerRatioMaxConstraint(GenericConstraint):
     """Enforce the maximum energy-to-power ratio of storage additions."""
 
     name = "constraint_capacity_energy_to_power_ratio_max"
-    indices = ("set_storage_technologies", "set_nodes", "set_years")
+    indices = (SetStorageTechnologies, SetNodes, SetYears)
     masks = (CapacityAdditionAnyTypeMask,)
     formulation = (
         r"\sym{storage_energy_capacity_addition} \le "

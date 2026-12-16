@@ -4,6 +4,7 @@ from zen_garden.elements.energy_system.expressions.emissions_counted_toward_budg
 from zen_garden.elements.energy_system.parameters.carbon_emissions_budget import (
     CarbonEmissionsBudget,
 )
+from zen_garden.elements.energy_system.sets import SetYears
 from zen_garden.model.component_types.constraint import GenericConstraint
 
 
@@ -11,7 +12,7 @@ class CarbonEmissionsBudgetConstraint(GenericConstraint):
     """Limit the emissions counted through the end of the horizon to the budget."""
 
     name = "constraint_carbon_emissions_budget"
-    indices = ("set_years",)
+    indices = (SetYears,)
     formulation = (
         r"\sym{emissions_counted_toward_budget} \le \sym{carbon_emissions_budget}"
     )

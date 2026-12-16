@@ -1,5 +1,11 @@
 """Mask for technologies configured for on/off operation."""
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetRepresentativeHours,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.sets.set_on_off_technologies import (
     SetOnOffTechnologies,
 )
@@ -11,10 +17,10 @@ class OnOffTechnologyMask(GenericMask):
 
     name = "on_off_technology"
     indices = (
-        "set_technologies",
-        "set_location",
-        "set_years",
-        "set_representative_hours",
+        SetTechnologies,
+        SetLocation,
+        SetYears,
+        SetRepresentativeHours,
     )
 
     @classmethod

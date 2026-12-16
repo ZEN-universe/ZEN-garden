@@ -21,6 +21,12 @@ from zen_garden.elements.carrier.expressions.nodal_transport_outflow import (
 from zen_garden.elements.carrier.variables.flow_export import FlowExport
 from zen_garden.elements.carrier.variables.flow_import import FlowImport
 from zen_garden.elements.carrier.variables.shed_demand import ShedDemand
+from zen_garden.elements.energy_system.sets import (
+    SetCarriers,
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.model.algebra import combine
 from zen_garden.model.component_types.expression import GenericExpression
 
@@ -32,10 +38,10 @@ class NodalNetSupply(GenericExpression):
     symbol = r"F^{\mathrm{net}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
-        "set_carriers",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetCarriers,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     dependencies = (
         NodalConversionConsumption,

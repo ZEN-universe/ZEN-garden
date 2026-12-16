@@ -1,3 +1,8 @@
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.capacity_bounds import on_off_capacity_upper_bound
 from zen_garden.elements.technology.masks import CapacityAvailableMask
 from zen_garden.elements.technology.parameters.capacity_addition_max import (
@@ -13,7 +18,7 @@ class Capacity(GenericVariable):
 
     name = "capacity"
     symbol = r"K"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     doc = "Size of installed technology h at location p and period y."
     unit_category = {"energy_quantity": 1, "time": -1}
     masks = (CapacityAvailableMask,)

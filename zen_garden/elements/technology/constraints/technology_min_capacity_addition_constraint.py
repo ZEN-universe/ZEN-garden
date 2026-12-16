@@ -1,3 +1,8 @@
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.masks import CapacityAdditionEligibleMask
 from zen_garden.elements.technology.parameters.capacity_addition_min import (
     CapacityAdditionMin,
@@ -13,7 +18,7 @@ class TechnologyMinCapacityAdditionConstraint(GenericConstraint):
     """Require at least the minimum capacity addition of an installation."""
 
     name = "constraint_technology_min_capacity_addition"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     masks = (CapacityAdditionEligibleMask,)
     formulation = (
         r"\sym{capacity_addition} \ge \sym{capacity_addition_min} \, "

@@ -1,3 +1,8 @@
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.expressions.annual_fixed_opex import AnnualFixedOpex
 from zen_garden.elements.technology.expressions.annual_variable_opex import (
     AnnualVariableOpex,
@@ -12,7 +17,7 @@ class CostOpexYearly(GenericExpression):
     name = "cost_opex_yearly"
     symbol = r"C^{\mathrm{op}}"
     unit_category = {"money": 1}
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     dependencies = (AnnualVariableOpex, AnnualFixedOpex)
     masks = (CapacityAnyTypeMask,)
     mask_default_value = 0.0

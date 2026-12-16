@@ -1,7 +1,10 @@
+from zen_garden.elements.energy_system.sets import SetNodes
 from zen_garden.elements.storage_technology.expressions.investments_beyond_horizon_energy import (  # noqa: E501
     InvestmentsBeyondHorizonEnergy,
 )
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component_types.index import SetConstructionTimeSteps
 
 
 class StorageEnergyConstructionTimeOutsideConstraint(GenericConstraint):
@@ -9,9 +12,9 @@ class StorageEnergyConstructionTimeOutsideConstraint(GenericConstraint):
 
     name = "constraint_storage_energy_construction_time_outside"
     indices = (
-        "set_storage_technologies",
-        "set_nodes",
-        "set_time_steps_construction",
+        SetStorageTechnologies,
+        SetNodes,
+        SetConstructionTimeSteps,
     )
     formulation = r"\sym{investments_beyond_horizon_energy} = 0"
 

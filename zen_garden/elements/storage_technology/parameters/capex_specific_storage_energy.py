@@ -1,3 +1,5 @@
+from zen_garden.elements.energy_system.sets import SetNodes, SetYears
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.parameter import GenericParameter
 
 
@@ -6,6 +8,6 @@ class CapexSpecificStorageEnergy(GenericParameter):
 
     name = "capex_specific_storage_energy"
     symbol = r"\kappa^{\mathrm{cap,E}}"
-    indices = ("set_storage_technologies", "set_nodes", "set_years")
+    indices = (SetStorageTechnologies, SetNodes, SetYears)
     doc = "Specific CAPEX of storage energy capacity."
     unit_category = {"money": 1, "energy_quantity": -1}

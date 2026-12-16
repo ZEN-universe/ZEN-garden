@@ -1,3 +1,9 @@
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetRepresentativeHours,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.expressions.technology_activity import (
     TechnologyActivity,
 )
@@ -16,10 +22,10 @@ class TechnologyOnOffOperationUpperBoundConstraint(GenericConstraint):
 
     name = "constraint_technology_on_off_operation_upper_bound"
     indices = (
-        "set_technologies",
-        "set_location",
-        "set_years",
-        "set_representative_hours",
+        SetTechnologies,
+        SetLocation,
+        SetYears,
+        SetRepresentativeHours,
     )
     formulation = r"\sym{technology_activity} \le \sym{capacity_on_off_helper_var}"
 

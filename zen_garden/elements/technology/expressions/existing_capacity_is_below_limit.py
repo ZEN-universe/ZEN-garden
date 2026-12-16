@@ -1,5 +1,10 @@
 """Capacity-limit headroom indicator."""
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.parameters.capacity_limit import CapacityLimit
 from zen_garden.elements.technology.parameters.existing_capacities import (
     ExistingCapacities,
@@ -13,7 +18,7 @@ class ExistingCapacityIsBelowLimit(GenericExpression):
     name = "existing_capacity_is_below_limit"
     symbol = r"K^{\mathrm{ex,below}}"
     unit_category = {}
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     formulation = (
         r"\mathbb{1}\left[\sym{existing_capacities} < \sym{capacity_limit}\right]"
     )

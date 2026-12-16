@@ -2,6 +2,11 @@
 
 import numpy as np
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.energy_system.sets.set_edges import SetEdges
 from zen_garden.elements.technology.sets.set_transport_technologies import (
     SetTransportTechnologies,
@@ -17,7 +22,7 @@ class TransportCapacityOnUnavailableEdges(GenericExpression):
     name = "transport_capacity_on_unavailable_edges"
     symbol = r"\Delta K^{\mathrm{unavail}}"
     unit_category = {"energy_quantity": 1, "time": -1}
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     formulation = (
         r"\sym{capacity_addition} \quad \text{if } h \in "
         r"\set{set_transport_technologies},\ p \in \set{set_edges},\ "

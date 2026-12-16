@@ -1,5 +1,10 @@
 import numpy as np
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.masks import CapacityAdditionEligibleMask
 from zen_garden.elements.technology.parameters.capacity_addition_max import (
     CapacityAdditionMax,
@@ -15,7 +20,7 @@ class TechnologyMaxCapacityAdditionConstraint(GenericConstraint):
     """Limit capacity additions to the maximum addition of an installation."""
 
     name = "constraint_technology_max_capacity_addition"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     masks = (CapacityAdditionEligibleMask,)
     formulation = (
         r"\sym{capacity_addition} \le \sym{capacity_addition_max} \, "

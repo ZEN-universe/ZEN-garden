@@ -1,5 +1,6 @@
 import xarray as xr
 
+from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
 from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.storage_technology.masks.energy_capacity_addition_eligible_mask import (  # noqa: E501
     EnergyCapacityAdditionEligibleMask,
@@ -15,7 +16,7 @@ class EnergyInvestmentEligibleMask(GenericMask):
     """Investment years that produce eligible storage energy additions."""
 
     name = "energy_investment_eligible"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     dependencies = (EnergyCapacityAdditionEligibleMask,)
 
     @classmethod

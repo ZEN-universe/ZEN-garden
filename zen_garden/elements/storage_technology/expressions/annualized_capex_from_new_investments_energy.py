@@ -5,6 +5,7 @@ import itertools
 import pandas as pd
 
 from zen_garden.elements.energy_system.parameters.discount_rate import DiscountRate
+from zen_garden.elements.energy_system.sets import SetNodes
 from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.storage_technology.expressions.cost_capex_overnight_energy import (  # noqa: E501
     CostCapexOvernightEnergy,
@@ -28,7 +29,7 @@ class AnnualizedCapexFromNewInvestmentsEnergy(GenericExpression):
     name = "annualized_capex_from_new_investments_energy"
     symbol = r"C^{\mathrm{cap,inv,E}}"
     unit_category = {"money": 1}
-    indices = ("set_storage_technologies", "set_nodes", "set_years")
+    indices = (SetStorageTechnologies, SetNodes, SetYears)
     dependencies = (CostCapexOvernightEnergy,)
     formulation = (
         r"\sum_{\tilde{y} = \max(y_0,\, y - \lfloor \sym{depreciation_time} / "

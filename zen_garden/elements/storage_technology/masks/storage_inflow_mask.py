@@ -2,6 +2,7 @@
 
 import xarray as xr
 
+from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
 from zen_garden.elements.energy_system.sets.set_nodes import SetNodes
 from zen_garden.elements.energy_system.sets.set_representative_hours import (
     SetRepresentativeHours,
@@ -21,10 +22,10 @@ class StorageInflowMask(GenericMask):
 
     name = "storage_inflow"
     indices = (
-        "set_technologies",
-        "set_location",
-        "set_years",
-        "set_representative_hours",
+        SetTechnologies,
+        SetLocation,
+        SetYears,
+        SetRepresentativeHours,
     )
 
     @classmethod

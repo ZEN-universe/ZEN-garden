@@ -1,6 +1,12 @@
+from zen_garden.elements.energy_system.sets import (
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.elements.storage_technology.variables.flow_storage_charge import (
     FlowStorageCharge,
 )
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 
 
 class FlowStorageDischarge(FlowStorageCharge):
@@ -9,10 +15,10 @@ class FlowStorageDischarge(FlowStorageCharge):
     name = "flow_storage_discharge"
     symbol = r"F^{\mathrm{dis}}"
     indices = (
-        "set_storage_technologies",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetStorageTechnologies,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     doc = "Carrier flow discharged from a storage technology."
     unit_category = {"energy_quantity": 1, "time": -1}

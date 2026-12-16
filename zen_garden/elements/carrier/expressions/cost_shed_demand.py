@@ -2,6 +2,12 @@ import numpy as np
 
 from zen_garden.elements.carrier.parameters.price_shed_demand import PriceShedDemand
 from zen_garden.elements.carrier.variables.shed_demand import ShedDemand
+from zen_garden.elements.energy_system.sets import (
+    SetCarriers,
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -11,7 +17,7 @@ class CostShedDemand(GenericExpression):
     name = "cost_shed_demand"
     symbol = r"C^{\mathrm{shed}}"
     unit_category = {"money": 1, "time": -1}
-    indices = ("set_carriers", "set_nodes", "set_years", "set_representative_hours")
+    indices = (SetCarriers, SetNodes, SetYears, SetRepresentativeHours)
     formulation = (
         r"\sym{price_shed_demand} \, \sym{shed_demand} \quad \text{if } "
         r"\sym{price_shed_demand} < \infty, \text{ else } 0"

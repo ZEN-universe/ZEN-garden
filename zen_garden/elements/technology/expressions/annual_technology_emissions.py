@@ -3,6 +3,7 @@
 from zen_garden.elements.energy_system.parameters.weight_representative_hours import (
     WeightRepresentativeHours,
 )
+from zen_garden.elements.energy_system.sets import SetYears
 from zen_garden.elements.technology.expressions.carbon_emissions_technology import (
     CarbonEmissionsTechnology,
 )
@@ -15,7 +16,7 @@ class AnnualTechnologyEmissions(GenericExpression):
     name = "annual_technology_emissions"
     symbol = r"M^{\mathrm{tech,yr}}"
     unit_category = {"emissions": 1}
-    indices = ("set_years",)
+    indices = (SetYears,)
     dependencies = (CarbonEmissionsTechnology,)
     formulation = (
         r"\sum_{\idx{set_technologies},\idx{set_location},"

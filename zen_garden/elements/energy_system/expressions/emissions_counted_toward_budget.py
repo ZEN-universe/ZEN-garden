@@ -27,7 +27,7 @@ class EmissionsCountedTowardBudget(GenericExpression):
     name = "emissions_counted_toward_budget"
     symbol = r"M^{\mathrm{bud}}"
     unit_category = {"emissions": 1}
-    indices = ("set_years",)
+    indices = (SetYears,)
     dependencies = (CarbonEmissionsCumulative, CarbonEmissionsAnnual)
     formulation = (
         r"\sym{carbon_emissions_cumulative} - \sym{carbon_emissions_budget_overshoot}"

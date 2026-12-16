@@ -1,3 +1,4 @@
+from zen_garden.elements.energy_system.sets import SetNodes, SetYears
 from zen_garden.elements.storage_technology.masks.energy_capacity_available_mask import (  # noqa: E501
     EnergyCapacityAvailableMask,
 )
@@ -11,6 +12,7 @@ from zen_garden.elements.storage_technology.parameters.capacity_limit_energy imp
     CapacityLimitEnergy,
 )
 from zen_garden.elements.technology.capacity_bounds import on_off_capacity_upper_bound
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.variable import GenericVariable
 
 
@@ -19,7 +21,7 @@ class CapacityEnergy(GenericVariable):
 
     name = "capacity_energy"
     symbol = r"E"
-    indices = ("set_storage_technologies", "set_nodes", "set_years")
+    indices = (SetStorageTechnologies, SetNodes, SetYears)
     doc = "Installed energy capacity of storage technology h at node n in year y."
     unit_category = {"energy_quantity": 1}
     masks = (EnergyCapacityAvailableMask,)

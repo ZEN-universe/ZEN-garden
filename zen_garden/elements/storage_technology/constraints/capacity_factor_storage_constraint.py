@@ -1,8 +1,14 @@
+from zen_garden.elements.energy_system.sets import (
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.elements.storage_technology.expressions.storage_throughput import (
     StorageThroughput,
 )
 from zen_garden.elements.technology.masks import PowerOperationMask
 from zen_garden.elements.technology.parameters.max_load import MaxLoad
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.elements.technology.variables.capacity import Capacity
 from zen_garden.model.component_types.constraint import GenericConstraint
 
@@ -12,10 +18,10 @@ class CapacityFactorStorageConstraint(GenericConstraint):
 
     name = "constraint_capacity_factor_storage"
     indices = (
-        "set_storage_technologies",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetStorageTechnologies,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     masks = (PowerOperationMask,)
     formulation = (

@@ -12,6 +12,7 @@ from zen_garden.elements.energy_system.parameters.knowledge_depreciation_rate im
 from zen_garden.elements.energy_system.parameters.knowledge_spillover_rate import (
     KnowledgeSpilloverRate,
 )
+from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
 from zen_garden.elements.energy_system.sets.set_nodes import SetNodes
 from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.technology.diffusion import (
@@ -28,7 +29,7 @@ class CapacityGrowthFromSpillovers(GenericExpression):
     name = "capacity_growth_from_spillovers"
     symbol = r"K^{\mathrm{diff,spillover}}"
     unit_category = {"energy_quantity": 1, "time": -1}
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     formulation = (
         r"\left((1 + \sym{max_diffusion_rate})^{\sym{interval_between_years}} - 1"
         r"\right) \sum_{y' \in \set{set_years}:\ y' < y} "

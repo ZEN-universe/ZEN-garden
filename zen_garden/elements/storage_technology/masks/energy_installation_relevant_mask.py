@@ -1,6 +1,11 @@
 import numpy as np
 import xarray as xr
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.storage_technology.masks._utils import canonical_storage_array
 from zen_garden.elements.storage_technology.parameters.capacity_addition_max_energy import (  # noqa: E501
     CapacityAdditionMaxEnergy,
@@ -18,7 +23,7 @@ class EnergyInstallationRelevantMask(GenericMask):
     """Storage energy installation binaries with a nonzero model role."""
 
     name = "energy_installation_relevant"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
 
     @classmethod
     def get_mask(cls, m):

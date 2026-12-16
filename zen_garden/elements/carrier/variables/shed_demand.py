@@ -1,3 +1,9 @@
+from zen_garden.elements.energy_system.sets import (
+    SetCarriers,
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.model.component_types.variable import GenericVariable
 
 
@@ -7,10 +13,10 @@ class ShedDemand(GenericVariable):
     name = "shed_demand"
     symbol = r"F^{\mathrm{shed}}"
     indices = (
-        "set_carriers",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetCarriers,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     doc = "Shed carrier demand."
     unit_category = {"energy_quantity": 1, "time": -1}

@@ -1,3 +1,5 @@
+from zen_garden.elements.energy_system.sets import SetNodes, SetYears
+from zen_garden.elements.technology.sets import SetConversionTechnologies
 from zen_garden.model.component_types.parameter import GenericParameter
 
 
@@ -6,7 +8,7 @@ class MinFullLoadHoursFraction(GenericParameter):
 
     name = "min_full_load_hours_fraction"
     symbol = r"\ell^{\mathrm{FLH,min}}"
-    indices = ("set_conversion_technologies", "set_nodes", "set_years")
+    indices = (SetConversionTechnologies, SetNodes, SetYears)
     doc = (
         "Minimum number of full load hours, expressed as a fraction of the "
         "unaggregated time steps per year."

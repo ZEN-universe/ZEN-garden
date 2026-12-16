@@ -5,6 +5,7 @@ from zen_garden.elements.carrier.expressions.cost_shed_demand import CostShedDem
 from zen_garden.elements.energy_system.parameters.weight_representative_hours import (
     WeightRepresentativeHours,
 )
+from zen_garden.elements.energy_system.sets import SetYears
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -14,7 +15,7 @@ class AnnualCarrierCost(GenericExpression):
     name = "annual_carrier_cost"
     symbol = r"C^{\mathrm{carrier,yr}}"
     unit_category = {"money": 1}
-    indices = ("set_years",)
+    indices = (SetYears,)
     dependencies = (CostCarrier, CostShedDemand)
     formulation = (
         r"\sum_{\idx{set_carriers} \in \set{set_carriers}}"

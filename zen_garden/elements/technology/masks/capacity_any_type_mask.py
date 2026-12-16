@@ -1,5 +1,10 @@
 """Capacity-availability mask reduced across capacity types."""
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.masks.capacity_available_mask import (
     CapacityAvailableMask,
 )
@@ -10,7 +15,7 @@ class CapacityAnyTypeMask(GenericMask):
     """Capacity availability reduced across power and energy capacity types."""
 
     name = "capacity_any_type"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     dependencies = (CapacityAvailableMask,)
 
     @classmethod

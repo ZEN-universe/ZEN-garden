@@ -9,6 +9,13 @@ from zen_garden.elements.conversion_technology.variables.flow_conversion_input i
 from zen_garden.elements.conversion_technology.variables.flow_conversion_output import (
     FlowConversionOutput,
 )
+from zen_garden.elements.energy_system.sets import (
+    SetCarriers,
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
+from zen_garden.elements.technology.sets import SetConversionTechnologies
 from zen_garden.model.algebra import align_to, combine
 from zen_garden.model.component_types.expression import GenericExpression
 
@@ -20,11 +27,11 @@ class ConversionDependentFlow(GenericExpression):
     symbol = r"F^{\mathrm{conv}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
-        "set_conversion_technologies",
-        "set_carriers",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetConversionTechnologies,
+        SetCarriers,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     formulation = (
         r"\sym{flow_conversion_input} + \sym{flow_conversion_output}"

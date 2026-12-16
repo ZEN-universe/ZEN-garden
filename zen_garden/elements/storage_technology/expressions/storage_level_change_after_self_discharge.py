@@ -3,6 +3,11 @@
 from zen_garden.elements.energy_system.parameters.duration_representative_hours_storage import (  # noqa: E501
     DurationRepresentativeHoursStorage,
 )
+from zen_garden.elements.energy_system.sets import (
+    SetNodes,
+    SetRepresentativeHoursStorage,
+    SetYears,
+)
 from zen_garden.elements.storage_technology.parameters.self_discharge import (
     SelfDischarge,
 )
@@ -10,6 +15,7 @@ from zen_garden.elements.storage_technology.storage_time import (
     get_previous_storage_time_step_arrays,
 )
 from zen_garden.elements.storage_technology.variables.storage_level import StorageLevel
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -20,10 +26,10 @@ class StorageLevelChangeAfterSelfDischarge(GenericExpression):
     symbol = r"\Delta S^{\mathrm{level,self}}"
     unit_category = {"energy_quantity": 1}
     indices = (
-        "set_storage_technologies",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours_storage",
+        SetStorageTechnologies,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHoursStorage,
     )
     formulation = (
         r"\sym{storage_level} - (1 - \sym{self_discharge})"

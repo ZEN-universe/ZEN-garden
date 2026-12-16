@@ -1,3 +1,8 @@
+from zen_garden.elements.energy_system.sets import (
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.elements.retrofitting_technology.expressions.retrofit_activity import (
     RetrofitActivity,
 )
@@ -7,6 +12,7 @@ from zen_garden.elements.retrofitting_technology.expressions.retrofit_base_activ
 from zen_garden.elements.retrofitting_technology.parameters.retrofit_flow_coupling_factor import (  # noqa: E501
     RetrofitFlowCouplingFactor,
 )
+from zen_garden.elements.technology.sets import SetConversionTechnologies
 from zen_garden.model.component_types.constraint import GenericConstraint
 
 
@@ -15,10 +21,10 @@ class RetrofitFlowCouplingConstraint(GenericConstraint):
 
     name = "constraint_retrofit_flow_coupling"
     indices = (
-        "set_conversion_technologies",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetConversionTechnologies,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
 
     formulation = (

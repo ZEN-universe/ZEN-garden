@@ -1,5 +1,11 @@
 from typing import ClassVar
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetRepresentativeHours,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.masks import (
     OnOffTechnologyMask,
     PowerOperationMask,
@@ -16,10 +22,10 @@ class TechOnVar(GenericVariable):
     name = "tech_on_var"
     symbol = r"z^{\mathrm{on}}"
     indices = (
-        "set_technologies",
-        "set_location",
-        "set_years",
-        "set_representative_hours",
+        SetTechnologies,
+        SetLocation,
+        SetYears,
+        SetRepresentativeHours,
     )
     doc = (
         "Binary variable which equals 1 when technology h is switched on at "

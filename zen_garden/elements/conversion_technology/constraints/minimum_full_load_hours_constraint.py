@@ -13,7 +13,9 @@ from zen_garden.elements.energy_system.parameters.modeled_year_hours import (
 from zen_garden.elements.energy_system.parameters.weight_representative_hours import (
     WeightRepresentativeHours,
 )
+from zen_garden.elements.energy_system.sets import SetNodes, SetYears
 from zen_garden.elements.technology.masks import PowerCapacityYearMask
+from zen_garden.elements.technology.sets import SetConversionTechnologies
 from zen_garden.elements.technology.variables.capacity import Capacity
 from zen_garden.model.component_types.constraint import GenericConstraint
 
@@ -23,9 +25,9 @@ class MinimumFullLoadHoursConstraint(GenericConstraint):
 
     name = "constraint_minimum_full_load_hours"
     indices = (
-        "set_conversion_technologies",
-        "set_nodes",
-        "set_years",
+        SetConversionTechnologies,
+        SetNodes,
+        SetYears,
     )
     masks = (PowerCapacityYearMask,)
     formulation = (

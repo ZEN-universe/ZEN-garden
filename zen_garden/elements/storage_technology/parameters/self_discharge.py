@@ -1,3 +1,5 @@
+from zen_garden.elements.energy_system.sets import SetNodes
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.parameter import GenericParameter
 
 
@@ -6,6 +8,6 @@ class SelfDischarge(GenericParameter):
 
     name = "self_discharge"
     symbol = r"\lambda^{\mathrm{self}}"
-    indices = ("set_storage_technologies", "set_nodes")
+    indices = (SetStorageTechnologies, SetNodes)
     doc = "Self-discharge rate of storage technologies."
     unit_category = {}

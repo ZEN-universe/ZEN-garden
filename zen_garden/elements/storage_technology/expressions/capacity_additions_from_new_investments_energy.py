@@ -1,5 +1,6 @@
 """Storage energy capacity commissioned from modeled investments."""
 
+from zen_garden.elements.energy_system.sets import SetNodes
 from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.storage_technology.variables.capacity_addition_energy import (
     CapacityAdditionEnergy,
@@ -23,7 +24,7 @@ class CapacityAdditionsFromNewInvestmentsEnergy(GenericExpression):
     name = "capacity_additions_from_new_investments_energy"
     symbol = r"\Delta E^{\mathrm{new}}"
     unit_category = {"energy_quantity": 1}
-    indices = ("set_storage_technologies", "set_nodes", "set_years")
+    indices = (SetStorageTechnologies, SetNodes, SetYears)
     formulation = (
         r"\sym[h,n,y - \ell_h]{capacity_investment_energy} \quad \text{if } "
         r"y - \ell_h \in \set{set_years}, \text{ else } 0, \quad \text{with } "

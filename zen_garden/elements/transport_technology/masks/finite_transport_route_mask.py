@@ -3,6 +3,7 @@
 import numpy as np
 import xarray as xr
 
+from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
 from zen_garden.elements.energy_system.sets.set_edges import SetEdges
 from zen_garden.elements.technology.sets.set_transport_technologies import (
     SetTransportTechnologies,
@@ -15,7 +16,7 @@ class FiniteTransportRouteMask(GenericMask):
     """Transport routes with finite distance."""
 
     name = "finite_transport_route"
-    indices = ("set_technologies", "set_location")
+    indices = (SetTechnologies, SetLocation)
 
     @classmethod
     def get_mask(cls, m):

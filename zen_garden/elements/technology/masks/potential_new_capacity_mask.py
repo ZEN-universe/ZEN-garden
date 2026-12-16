@@ -2,6 +2,7 @@
 
 import xarray as xr
 
+from zen_garden.elements.energy_system.sets import SetLocation
 from zen_garden.elements.energy_system.sets.set_technologies import SetTechnologies
 from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.technology.masks._utils import active_previous_years
@@ -15,7 +16,7 @@ class PotentialNewCapacityMask(GenericMask):
     """Capacity that may be supplied by a surviving modeled addition."""
 
     name = "potential_new_capacity"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     dependencies = (CapacityAdditionEligibleMask,)
 
     @classmethod

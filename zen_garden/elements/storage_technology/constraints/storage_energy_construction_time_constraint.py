@@ -1,3 +1,4 @@
+from zen_garden.elements.energy_system.sets import SetNodes, SetYears
 from zen_garden.elements.storage_technology.expressions.capacity_additions_from_new_investments_energy import (  # noqa: E501
     CapacityAdditionsFromNewInvestmentsEnergy,
 )
@@ -10,6 +11,7 @@ from zen_garden.elements.storage_technology.masks import (
 from zen_garden.elements.storage_technology.variables.capacity_addition_energy import (
     CapacityAdditionEnergy,
 )
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.algebra import align_to, combine
 from zen_garden.model.component_types.constraint import GenericConstraint
 
@@ -18,7 +20,7 @@ class StorageEnergyConstructionTimeConstraint(GenericConstraint):
     """Link storage energy additions to investments using construction time."""
 
     name = "constraint_storage_energy_construction_time"
-    indices = ("set_storage_technologies", "set_nodes", "set_years")
+    indices = (SetStorageTechnologies, SetNodes, SetYears)
     masks = (EnergyCapacityAdditionEligibleMask,)
     formulation = (
         r"\sym{capacity_addition_energy} = "

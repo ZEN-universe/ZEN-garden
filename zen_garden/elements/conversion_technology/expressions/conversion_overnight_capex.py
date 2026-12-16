@@ -5,6 +5,11 @@ import numpy as np
 from zen_garden.elements.conversion_technology.parameters.capex_specific_conversion import (  # noqa: E501
     CapexSpecificConversion,
 )
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.energy_system.sets.set_nodes import SetNodes
 from zen_garden.elements.technology.sets.set_conversion_technologies import (
     SetConversionTechnologies,
@@ -19,7 +24,7 @@ class ConversionOvernightCapex(GenericExpression):
     name = "conversion_overnight_capex"
     symbol = r"I^{\mathrm{conv}}"
     unit_category = {"money": 1}
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     formulation = (
         r"\sym[h,p,y]{capex_specific_conversion} \, \sym{capacity_addition}"
         r" \quad \text{if } h \in \set{set_conversion_technologies},\ "

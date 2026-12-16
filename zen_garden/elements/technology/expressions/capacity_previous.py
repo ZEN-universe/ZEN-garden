@@ -1,3 +1,8 @@
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.masks import CapacityAvailableMask
 from zen_garden.elements.technology.variables.capacity import Capacity
 from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
@@ -10,7 +15,7 @@ class CapacityPrevious(GenericExpression):
     name = "capacity_previous"
     symbol = r"K^{\mathrm{prev}}"
     unit_category = {"energy_quantity": 1, "time": -1}
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     masks = (CapacityAvailableMask,)
     mask_default_value = 0.0
     formulation = r"\sym{capacity} - \sym{capacity_addition}"

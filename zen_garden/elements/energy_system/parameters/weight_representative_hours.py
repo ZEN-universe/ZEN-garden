@@ -1,3 +1,4 @@
+from zen_garden.elements.energy_system.sets import SetRepresentativeHours, SetYears
 from zen_garden.model.component_types.parameter import GenericParameter
 
 
@@ -6,7 +7,7 @@ class WeightRepresentativeHours(GenericParameter):
 
     name = "weight_representative_hours"
     symbol = r"w"
-    indices = ("set_years", "set_representative_hours")
+    indices = (SetYears, SetRepresentativeHours)
     doc = "Number of original hours represented by a representative hour."
     unit_category = {"time": 1}
     squeeze_singleton = False

@@ -3,6 +3,12 @@ import numpy as np
 from zen_garden.elements.carrier.parameters.demand import Demand
 from zen_garden.elements.carrier.parameters.price_shed_demand import PriceShedDemand
 from zen_garden.elements.carrier.variables.shed_demand import ShedDemand
+from zen_garden.elements.energy_system.sets import (
+    SetCarriers,
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.model.component_types.constraint import GenericConstraint
 
 
@@ -11,10 +17,10 @@ class LimitShedDemandConstraint(GenericConstraint):
 
     name = "constraint_limit_shed_demand"
     indices = (
-        "set_carriers",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetCarriers,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     formulation = (
         r"\sym{shed_demand} \le \sym{demand} \quad \text{if } "

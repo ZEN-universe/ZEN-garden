@@ -6,6 +6,13 @@ from zen_garden.elements.conversion_technology.sets.relation_conversion_technolo
 from zen_garden.elements.conversion_technology.variables.flow_conversion_input import (
     FlowConversionInput,
 )
+from zen_garden.elements.energy_system.sets import (
+    SetCarriers,
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
+from zen_garden.elements.technology.sets import SetConversionTechnologies
 from zen_garden.model.component_types.set import GenericRelationSet
 
 
@@ -15,11 +22,11 @@ class FlowConversionOutput(FlowConversionInput):
     name = "flow_conversion_output"
     symbol = r"F^{\mathrm{conv,out}}"
     indices = (
-        "set_conversion_technologies",
-        "set_carriers",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetConversionTechnologies,
+        SetCarriers,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     doc = "Carrier output of conversion technologies."
     unit_category = {"energy_quantity": 1, "time": -1}

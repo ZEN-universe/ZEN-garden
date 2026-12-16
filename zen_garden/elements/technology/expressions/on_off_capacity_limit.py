@@ -2,6 +2,11 @@
 
 import numpy as np
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.sets.set_on_off_technologies import (
     SetOnOffTechnologies,
 )
@@ -16,7 +21,7 @@ class OnOffCapacityLimit(GenericExpression):
     name = "on_off_capacity_limit"
     symbol = r"K^{\mathrm{on}}"
     unit_category = {"energy_quantity": 1, "time": -1}
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     formulation = (
         r"\overline{\sym{capacity}} \quad \text{(upper bound of the variable; "
         r"must be finite wherever } \sym[h,p,y,r]{tech_on_var} \text{ exists)}"

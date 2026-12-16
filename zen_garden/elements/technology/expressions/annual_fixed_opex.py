@@ -1,5 +1,10 @@
 """Annual fixed operating expenditure."""
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.storage_technology.parameters.opex_specific_fixed_energy import (  # noqa: E501
     OpexSpecificFixedEnergy,
 )
@@ -22,7 +27,7 @@ class AnnualFixedOpex(GenericExpression):
     name = "annual_fixed_opex"
     symbol = r"C^{\mathrm{op,fix}}"
     unit_category = {"money": 1}
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     formulation = (
         r"\sym{opex_specific_fixed} \, \sym{capacity}"
         r" + \sym[h,p,y]{opex_specific_fixed_energy} \, \sym[h,p,y]{capacity_energy}"

@@ -3,6 +3,10 @@
 from zen_garden.elements.energy_system.parameters.duration_representative_hours_storage import (  # noqa: E501
     DurationRepresentativeHoursStorage,
 )
+from zen_garden.elements.energy_system.sets import (
+    SetNodes,
+    SetRepresentativeHoursStorage,
+)
 from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.storage_technology.parameters.efficiency_charge import (
     EfficiencyCharge,
@@ -28,6 +32,7 @@ from zen_garden.elements.storage_technology.variables.flow_storage_discharge imp
 from zen_garden.elements.storage_technology.variables.flow_storage_spillage import (
     FlowStorageSpillage,
 )
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.expression import GenericExpression
 from zen_garden.model.linear_expression import map_and_expand
 
@@ -39,10 +44,10 @@ class StorageNetEnergyInflow(GenericExpression):
     symbol = r"F^{\mathrm{stor,net}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
-        "set_storage_technologies",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours_storage",
+        SetStorageTechnologies,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHoursStorage,
     )
     formulation = (
         r"\mu_{h,n,y,\tilde{r}} \left(\sym{efficiency_charge} \, "

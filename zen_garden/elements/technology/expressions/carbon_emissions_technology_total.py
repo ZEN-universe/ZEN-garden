@@ -1,3 +1,4 @@
+from zen_garden.elements.energy_system.sets import SetYears
 from zen_garden.elements.technology.expressions.annual_technology_emissions import (
     AnnualTechnologyEmissions,
 )
@@ -10,7 +11,7 @@ class CarbonEmissionsTechnologyTotal(GenericExpression):
     name = "carbon_emissions_technology_total"
     symbol = r"M^{\mathrm{tech,tot}}"
     unit_category = {"emissions": 1}
-    indices = ("set_years",)
+    indices = (SetYears,)
     dependencies = (AnnualTechnologyEmissions,)
     formulation = r"\sym{annual_technology_emissions}"
 

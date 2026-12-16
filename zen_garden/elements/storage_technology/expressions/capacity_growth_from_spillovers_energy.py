@@ -18,6 +18,7 @@ from zen_garden.elements.storage_technology.variables.capacity_addition_energy i
     CapacityAdditionEnergy,
 )
 from zen_garden.elements.technology.diffusion import storage_energy_diffusion_rate
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -27,7 +28,7 @@ class CapacityGrowthFromSpilloversEnergy(GenericExpression):
     name = "capacity_growth_from_spillovers_energy"
     symbol = r"E^{\mathrm{diff,spillover}}"
     unit_category = {"energy_quantity": 1}
-    indices = ("set_storage_technologies", "set_nodes", "set_years")
+    indices = (SetStorageTechnologies, SetNodes, SetYears)
     formulation = (
         r"\left((1 + \sym{max_diffusion_rate})^{\sym{interval_between_years}} - 1"
         r"\right) \sum_{\tilde{y} \in \set{set_years},\, \tilde{y} < y} "

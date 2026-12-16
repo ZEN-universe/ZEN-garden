@@ -6,6 +6,7 @@ from zen_garden.elements.carrier.expressions.carbon_emissions_carrier import (
 from zen_garden.elements.energy_system.parameters.weight_representative_hours import (
     WeightRepresentativeHours,
 )
+from zen_garden.elements.energy_system.sets import SetYears
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -15,7 +16,7 @@ class AnnualImportExportEmissions(GenericExpression):
     name = "annual_import_export_emissions"
     symbol = r"M^{\mathrm{carrier,yr}}"
     unit_category = {"emissions": 1}
-    indices = ("set_years",)
+    indices = (SetYears,)
     dependencies = (CarbonEmissionsCarrier,)
     formulation = (
         r"\sum_{\idx{set_carriers} \in \set{set_carriers}}"

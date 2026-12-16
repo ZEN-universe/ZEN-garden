@@ -1,3 +1,5 @@
+from zen_garden.elements.energy_system.sets import SetNodes, SetYears
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.parameter import GenericParameter
 
 
@@ -6,6 +8,6 @@ class OpexSpecificFixedEnergy(GenericParameter):
 
     name = "opex_specific_fixed_energy"
     symbol = r"\kappa^{\mathrm{op,fix,E}}"
-    indices = ("set_storage_technologies", "set_nodes", "set_years")
+    indices = (SetStorageTechnologies, SetNodes, SetYears)
     doc = "Fixed annual OPEX per unit of installed storage energy capacity."
     unit_category = {"money": 1, "energy_quantity": -1}

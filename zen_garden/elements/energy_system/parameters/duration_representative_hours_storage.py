@@ -1,3 +1,7 @@
+from zen_garden.elements.energy_system.sets import (
+    SetRepresentativeHoursStorage,
+    SetYears,
+)
 from zen_garden.model.component_types.parameter import GenericParameter
 
 
@@ -6,7 +10,7 @@ class DurationRepresentativeHoursStorage(GenericParameter):
 
     name = "duration_representative_hours_storage"
     symbol = r"\tau^{\mathrm{stor}}"
-    indices = ("set_years", "set_representative_hours_storage")
+    indices = (SetYears, SetRepresentativeHoursStorage)
     doc = "Duration represented by a storage time step."
     unit_category = {"time": 1}
     squeeze_singleton = False

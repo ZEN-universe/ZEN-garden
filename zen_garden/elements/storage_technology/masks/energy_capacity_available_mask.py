@@ -1,3 +1,8 @@
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.storage_technology.masks.energy_existing_capacity_mask import (
     EnergyExistingCapacityMask,
 )
@@ -11,7 +16,7 @@ class EnergyCapacityAvailableMask(GenericMask):
     """Existing or potentially constructed storage energy capacity."""
 
     name = "energy_capacity_available"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     dependencies = (EnergyExistingCapacityMask, EnergyPotentialNewCapacityMask)
 
     @classmethod

@@ -1,5 +1,6 @@
 """Storage energy investments completed after the modeled horizon."""
 
+from zen_garden.elements.energy_system.sets import SetNodes
 from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.storage_technology.variables.capacity_investment_energy import (  # noqa: E501
     CapacityInvestmentEnergy,
@@ -11,6 +12,7 @@ from zen_garden.elements.technology.sets.set_storage_technologies import (
     SetStorageTechnologies,
 )
 from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component_types.index import SetConstructionTimeSteps
 from zen_garden.model.linear_expression import align_and_mask
 
 
@@ -21,9 +23,9 @@ class InvestmentsBeyondHorizonEnergy(GenericExpression):
     symbol = r"\Delta E^{\mathrm{inv,beyond}}"
     unit_category = {"energy_quantity": 1}
     indices = (
-        "set_storage_technologies",
-        "set_nodes",
-        "set_time_steps_construction",
+        SetStorageTechnologies,
+        SetNodes,
+        SetConstructionTimeSteps,
     )
     formulation = (
         r"\sym[h,n,v]{capacity_investment_energy} \quad \text{if } "

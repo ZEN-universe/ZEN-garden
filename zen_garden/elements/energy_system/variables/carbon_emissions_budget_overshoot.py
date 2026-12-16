@@ -1,3 +1,4 @@
+from zen_garden.elements.energy_system.sets import SetYears
 from zen_garden.model.component_types.variable import GenericVariable
 
 
@@ -6,7 +7,7 @@ class CarbonEmissionsBudgetOvershoot(GenericVariable):
 
     name = "carbon_emissions_budget_overshoot"
     symbol = r"M^{\mathrm{bud,over}}"
-    indices = ("set_years",)
+    indices = (SetYears,)
     doc = "Overshoot carbon emissions of energy system at the end of the time horizon."
     unit_category = {"emissions": 1}
     lower = 0.0

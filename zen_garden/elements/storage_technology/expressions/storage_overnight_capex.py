@@ -1,5 +1,10 @@
 """Overnight CAPEX of storage-capacity additions."""
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.energy_system.sets.set_nodes import SetNodes
 from zen_garden.elements.storage_technology.parameters.capex_specific_storage import (
     CapexSpecificStorage,
@@ -17,7 +22,7 @@ class StorageOvernightCapex(GenericExpression):
     name = "storage_overnight_capex"
     symbol = r"I^{\mathrm{stor}}"
     unit_category = {"money": 1}
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     formulation = (
         r"\sym[h,p,y]{capex_specific_storage} \, \sym{capacity_addition} "
         r"\quad \text{if } h \in \set{set_storage_technologies},\ "

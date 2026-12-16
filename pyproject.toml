@@ -88,6 +88,9 @@ zen-example = "zen_garden.cli.zen_example_cli:create_zen_example_cli"
 
 [tool.pytest.ini_options]
 addopts = "-n auto"
+# Test fixtures declare indices over ad-hoc set names; components in
+# zen_garden use set classes (checked by test_component_contracts.py).
+filterwarnings = ["ignore:.*indices names the set:DeprecationWarning"]
 
 [tool.black]
 line-length = 88

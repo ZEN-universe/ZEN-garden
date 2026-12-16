@@ -1,4 +1,10 @@
+from zen_garden.elements.energy_system.sets import (
+    SetEdges,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.elements.technology.masks import PowerOperationMask
+from zen_garden.elements.technology.sets import SetTransportTechnologies
 from zen_garden.elements.technology.variables.capacity import Capacity
 from zen_garden.elements.transport_technology.masks import FiniteTransportRouteMask
 from zen_garden.model.component_types.variable import GenericVariable
@@ -10,10 +16,10 @@ class FlowTransport(GenericVariable):
     name = "flow_transport"
     symbol = r"F^{\mathrm{trans}}"
     indices = (
-        "set_transport_technologies",
-        "set_edges",
-        "set_years",
-        "set_representative_hours",
+        SetTransportTechnologies,
+        SetEdges,
+        SetYears,
+        SetRepresentativeHours,
     )
     doc = "Carrier flow through a transport technology."
     unit_category = {"energy_quantity": 1, "time": -1}

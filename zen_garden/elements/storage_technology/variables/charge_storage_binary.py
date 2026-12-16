@@ -1,4 +1,10 @@
+from zen_garden.elements.energy_system.sets import (
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.elements.technology.masks import PowerOperationMask
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.variable import GenericVariable
 
 
@@ -8,10 +14,10 @@ class ChargeStorageBinary(GenericVariable):
     name = "charge_storage_binary"
     symbol = r"z^{\mathrm{ch}}"
     indices = (
-        "set_storage_technologies",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetStorageTechnologies,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     doc = (
         "Binary variable indicating whether the storage technology is in "

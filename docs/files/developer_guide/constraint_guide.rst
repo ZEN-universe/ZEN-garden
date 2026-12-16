@@ -56,10 +56,10 @@ Our constraints are always set up in the same way:
 
         name = "constraint_capacity_factor_transport"
         indices = (
-            "set_transport_technologies",
-            "set_edges",
-            "set_years",
-            "set_representative_hours",
+            SetTransportTechnologies,
+            SetEdges,
+            SetYears,
+            SetRepresentativeHours,
         )
         masks = (PowerOperationMask, FiniteTransportRouteMask)
         formulation = (

@@ -18,6 +18,7 @@ from zen_garden.model.component_types.building_blocks import (
 from zen_garden.model.component_types.component import GenericComponent
 from zen_garden.model.component_types.constraint import GenericConstraint
 from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component_types.index import SetConstructionTimeSteps
 from zen_garden.model.component_types.mask import GenericMask
 from zen_garden.model.component_types.parameter import GenericParameter
 from zen_garden.model.component_types.set import (
@@ -184,23 +185,39 @@ def test_abstract_intermediate_classes_skip_field_checks():
 # HasIndices ----------------------------------------------------------------
 
 
-def test_has_indices_accepts_a_tuple_of_names():
+def test_has_indices_turns_set_classes_into_names():
     class _Indexed(HasIndices):
-        indices = ("set_a", "set_b")
+        indices = (_DomainA, SetConstructionTimeSteps, _DomainB)
 
-    assert _Indexed.indices == ("set_a", "set_b")
+    assert _Indexed.indices == (
+        "test_set_a",
+        "set_time_steps_construction",
+        "test_set_b",
+    )
+
+
+def test_has_indices_accepts_set_names_with_a_deprecation_warning():
+    with pytest.warns(DeprecationWarning, match="names the set 'set_a' as a string"):
+
+        class _Indexed(HasIndices):
+            indices = ("set_a", _DomainB)
+
+    assert _Indexed.indices == ("set_a", "test_set_b")
 
 
 @pytest.mark.parametrize(
     ("indices", "message"),
     [
-        (["set_a"], "indices must be a tuple"),
-        ("set_a", "indices must be a tuple"),
-        (("set_a", ""), "non-empty set names"),
-        (("set_a", 1), "non-empty set names"),
-        (("set_a", "set_a"), "must not contain duplicates"),
+        ([_DomainA], "indices must be a tuple"),
+        (_DomainA, "indices must be a tuple"),
+        ((_DomainA, ""), "must contain set classes"),
+        ((_DomainA, 1), "must contain set classes"),
+        ((_DomainA, _MaskA), "must contain set classes"),
+        ((_DomainA, _DomainA), "must not contain duplicates"),
+        ((_DomainA, "test_set_a"), "must not contain duplicates"),
     ],
 )
+@pytest.mark.filterwarnings("ignore::DeprecationWarning")
 def test_has_indices_rejects_invalid_declarations(indices, message):
     with pytest.raises(TypeError, match=message):
         type("_Indexed", (HasIndices,), {"indices": indices})

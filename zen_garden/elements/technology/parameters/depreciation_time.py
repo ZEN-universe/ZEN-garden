@@ -1,3 +1,4 @@
+from zen_garden.elements.energy_system.sets import SetTechnologies
 from zen_garden.elements.technology.parameters.lifetime import Lifetime
 from zen_garden.model.component_types.parameter import (
     GenericParameter,
@@ -10,7 +11,7 @@ class DepreciationTime(GenericParameter):
 
     name = "depreciation_time"
     symbol = r"L^{\mathrm{dep}}"
-    indices = ("set_technologies",)
+    indices = (SetTechnologies,)
     doc = (
         "Parameter which specifies the depreciation time of invested "
         "technologies (optional, default value is the lifetime)."

@@ -7,8 +7,12 @@ unique names, known indices and masks that fit the components using them.
 
 from __future__ import annotations
 
+import ast
+from pathlib import Path
+
 import pytest
 
+import zen_garden
 from zen_garden.elements import ELEMENT_TYPE_CLASSES, EnergySystem
 from zen_garden.model import notation
 from zen_garden.model.component_types.building_blocks import HasMasks, HasSymbol
@@ -151,6 +155,29 @@ def test_indices_are_known_sets(component):
         if index not in DOMAIN_SETS and index not in STRUCTURAL_NAMES
     ]
     assert not unknown, f"{_id(component)} uses unknown indices {unknown}"
+
+
+def test_components_declare_indices_as_set_classes():
+    """Components in zen_garden name their indices by set class, not string."""
+    package = Path(zen_garden.__file__).parent
+    offenders = []
+    for path in sorted(package.rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8-sig"))
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Assign)
+                and any(
+                    isinstance(target, ast.Name) and target.id == "indices"
+                    for target in node.targets
+                )
+                and isinstance(node.value, ast.Tuple)
+                and any(
+                    isinstance(entry, ast.Constant) and isinstance(entry.value, str)
+                    for entry in node.value.elts
+                )
+            ):
+                offenders.append(f"{path.relative_to(package)}:{node.lineno}")
+    assert not offenders, f"indices declared as strings: {offenders}"
 
 
 @pytest.mark.parametrize(

@@ -3,6 +3,7 @@ import pandas as pd
 from zen_garden.elements.energy_system.parameters.market_share_unbounded import (
     MarketShareUnbounded,
 )
+from zen_garden.elements.energy_system.sets import SetNodes, SetYears
 from zen_garden.elements.energy_system.sets.set_carriers import SetCarriers
 from zen_garden.elements.storage_technology.expressions.capacity_previous_energy import (  # noqa: E501
     CapacityPreviousEnergy,
@@ -22,7 +23,7 @@ class CapacityGrowthFromUnboundedMarketEnergy(GenericExpression):
     name = "capacity_growth_from_unbounded_market_energy"
     symbol = r"E^{\mathrm{diff,free}}"
     unit_category = {"energy_quantity": 1}
-    indices = ("set_storage_technologies", "set_nodes", "set_years")
+    indices = (SetStorageTechnologies, SetNodes, SetYears)
     dependencies = (CapacityPreviousEnergy,)
     formulation = (
         r"\sum_{h' \in \set{set_storage_technologies} \setminus \{h\},\ "

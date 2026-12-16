@@ -3,6 +3,11 @@
 from linopy.expressions import LinearExpression
 
 from zen_garden.elements.carrier.variables.flow_import import FlowImport
+from zen_garden.elements.energy_system.sets import (
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.elements.energy_system.sets.relation_edge_node import (
     RelationEdgeEndNode,
 )
@@ -26,10 +31,10 @@ class NodalTransportInflow(GenericExpression):
     symbol = r"F^{\mathrm{trans,in}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
-        "set_carriers",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetCarriers,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     dependencies = (FlowTransportLoss,)
     formulation = (

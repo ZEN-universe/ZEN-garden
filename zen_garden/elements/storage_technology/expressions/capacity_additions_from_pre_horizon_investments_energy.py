@@ -1,5 +1,6 @@
 """Storage energy capacity commissioned from pre-horizon investments."""
 
+from zen_garden.elements.energy_system.sets import SetNodes
 from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.energy_system.sets.set_years_entire_horizon import (
     SetYearsEntireHorizon,
@@ -25,7 +26,7 @@ class CapacityAdditionsFromPreHorizonInvestmentsEnergy(GenericExpression):
     name = "capacity_additions_from_pre_horizon_investments_energy"
     symbol = r"\Delta E^{\mathrm{pre}}"
     unit_category = {"energy_quantity": 1}
-    indices = ("set_storage_technologies", "set_nodes", "set_years")
+    indices = (SetStorageTechnologies, SetNodes, SetYears)
     formulation = (
         r"\sym[h,n,y - \ell_h]{capacity_investment_existing_energy} \quad "
         r"\text{if } y - \ell_h \in \set{set_years_entire_horizon} \setminus "

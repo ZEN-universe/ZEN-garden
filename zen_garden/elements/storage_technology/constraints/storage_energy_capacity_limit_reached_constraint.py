@@ -1,5 +1,6 @@
 import numpy as np
 
+from zen_garden.elements.energy_system.sets import SetNodes, SetYears
 from zen_garden.elements.storage_technology.expressions.existing_capacity_is_below_limit_energy import (  # noqa: E501
     ExistingCapacityIsBelowLimitEnergy,
 )
@@ -12,6 +13,7 @@ from zen_garden.elements.storage_technology.parameters.capacity_limit_energy imp
 from zen_garden.elements.storage_technology.variables.capacity_addition_energy import (
     CapacityAdditionEnergy,
 )
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.constraint import GenericConstraint
 
 
@@ -19,7 +21,7 @@ class StorageEnergyCapacityLimitReachedConstraint(GenericConstraint):
     """Prevent energy additions where existing capacity reaches the limit."""
 
     name = "constraint_storage_energy_capacity_limit_reached"
-    indices = ("set_storage_technologies", "set_nodes", "set_years")
+    indices = (SetStorageTechnologies, SetNodes, SetYears)
     masks = (EnergyCapacityAdditionEligibleMask,)
     formulation = (
         r"\sym{capacity_addition_energy} = 0 \quad "

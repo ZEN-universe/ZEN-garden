@@ -1,4 +1,10 @@
+from zen_garden.elements.energy_system.sets import (
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.elements.storage_technology.masks import StorageOperationMask
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.variable import GenericVariable
 
 
@@ -8,10 +14,10 @@ class FlowStorageSpillage(GenericVariable):
     name = "flow_storage_spillage"
     symbol = r"F^{\mathrm{spill}}"
     indices = (
-        "set_storage_technologies",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetStorageTechnologies,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     doc = "Energy spillage for storage technology."
     unit_category = {"energy_quantity": 1, "time": -1}

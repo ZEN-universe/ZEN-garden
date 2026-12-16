@@ -1,3 +1,4 @@
+from zen_garden.elements.energy_system.sets import SetTechnologies
 from zen_garden.model.component_types.parameter import GenericParameter
 
 
@@ -6,7 +7,7 @@ class CapacityAdditionUnbounded(GenericParameter):
 
     name = "capacity_addition_unbounded"
     symbol = r"k^{\mathrm{add,free}}"
-    indices = ("set_technologies",)
+    indices = (SetTechnologies,)
     doc = (
         "Parameter which specifies the unbounded capacity addition that can "
         "be added each year (only for delayed technology deployment)."

@@ -1,5 +1,7 @@
 import numpy as np
 
+from zen_garden.elements.energy_system.sets import SetEdges
+from zen_garden.elements.technology.sets import SetTransportTechnologies
 from zen_garden.elements.transport_technology.parameters.distance import Distance
 from zen_garden.model.component_types.parameter import (
     GenericParameter,
@@ -12,7 +14,7 @@ class TransportLossFactor(GenericParameter):
 
     name = "transport_loss_factor"
     symbol = r"\lambda^{\mathrm{trans}}"
-    indices = ("set_transport_technologies", "set_edges")
+    indices = (SetTransportTechnologies, SetEdges)
     doc = "Fractional carrier loss along a transport connection."
     unit_category = {}
     dependencies = (Distance,)

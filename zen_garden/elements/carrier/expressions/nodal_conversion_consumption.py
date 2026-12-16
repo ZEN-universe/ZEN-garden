@@ -3,6 +3,12 @@
 from zen_garden.elements.conversion_technology.variables.flow_conversion_input import (
     FlowConversionInput,
 )
+from zen_garden.elements.energy_system.sets import (
+    SetCarriers,
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -13,10 +19,10 @@ class NodalConversionConsumption(GenericExpression):
     symbol = r"F^{\mathrm{conv,in}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
-        "set_carriers",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetCarriers,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     formulation = (
         r"\sum_{\idx{set_conversion_technologies} \in"

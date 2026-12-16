@@ -2,6 +2,7 @@
 
 import xarray as xr
 
+from zen_garden.elements.energy_system.sets import SetLocation
 from zen_garden.elements.energy_system.sets.set_technologies import SetTechnologies
 from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.technology.masks._utils import year_offset
@@ -15,7 +16,7 @@ class InvestmentEligibleMask(GenericMask):
     """Investment years that map to an eligible completion inside the horizon."""
 
     name = "investment_eligible"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     dependencies = (CapacityAdditionEligibleMask,)
 
     @classmethod

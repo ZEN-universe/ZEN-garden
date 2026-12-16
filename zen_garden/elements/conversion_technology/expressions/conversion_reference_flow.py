@@ -6,6 +6,12 @@ from zen_garden.elements.conversion_technology.variables.flow_conversion_input i
 from zen_garden.elements.conversion_technology.variables.flow_conversion_output import (
     FlowConversionOutput,
 )
+from zen_garden.elements.energy_system.sets import (
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
+from zen_garden.elements.technology.sets import SetConversionTechnologies
 from zen_garden.elements.technology.sets.relation_technology_reference_carrier import (
     RelationTechnologyReferenceCarrier,
 )
@@ -20,10 +26,10 @@ class ConversionReferenceFlow(GenericExpression):
     symbol = r"F^{\mathrm{ref}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
-        "set_conversion_technologies",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetConversionTechnologies,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     formulation = (
         r"\sym[h,c^{\mathrm{ref}}_{h},n,y,r]{flow_conversion_input}"

@@ -3,6 +3,11 @@ import numpy as np
 from zen_garden.elements.energy_system.parameters.knowledge_spillover_rate import (
     KnowledgeSpilloverRate,
 )
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.diffusion import (
     diffusion_rate,
     technology_location_mask,
@@ -28,7 +33,7 @@ class TechnologyDiffusionLimitLocationConstraint(GenericConstraint):
     """Limit additions at each location using available installation knowledge."""
 
     name = "constraint_technology_diffusion_limit"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     formulation = (
         r"\sym{capacity_addition} \le"
         r" \sym{capacity_growth_from_existing_capacity_with_spillovers}"

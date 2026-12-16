@@ -1,5 +1,11 @@
 """Combined charging and discharging activity of storage technologies."""
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetRepresentativeHours,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.storage_technology.variables.flow_storage_charge import (
     FlowStorageCharge,
 )
@@ -19,10 +25,10 @@ class StorageThroughput(GenericExpression):
     symbol = r"F^{\mathrm{ch,dis}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
-        "set_technologies",
-        "set_location",
-        "set_years",
-        "set_representative_hours",
+        SetTechnologies,
+        SetLocation,
+        SetYears,
+        SetRepresentativeHours,
     )
     formulation = (
         r"\sym[h,p,y,r]{flow_storage_charge} + \sym[h,p,y,r]{flow_storage_discharge} "

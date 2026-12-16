@@ -1,9 +1,11 @@
 """Beyond-horizon investment constraint."""
 
+from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
 from zen_garden.elements.technology.expressions.investments_beyond_horizon import (
     InvestmentsBeyondHorizon,
 )
 from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component_types.index import SetConstructionTimeSteps
 
 
 class TechnologyConstructionTimeOutsideConstraint(GenericConstraint):
@@ -11,9 +13,9 @@ class TechnologyConstructionTimeOutsideConstraint(GenericConstraint):
 
     name = "constraint_technology_construction_time_outside"
     indices = (
-        "set_technologies",
-        "set_location",
-        "set_time_steps_construction",
+        SetTechnologies,
+        SetLocation,
+        SetConstructionTimeSteps,
     )
     formulation = r"\sym{investments_beyond_horizon} = 0"
 

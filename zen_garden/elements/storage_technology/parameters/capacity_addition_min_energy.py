@@ -1,3 +1,4 @@
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.parameter import GenericParameter
 
 
@@ -6,6 +7,6 @@ class CapacityAdditionMinEnergy(GenericParameter):
 
     name = "capacity_addition_min_energy"
     symbol = r"\underline{\Delta e}"
-    indices = ("set_storage_technologies",)
+    indices = (SetStorageTechnologies,)
     doc = "Minimum energy-capacity addition for a storage technology."
     unit_category = {"energy_quantity": 1}

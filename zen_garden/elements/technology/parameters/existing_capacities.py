@@ -1,3 +1,8 @@
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.parameters._existing_quantity import (
     compute_existing_quantity,
 )
@@ -18,7 +23,7 @@ class ExistingCapacities(GenericParameter):
 
     name = "existing_capacities"
     symbol = r"k^{\mathrm{existing}}"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     doc = (
         "Installed capacity that remains from investments made before the "
         "modeled horizon."

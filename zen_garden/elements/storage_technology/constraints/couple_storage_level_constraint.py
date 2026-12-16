@@ -1,3 +1,8 @@
+from zen_garden.elements.energy_system.sets import (
+    SetNodes,
+    SetRepresentativeHoursStorage,
+    SetYears,
+)
 from zen_garden.elements.storage_technology.expressions.storage_level_change_after_self_discharge import (  # noqa: E501
     StorageLevelChangeAfterSelfDischarge,
 )
@@ -5,6 +10,7 @@ from zen_garden.elements.storage_technology.expressions.storage_net_energy_inflo
     StorageNetEnergyInflow,
 )
 from zen_garden.elements.storage_technology.masks import StorageStateMask
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.constraint import GenericConstraint
 
 
@@ -13,10 +19,10 @@ class CoupleStorageLevelConstraint(GenericConstraint):
 
     name = "constraint_couple_storage_level"
     indices = (
-        "set_storage_technologies",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours_storage",
+        SetStorageTechnologies,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHoursStorage,
     )
     masks = (StorageStateMask,)
     formulation = (

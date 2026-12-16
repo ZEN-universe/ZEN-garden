@@ -4,6 +4,7 @@ import itertools
 
 import pandas as pd
 
+from zen_garden.elements.energy_system.sets import SetNodes
 from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.storage_technology.variables.capacity_addition_energy import (
     CapacityAdditionEnergy,
@@ -25,7 +26,7 @@ class SurvivingCapacityAdditionsEnergy(GenericExpression):
     name = "surviving_capacity_additions_energy"
     symbol = r"E^{\mathrm{surv}}"
     unit_category = {"energy_quantity": 1}
-    indices = ("set_storage_technologies", "set_nodes", "set_years")
+    indices = (SetStorageTechnologies, SetNodes, SetYears)
     formulation = (
         r"\sum_{\tilde{y} = \max(y_0,\, y - \lfloor \sym{lifetime} / "
         r"\sym{interval_between_years} \rfloor + 1)}^{y} "

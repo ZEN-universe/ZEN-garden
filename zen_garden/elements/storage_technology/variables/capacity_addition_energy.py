@@ -1,6 +1,8 @@
+from zen_garden.elements.energy_system.sets import SetNodes, SetYears
 from zen_garden.elements.storage_technology.masks.energy_capacity_addition_eligible_mask import (  # noqa: E501
     EnergyCapacityAdditionEligibleMask,
 )
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.variable import GenericVariable
 
 
@@ -9,7 +11,7 @@ class CapacityAdditionEnergy(GenericVariable):
 
     name = "capacity_addition_energy"
     symbol = r"\Delta E"
-    indices = ("set_storage_technologies", "set_nodes", "set_years")
+    indices = (SetStorageTechnologies, SetNodes, SetYears)
     doc = "Storage energy capacity completed at node n in year y."
     unit_category = {"energy_quantity": 1}
     lower = 0.0

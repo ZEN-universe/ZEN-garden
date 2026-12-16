@@ -1,6 +1,11 @@
 from zen_garden.elements.conversion_technology.expressions.conversion_overnight_capex import (  # noqa: E501
     ConversionOvernightCapex,
 )
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.storage_technology.expressions.storage_overnight_capex import (
     StorageOvernightCapex,
 )
@@ -18,7 +23,7 @@ class CostCapexOvernight(GenericExpression):
     name = "cost_capex_overnight"
     symbol = r"I"
     unit_category = {"money": 1}
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     dependencies = (
         ConversionOvernightCapex,
         StorageOvernightCapex,

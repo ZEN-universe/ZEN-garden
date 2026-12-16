@@ -1,5 +1,11 @@
 from zen_garden.elements.carrier.expressions.nodal_net_supply import NodalNetSupply
 from zen_garden.elements.carrier.parameters.demand import Demand
+from zen_garden.elements.energy_system.sets import (
+    SetCarriers,
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.model.algebra import align_to
 from zen_garden.model.component_types.constraint import GenericConstraint
 
@@ -9,10 +15,10 @@ class NodalEnergyBalanceConstraint(GenericConstraint):
 
     name = "constraint_nodal_energy_balance"
     indices = (
-        "set_carriers",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetCarriers,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     formulation = r"\sym{nodal_net_supply} = \sym{demand}"
 

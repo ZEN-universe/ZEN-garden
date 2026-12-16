@@ -1,5 +1,11 @@
 """Mask for storage operation."""
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetRepresentativeHours,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.storage_technology.masks.storage_inflow_mask import (
     StorageInflowMask,
 )
@@ -12,10 +18,10 @@ class StorageOperationMask(GenericMask):
 
     name = "storage_operation"
     indices = (
-        "set_technologies",
-        "set_location",
-        "set_years",
-        "set_representative_hours",
+        SetTechnologies,
+        SetLocation,
+        SetYears,
+        SetRepresentativeHours,
     )
     dependencies = (PowerOperationMask, StorageInflowMask)
 

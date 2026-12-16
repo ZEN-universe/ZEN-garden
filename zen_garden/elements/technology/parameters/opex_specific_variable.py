@@ -1,3 +1,9 @@
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetRepresentativeHours,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.model.component_types.parameter import GenericParameter
 
 
@@ -7,10 +13,10 @@ class OpexSpecificVariable(GenericParameter):
     name = "opex_specific_variable"
     symbol = r"\kappa^{\mathrm{op,var}}"
     indices = (
-        "set_technologies",
-        "set_location",
-        "set_years",
-        "set_representative_hours",
+        SetTechnologies,
+        SetLocation,
+        SetYears,
+        SetRepresentativeHours,
     )
     doc = "Parameter which specifies the variable specific opex."
     unit_category = {"money": 1, "energy_quantity": -1}

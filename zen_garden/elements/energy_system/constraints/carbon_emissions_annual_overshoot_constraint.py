@@ -6,6 +6,7 @@ from zen_garden.elements.energy_system.parameters.carbon_emissions_annual_limit 
 from zen_garden.elements.energy_system.parameters.price_carbon_emissions_annual_overshoot import (  # noqa: E501
     PriceCarbonEmissionsAnnualOvershoot,
 )
+from zen_garden.elements.energy_system.sets import SetYears
 from zen_garden.elements.energy_system.variables.carbon_emissions_annual_overshoot import (  # noqa: E501
     CarbonEmissionsAnnualOvershoot,
 )
@@ -16,7 +17,7 @@ class CarbonEmissionsAnnualOvershootConstraint(GenericConstraint):
     """Forbid annual overshoot when exactly one disabling condition holds."""
 
     name = "constraint_carbon_emissions_annual_overshoot"
-    indices = ("set_years",)
+    indices = (SetYears,)
     formulation = (
         r"\sym{carbon_emissions_annual_overshoot} = 0"
         r" \quad \text{if exactly one holds: the annual overshoot price is"

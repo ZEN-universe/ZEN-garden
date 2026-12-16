@@ -1,5 +1,11 @@
+from zen_garden.elements.energy_system.sets import (
+    SetEdges,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.elements.technology.masks import PowerOperationMask
 from zen_garden.elements.technology.parameters.max_load import MaxLoad
+from zen_garden.elements.technology.sets import SetTransportTechnologies
 from zen_garden.elements.technology.variables.capacity import Capacity
 from zen_garden.elements.transport_technology.masks import FiniteTransportRouteMask
 from zen_garden.elements.transport_technology.variables.flow_transport import (
@@ -13,10 +19,10 @@ class CapacityFactorTransportConstraint(GenericConstraint):
 
     name = "constraint_capacity_factor_transport"
     indices = (
-        "set_transport_technologies",
-        "set_edges",
-        "set_years",
-        "set_representative_hours",
+        SetTransportTechnologies,
+        SetEdges,
+        SetYears,
+        SetRepresentativeHours,
     )
     masks = (PowerOperationMask, FiniteTransportRouteMask)
     formulation = (

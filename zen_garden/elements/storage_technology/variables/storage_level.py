@@ -1,4 +1,10 @@
+from zen_garden.elements.energy_system.sets import (
+    SetNodes,
+    SetRepresentativeHoursStorage,
+    SetYears,
+)
 from zen_garden.elements.storage_technology.masks import StorageStateMask
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.variable import GenericVariable
 
 
@@ -8,10 +14,10 @@ class StorageLevel(GenericVariable):
     name = "storage_level"
     symbol = r"S^{\mathrm{level}}"
     indices = (
-        "set_storage_technologies",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours_storage",
+        SetStorageTechnologies,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHoursStorage,
     )
     doc = "Storage level of storage technology on node in each storage time step."
     unit_category = {"energy_quantity": 1}

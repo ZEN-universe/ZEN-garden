@@ -4,6 +4,7 @@ from zen_garden.elements.carrier.variables.flow_export import FlowExport
 from zen_garden.elements.energy_system.parameters.weight_representative_hours import (
     WeightRepresentativeHours,
 )
+from zen_garden.elements.energy_system.sets import SetCarriers, SetNodes, SetYears
 from zen_garden.model.component_types.expression import GenericExpression
 
 
@@ -13,7 +14,7 @@ class AnnualExportQuantity(GenericExpression):
     name = "annual_export_quantity"
     symbol = r"F^{\mathrm{exp,yr}}"
     unit_category = {"energy_quantity": 1}
-    indices = ("set_carriers", "set_nodes", "set_years")
+    indices = (SetCarriers, SetNodes, SetYears)
     formulation = (
         r"\sum_{\idx{set_representative_hours} \in \set{set_representative_hours}}"
         r" \sym{weight_representative_hours} \, \sym{flow_export}"

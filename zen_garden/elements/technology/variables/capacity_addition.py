@@ -1,3 +1,8 @@
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.masks import CapacityAdditionEligibleMask
 from zen_garden.model.component_types.variable import GenericVariable
 
@@ -7,7 +12,7 @@ class CapacityAddition(GenericVariable):
 
     name = "capacity_addition"
     symbol = r"\Delta K"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     doc = (
         "Size of built technology h (invested capacity after construction) at "
         "location p and period y."

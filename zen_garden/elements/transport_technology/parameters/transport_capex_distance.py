@@ -1,3 +1,5 @@
+from zen_garden.elements.energy_system.sets import SetEdges, SetYears
+from zen_garden.elements.technology.sets import SetTransportTechnologies
 from zen_garden.elements.transport_technology.parameters.capex_per_distance_transport import (  # noqa: E501
     CapexPerDistanceTransport,
 )
@@ -17,7 +19,7 @@ class TransportCapexDistance(GenericParameter):
 
     name = "transport_capex_distance"
     symbol = r"k^{\mathrm{dist}}"
-    indices = ("set_transport_technologies", "set_edges", "set_years")
+    indices = (SetTransportTechnologies, SetEdges, SetYears)
     doc = "Distance-dependent capital cost for installing a transport technology."
     unit_category = {"money": 1}
     dependencies = (Distance, CapexPerDistanceTransport)

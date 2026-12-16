@@ -1,5 +1,6 @@
 import numpy as np
 
+from zen_garden.elements.energy_system.sets import SetYears
 from zen_garden.elements.storage_technology.expressions.capacity_growth_from_existing_capacity_energy import (  # noqa: E501
     CapacityGrowthFromExistingCapacityEnergy,
 )
@@ -16,6 +17,7 @@ from zen_garden.elements.storage_technology.variables.capacity_addition_energy i
     CapacityAdditionEnergy,
 )
 from zen_garden.elements.technology.diffusion import storage_energy_diffusion_rate
+from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.constraint import GenericConstraint
 from zen_garden.model.linear_expression import align_and_mask
 
@@ -24,7 +26,7 @@ class StorageEnergyDiffusionLimitTotalConstraint(GenericConstraint):
     """Limit aggregate storage energy additions without double-counting spillovers."""
 
     name = "constraint_storage_energy_diffusion_limit_total"
-    indices = ("set_storage_technologies", "set_years")
+    indices = (SetStorageTechnologies, SetYears)
     formulation = (
         r"\sum_{\idx{set_nodes} \in \set{set_nodes}} \sym{capacity_addition_energy}"
         r" \le \sum_{\idx{set_nodes} \in \set{set_nodes}} \left("

@@ -9,6 +9,7 @@ from zen_garden.elements.energy_system.parameters.interval_between_years import 
 from zen_garden.elements.energy_system.parameters.knowledge_depreciation_rate import (
     KnowledgeDepreciationRate,
 )
+from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
 from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.technology.diffusion import diffusion_rate
 from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
@@ -21,7 +22,7 @@ class CapacityGrowthFromLocalLearning(GenericExpression):
     name = "capacity_growth_from_local_learning"
     symbol = r"K^{\mathrm{diff,local}}"
     unit_category = {"energy_quantity": 1, "time": -1}
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     formulation = (
         r"\left((1 + \sym{max_diffusion_rate})^{\sym{interval_between_years}} - 1"
         r"\right) \sum_{y' \in \set{set_years}:\ y' < y} "

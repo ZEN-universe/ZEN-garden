@@ -1,5 +1,10 @@
 """Capacity commissioning constraint."""
 
+from zen_garden.elements.energy_system.sets import (
+    SetLocation,
+    SetTechnologies,
+    SetYears,
+)
 from zen_garden.elements.technology.expressions.capacity_additions_from_new_investments import (  # noqa: E501
     CapacityAdditionsFromNewInvestments,
 )
@@ -16,7 +21,7 @@ class TechnologyConstructionTimeConstraint(GenericConstraint):
     """Link capacity additions to investments using construction lead time."""
 
     name = "constraint_technology_construction_time"
-    indices = ("set_technologies", "set_location", "set_years")
+    indices = (SetTechnologies, SetLocation, SetYears)
     masks = (CapacityAdditionEligibleMask,)
     formulation = (
         r"\sym{capacity_addition} = \sym{capacity_additions_from_new_investments}"

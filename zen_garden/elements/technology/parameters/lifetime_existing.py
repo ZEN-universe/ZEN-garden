@@ -1,4 +1,6 @@
+from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
 from zen_garden.elements.technology.parameters.lifetime import Lifetime
+from zen_garden.elements.technology.sets import SetExistingCapacityIds
 from zen_garden.model.component_types.parameter import (
     GenericParameter,
     ParameterInputData,
@@ -10,7 +12,7 @@ class LifetimeExisting(GenericParameter):
 
     name = "lifetime_existing"
     symbol = r"L^{\mathrm{ex}}"
-    indices = ("set_technologies", "set_location", "set_existing_capacity_ids")
+    indices = (SetTechnologies, SetLocation, SetExistingCapacityIds)
     doc = "Parameter which specifies the remaining lifetime of an existing technology."
     unit_category = {}
     dependencies = (Lifetime,)

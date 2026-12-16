@@ -19,7 +19,7 @@ class CarbonEmissionsCumulative(GenericExpression):
     name = "carbon_emissions_cumulative"
     symbol = r"M^{\mathrm{cum}}"
     unit_category = {"emissions": 1}
-    indices = ("set_years",)
+    indices = (SetYears,)
     dependencies = (CarbonEmissionsAnnual,)
     formulation = (
         r"\sym{carbon_emissions_cumulative_existing} + \sym{carbon_emissions_annual}"

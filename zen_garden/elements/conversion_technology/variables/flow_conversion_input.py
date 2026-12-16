@@ -8,8 +8,14 @@ from zen_garden.elements.conversion_technology.parameters.conversion_factor impo
 from zen_garden.elements.conversion_technology.sets.relation_conversion_technology_input_carrier import (  # noqa: E501
     RelationConversionTechnologyInputCarrier,
 )
+from zen_garden.elements.energy_system.sets import (
+    SetNodes,
+    SetRepresentativeHours,
+    SetYears,
+)
 from zen_garden.elements.energy_system.sets.set_carriers import SetCarriers
 from zen_garden.elements.technology.masks import PowerOperationMask
+from zen_garden.elements.technology.sets import SetConversionTechnologies
 from zen_garden.elements.technology.sets.relation_technology_reference_carrier import (  # noqa: E501
     RelationTechnologyReferenceCarrier,
 )
@@ -24,11 +30,11 @@ class FlowConversionInput(GenericVariable):
     name = "flow_conversion_input"
     symbol = r"F^{\mathrm{conv,in}}"
     indices = (
-        "set_conversion_technologies",
-        "set_carriers",
-        "set_nodes",
-        "set_years",
-        "set_representative_hours",
+        SetConversionTechnologies,
+        SetCarriers,
+        SetNodes,
+        SetYears,
+        SetRepresentativeHours,
     )
     doc = "Carrier input of conversion technologies."
     unit_category = {"energy_quantity": 1, "time": -1}
