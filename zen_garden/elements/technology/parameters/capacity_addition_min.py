@@ -1,8 +1,8 @@
 from zen_garden.elements.energy_system.sets import SetTechnologies
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class CapacityAdditionMin(GenericParameter):
+class CapacityAdditionMin(InputParameter):
     """Parameter which specifies the minimum capacity addition that can be installed."""
 
     name = "capacity_addition_min"

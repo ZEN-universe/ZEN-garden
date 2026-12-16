@@ -1,8 +1,8 @@
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class CapacityAdditionUnboundedEnergy(GenericParameter):
+class CapacityAdditionUnboundedEnergy(InputParameter):
     """Storage energy capacity exempt from diffusion limits."""
 
     name = "capacity_addition_unbounded_energy"

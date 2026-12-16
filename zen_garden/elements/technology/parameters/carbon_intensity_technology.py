@@ -1,12 +1,12 @@
 from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
 from zen_garden.elements.transport_technology.parameters.distance import Distance
 from zen_garden.model.component_types.parameter import (
-    GenericParameter,
+    InputParameter,
     ParameterInputData,
 )
 
 
-class CarbonIntensityTechnology(GenericParameter):
+class CarbonIntensityTechnology(InputParameter):
     """Carbon intensity of each technology."""
 
     name = "carbon_intensity_technology"

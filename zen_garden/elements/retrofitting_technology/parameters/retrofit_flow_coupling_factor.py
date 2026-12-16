@@ -7,10 +7,10 @@ from zen_garden.elements.energy_system.sets import (
     SetYears,
 )
 from zen_garden.elements.technology.sets import SetRetrofittingTechnologies
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class RetrofitFlowCouplingFactor(GenericParameter):
+class RetrofitFlowCouplingFactor(InputParameter):
     """Flow coupling between a retrofitting technology and its base technology."""
 
     name = "retrofit_flow_coupling_factor"

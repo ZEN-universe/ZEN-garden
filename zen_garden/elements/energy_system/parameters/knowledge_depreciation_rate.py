@@ -1,7 +1,7 @@
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class KnowledgeDepreciationRate(GenericParameter):
+class KnowledgeDepreciationRate(InputParameter):
     """Knowledge depreciation rate."""
 
     name = "knowledge_depreciation_rate"

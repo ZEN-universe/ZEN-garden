@@ -3,10 +3,10 @@ from zen_garden.elements.technology.sets import (
     SetExistingCapacityIds,
     SetStorageTechnologies,
 )
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class CapexCapacityExistingEnergy(GenericParameter):
+class CapexCapacityExistingEnergy(InputParameter):
     """Outstanding CAPEX of existing storage energy capacity."""
 
     name = "capex_capacity_existing_energy"

@@ -19,11 +19,14 @@ class GenericDomainSet(HasSetNotation, GenericComponent):
 
     ``index_symbol`` and ``set_symbol`` give its notation (see
     ``HasSetNotation``); a subset inherits the index letter of ``subset_of``.
+    ``input_index`` is the name of this dimension in the input files, if it
+    differs from ``name``.
     """
 
     name: ClassVar[str]
     doc: ClassVar[str]
     subset_of: ClassVar[type[GenericDomainSet] | None] = None
+    input_index: ClassVar[str | None] = None
     _abstract_component = True
 
     def __init_subclass__(cls, **kwargs: object) -> None:
@@ -37,6 +40,10 @@ class GenericDomainSet(HasSetNotation, GenericComponent):
             raise TypeError(
                 f"{cls.__name__}.subset_of must be a GenericDomainSet class"
             )
+        if cls.input_index is not None and not (
+            isinstance(cls.input_index, str) and cls.input_index
+        ):
+            raise TypeError(f"{cls.__name__}.input_index must be a non-empty string")
 
     @classmethod
     @abstractmethod

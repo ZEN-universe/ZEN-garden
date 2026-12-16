@@ -1,7 +1,7 @@
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class CarbonEmissionsBudget(GenericParameter):
+class CarbonEmissionsBudget(InputParameter):
     """Carbon emissions budget over the entire horizon."""
 
     name = "carbon_emissions_budget"

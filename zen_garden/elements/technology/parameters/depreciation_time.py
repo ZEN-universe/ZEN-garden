@@ -1,12 +1,12 @@
 from zen_garden.elements.energy_system.sets import SetTechnologies
 from zen_garden.elements.technology.parameters.lifetime import Lifetime
 from zen_garden.model.component_types.parameter import (
-    GenericParameter,
+    InputParameter,
     ParameterInputData,
 )
 
 
-class DepreciationTime(GenericParameter):
+class DepreciationTime(InputParameter):
     """Depreciation time of a newly built technology."""
 
     name = "depreciation_time"

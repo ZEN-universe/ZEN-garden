@@ -8,6 +8,7 @@ class SetExistingCapacityIds(GenericDomainSet):
     index_symbol = r"v"
     set_symbol = r"\mathcal{V}"
     doc = "Set of identifiers used for existing technology capacities."
+    input_index = "set_technologies_existing"
 
     @classmethod
     def get_data(cls, model_constructor):

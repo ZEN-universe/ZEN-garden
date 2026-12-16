@@ -3,10 +3,10 @@ from zen_garden.elements.energy_system.sets import (
     SetTechnologies,
     SetYears,
 )
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class CapacityLowerLimit(GenericParameter):
+class CapacityLowerLimit(InputParameter):
     """Lower capacity limit of technologies."""
 
     name = "capacity_lower_limit"

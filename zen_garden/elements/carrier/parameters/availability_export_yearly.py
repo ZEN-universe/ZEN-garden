@@ -1,8 +1,8 @@
 from zen_garden.elements.energy_system.sets import SetCarriers, SetNodes, SetYears
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class AvailabilityExportYearly(GenericParameter):
+class AvailabilityExportYearly(InputParameter):
     """Parameter which specifies the yearly availability of carrier export."""
 
     name = "availability_export_yearly"

@@ -29,7 +29,7 @@ the class docstring is used. Dependencies contain component classes rather than
 strings, making them easy to navigate in an editor. The framework orders
 components topologically and rejects duplicate names, missing dependencies, and
 cycles. The public ``build`` method is final: model code provides the focused
-hook of each component type (``get_data``, ``get_parameter_value``,
+hook of each component type (``get_data``, ``get_input_data``, ``compute``,
 ``get_bounds``, ``get_mask``, ``define``) instead of overriding registration
 logic.
 
@@ -146,9 +146,17 @@ instead.
 Adding Parameters
 -----------------
 
-A parameter is a class that inherits from
+A parameter is a class that inherits from one of two classes:
+
+- :py:class:`InputParameter <zen_garden.model.component_types.parameter.InputParameter>`
+  for a parameter read from the input data (the common case), or
+- :py:class:`DerivedParameter <zen_garden.model.component_types.parameter.DerivedParameter>`
+  for a parameter computed during model construction from the configuration
+  or from other parameters (see :ref:`adding_elements.derived_parameters`).
+
+Both share the base class
 :py:class:`GenericParameter <zen_garden.model.component_types.parameter.GenericParameter>`
-and declares:
+and declare:
 
 - ``name``: the name of the parameter, matched against the parameter names used
   in the ``attributes.yaml``/``.csv`` input files (see :ref:`input_structure.attribute_files`).
@@ -171,10 +179,12 @@ and declares:
   concrete unit itself, which comes from the input data.
 - ``dependencies``: an optional tuple of other ``GenericParameter`` classes that
   must be registered first.
-- ``default_value`` and ``default_unit``: optional metadata used together when an
-  input may be omitted. ``default_unit`` names a parameter whose unit is reused.
-- ``time_series``: set to ``True`` if the parameter is hourly resolved, so it is
-  routed through time series aggregation instead of being read as a plain value.
+- ``default_value`` and ``default_unit`` (input parameters only): optional
+  metadata used together when an input may be omitted. ``default_unit`` names
+  a parameter whose unit is reused.
+- ``time_series`` (input parameters only): set to ``True`` if the parameter is
+  hourly resolved, so it is routed through time series aggregation instead of
+  being read as a plain value.
 
 For an hourly parameter that is read directly from the input data, this is the
 entire class:
@@ -188,10 +198,10 @@ entire class:
         SetRepresentativeHours,
         SetYears,
     )
-    from zen_garden.model.component_types.parameter import GenericParameter
+    from zen_garden.model.component_types.parameter import InputParameter
 
 
-    class Demand(GenericParameter):
+    class Demand(InputParameter):
         """Parameter which specifies the carrier demand."""
 
         name = "demand"
@@ -209,6 +219,11 @@ entire class:
 Hourly input files remain indexed by ``set_hours``. For a ``time_series``
 parameter, preprocessing converts that input index into the separate
 ``set_years`` and ``set_representative_hours`` model indices declared above.
+The other input indices are the model indices without the element's own set,
+with ``set_location`` read as the element's location type (``set_nodes`` or
+``set_edges``) and a set that declares an ``input_index`` read under that name
+(e.g. ``SetExistingCapacityIds`` as ``set_technologies_existing``).
+``input_indices`` overrides this.
 
 The class is added to the element's parameter list, e.g.
 :py:data:`CARRIER_PARAMETERS <zen_garden.elements.carrier.parameters.CARRIER_PARAMETERS>`
@@ -220,29 +235,42 @@ Every scalar or array used as a mathematical coefficient must have a registered
 index sets, predecessor relationships, and other index mappings remain
 structural metadata.
 
-The final base-class ``build`` method registers the parameter. Most parameters
-need no methods: the defaults read the named input and collect its stored values.
-Override only one of these hooks when needed:
+The final base-class ``build`` method registers the parameter. Most input
+parameters need no methods: the defaults read the named input and collect its
+stored values. Override ``get_input_data(element) -> ParameterInputData | None``
+to control preprocessing: return the raw values and units that ZEN-garden
+stores on the element (``ParameterInputData`` contains exactly ``values`` and
+``units``), or ``None`` if the values are stored on the element otherwise, e.g.
+by the time-series aggregation.
 
-- ``get_input_data(element) -> ParameterInputData | None`` controls preprocessing.
-  Return the raw values and units that ZEN-garden should store on that element.
-  Return ``None`` for a parameter calculated only during model construction.
-- ``get_parameter_value(model_constructor) -> ParameterData`` controls the final
-  value, dimensions, and units registered on the optimization model. Override it
-  for a derived parameter calculated from already-registered parameters.
+.. _adding_elements.derived_parameters:
 
-``ParameterInputData`` contains exactly ``values`` and ``units``.
-``ParameterData`` contains the final ``values``, ``indices``, and optional
-``units``.
+Derived parameters
+^^^^^^^^^^^^^^^^^^
 
-.. note::
+A parameter computed from the configuration or from other parameters inherits
+from ``DerivedParameter`` and defines ``compute(m)``, a ``@staticmethod`` that
+receives the model view ``m`` (see :ref:`adding_elements.model_view`) and
+returns an ``xarray.DataArray`` over ``indices`` (or a number for a scalar
+parameter). The parameters it reads are listed in ``dependencies`` so that they
+are registered first. A derived parameter has no input data.
 
-    Parameters that are *derived* from other registered parameters return
-    ``None`` from ``get_input_data`` and override ``get_parameter_value``. See,
-    for example,
-    :py:class:`ExistingCapex <zen_garden.elements.technology.parameters.existing_capex.ExistingCapex>`,
-    which aggregates existing capacities into a capex figure instead of
-    reading one from the input data.
+.. code-block:: python
+
+    # zen_garden/elements/technology/parameters/existing_capex.py
+    class ExistingCapex(DerivedParameter):
+        """Outstanding capex of existing capacity still available at each year."""
+
+        name = "existing_capex"
+        symbol = r"k^{\mathrm{existing,capex}}"
+        indices = (SetTechnologies, SetLocation, SetYears)
+        doc = "Overnight capital cost associated with existing capacity."
+        unit_category = {"money": 1}
+        dependencies = (CapexCapacityExisting, LifetimeExisting, Lifetime)
+
+        @staticmethod
+        def compute(m):
+            return compute_existing_quantity(m, CapexCapacityExisting)
 
 Handling new and renamed parameters
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -264,13 +292,13 @@ search for the old name in the input data and use the new name in the optimizati
 
 For a new parameter that is missing from existing datasets, define
 ``default_value`` (only ``0``, ``1``, or ``"inf"`` are allowed) and
-``default_unit`` on its :py:class:`GenericParameter
-<zen_garden.model.component_types.parameter.GenericParameter>` subclass.
+``default_unit`` on its :py:class:`InputParameter
+<zen_garden.model.component_types.parameter.InputParameter>` subclass.
 ``default_unit`` names an existing parameter whose input unit should be reused.
 
 .. code-block:: python
 
-    class NewParameter(GenericParameter):
+    class NewParameter(InputParameter):
         # other parameter metadata...
         default_value = 0
         default_unit = "existing_parameter_name_with_same_unit"

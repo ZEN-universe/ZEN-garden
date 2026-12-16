@@ -2,10 +2,10 @@ from zen_garden.elements.energy_system.sets import (
     SetRepresentativeHoursStorage,
     SetYears,
 )
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class DurationRepresentativeHoursStorage(GenericParameter):
+class DurationRepresentativeHoursStorage(InputParameter):
     """Duration of each storage representative hour."""
 
     name = "duration_representative_hours_storage"

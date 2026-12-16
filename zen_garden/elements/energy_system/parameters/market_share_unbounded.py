@@ -1,7 +1,7 @@
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class MarketShareUnbounded(GenericParameter):
+class MarketShareUnbounded(InputParameter):
     """Unbounded market share."""
 
     name = "market_share_unbounded"

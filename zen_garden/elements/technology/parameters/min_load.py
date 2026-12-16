@@ -4,10 +4,10 @@ from zen_garden.elements.energy_system.sets import (
     SetTechnologies,
     SetYears,
 )
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class MinLoad(GenericParameter):
+class MinLoad(InputParameter):
     """Minimum load relative to installed capacity."""
 
     name = "min_load"

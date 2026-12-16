@@ -4,10 +4,10 @@ from zen_garden.elements.energy_system.sets import (
     SetTechnologies,
     SetYears,
 )
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class OpexSpecificVariable(GenericParameter):
+class OpexSpecificVariable(InputParameter):
     """Variable specific opex."""
 
     name = "opex_specific_variable"

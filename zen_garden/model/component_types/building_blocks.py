@@ -80,6 +80,10 @@ class HasIndices:
         if len(set(names)) != len(names):
             raise TypeError(f"{cls.__name__}.indices must not contain duplicates")
         cls.indices = names
+        # The declared set classes, for set metadata such as ``input_index``.
+        cls._index_classes = tuple(
+            index for index in indices if isinstance(index, type)
+        )
 
 
 def _stacklevel_outside_this_package() -> int:

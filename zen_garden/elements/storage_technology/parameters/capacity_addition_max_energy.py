@@ -1,8 +1,8 @@
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class CapacityAdditionMaxEnergy(GenericParameter):
+class CapacityAdditionMaxEnergy(InputParameter):
     """Maximum storage energy-capacity addition."""
 
     name = "capacity_addition_max_energy"

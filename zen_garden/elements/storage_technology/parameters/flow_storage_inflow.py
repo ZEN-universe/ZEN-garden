@@ -4,10 +4,10 @@ from zen_garden.elements.energy_system.sets import (
     SetYears,
 )
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class FlowStorageInflow(GenericParameter):
+class FlowStorageInflow(InputParameter):
     """Energy inflow into storage technologies."""
 
     name = "flow_storage_inflow"

@@ -1,8 +1,8 @@
 from zen_garden.elements.energy_system.sets import SetTechnologies
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class CapacityAdditionMax(GenericParameter):
+class CapacityAdditionMax(InputParameter):
     """Parameter which specifies the maximum capacity addition that can be installed."""
 
     name = "capacity_addition_max"

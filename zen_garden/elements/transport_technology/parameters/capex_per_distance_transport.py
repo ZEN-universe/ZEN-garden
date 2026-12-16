@@ -4,12 +4,12 @@ from zen_garden.elements.transport_technology.parameters.capex_specific_transpor
     CapexSpecificTransport,
 )
 from zen_garden.model.component_types.parameter import (
-    GenericParameter,
+    InputParameter,
     ParameterInputData,
 )
 
 
-class CapexPerDistanceTransport(GenericParameter):
+class CapexPerDistanceTransport(InputParameter):
     """Capex per distance."""
 
     name = "capex_per_distance_transport"

@@ -135,6 +135,8 @@ type.
        class GenericDomainSet
        class GenericRelationSet
        class GenericParameter
+       class InputParameter
+       class DerivedParameter
        class GenericVariable
        class GenericConstraint
 
@@ -151,6 +153,8 @@ type.
        OptimizationModel *-- ConstraintRegistry
        GenericDomainSet ..> SetRegistry : build()
        GenericRelationSet ..> SetRegistry : build()
+       GenericParameter <|-- InputParameter
+       GenericParameter <|-- DerivedParameter
        GenericParameter ..> ParameterRegistry : build()
        GenericVariable ..> VariableRegistry : build()
        GenericConstraint ..> ConstraintRegistry : build()
@@ -161,7 +165,8 @@ independent domains and sparse typed relations, respectively.
 ``GenericParameter``, ``GenericVariable``, and ``GenericConstraint`` declare the
 other model components (see :ref:`adding_elements.structure` and
 :ref:`linopy.linopy`); each subclass's ``build`` method populates the matching
-registry.
+registry. A parameter is an ``InputParameter`` (read from the input data) or a
+``DerivedParameter`` (computed during model construction).
 
 
 .. mermaid::

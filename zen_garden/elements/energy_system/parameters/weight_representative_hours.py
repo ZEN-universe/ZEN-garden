@@ -1,8 +1,8 @@
 from zen_garden.elements.energy_system.sets import SetRepresentativeHours, SetYears
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class WeightRepresentativeHours(GenericParameter):
+class WeightRepresentativeHours(InputParameter):
     """Amount of original time represented by each operational hour."""
 
     name = "weight_representative_hours"

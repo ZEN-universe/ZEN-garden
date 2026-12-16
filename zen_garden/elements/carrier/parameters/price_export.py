@@ -4,10 +4,10 @@ from zen_garden.elements.energy_system.sets import (
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class PriceExport(GenericParameter):
+class PriceExport(InputParameter):
     """Parameter which specifies the price of carrier export."""
 
     name = "price_export"

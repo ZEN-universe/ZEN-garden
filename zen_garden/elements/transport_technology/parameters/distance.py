@@ -1,9 +1,9 @@
 from zen_garden.elements.energy_system.sets import SetEdges
 from zen_garden.elements.technology.sets import SetTransportTechnologies
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class Distance(GenericParameter):
+class Distance(InputParameter):
     """Distance between nodes."""
 
     name = "distance"

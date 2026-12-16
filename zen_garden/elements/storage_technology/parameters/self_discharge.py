@@ -1,9 +1,9 @@
 from zen_garden.elements.energy_system.sets import SetNodes
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class SelfDischarge(GenericParameter):
+class SelfDischarge(InputParameter):
     """Self-discharge of storage technologies."""
 
     name = "self_discharge"

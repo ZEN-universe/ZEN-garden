@@ -1,8 +1,8 @@
 from zen_garden.elements.energy_system.sets import SetYears
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class CarbonEmissionsAnnualLimit(GenericParameter):
+class CarbonEmissionsAnnualLimit(InputParameter):
     """Annual carbon emissions limit."""
 
     name = "carbon_emissions_annual_limit"

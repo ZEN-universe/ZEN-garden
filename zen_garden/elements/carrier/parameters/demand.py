@@ -4,10 +4,10 @@ from zen_garden.elements.energy_system.sets import (
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class Demand(GenericParameter):
+class Demand(InputParameter):
     """Parameter which specifies the carrier demand."""
 
     name = "demand"

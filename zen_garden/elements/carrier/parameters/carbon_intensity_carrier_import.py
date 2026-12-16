@@ -1,8 +1,8 @@
 from zen_garden.elements.energy_system.sets import SetCarriers, SetNodes, SetYears
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class CarbonIntensityCarrierImport(GenericParameter):
+class CarbonIntensityCarrierImport(InputParameter):
     """Parameter which specifies the carbon intensity of carrier import."""
 
     name = "carbon_intensity_carrier_import"

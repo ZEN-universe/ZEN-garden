@@ -1,9 +1,9 @@
 from zen_garden.elements.energy_system.sets import SetNodes, SetYearsEntireHorizon
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class CapacityInvestmentExistingEnergy(GenericParameter):
+class CapacityInvestmentExistingEnergy(InputParameter):
     """Storage energy capacity invested before the modeled horizon."""
 
     name = "capacity_investment_existing_energy"

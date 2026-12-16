@@ -3,10 +3,10 @@ from zen_garden.elements.technology.sets import (
     SetExistingCapacityIds,
     SetStorageTechnologies,
 )
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class CapacityExistingEnergy(GenericParameter):
+class CapacityExistingEnergy(InputParameter):
     """Existing storage energy capacity by vintage."""
 
     name = "capacity_existing_energy"

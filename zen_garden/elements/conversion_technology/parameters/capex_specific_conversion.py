@@ -1,9 +1,9 @@
 from zen_garden.elements.energy_system.sets import SetNodes, SetYears
 from zen_garden.elements.technology.sets import SetConversionTechnologies
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class CapexSpecificConversion(GenericParameter):
+class CapexSpecificConversion(InputParameter):
     """Slope of the linear capex."""
 
     name = "capex_specific_conversion"

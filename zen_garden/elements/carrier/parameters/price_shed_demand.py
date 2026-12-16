@@ -1,8 +1,8 @@
 from zen_garden.elements.energy_system.sets import SetCarriers
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class PriceShedDemand(GenericParameter):
+class PriceShedDemand(InputParameter):
     """Parameter which specifies the price of shed demand."""
 
     name = "price_shed_demand"

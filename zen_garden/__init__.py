@@ -1,6 +1,10 @@
 from .config import ConfigBase
 from .model.component_types.constraint import GenericConstraint
-from .model.component_types.parameter import GenericParameter
+from .model.component_types.parameter import (
+    DerivedParameter,
+    GenericParameter,
+    InputParameter,
+)
 from .model.component_types.set import GenericDomainSet, GenericRelationSet
 from .model.component_types.variable import GenericVariable
 from .model.schema import ModelSchema
@@ -26,6 +30,8 @@ __all__ = [
     "EventPublisher",
     "GenericConstraint",
     "GenericParameter",
+    "InputParameter",
+    "DerivedParameter",
     "GenericDomainSet",
     "GenericRelationSet",
     "GenericVariable",

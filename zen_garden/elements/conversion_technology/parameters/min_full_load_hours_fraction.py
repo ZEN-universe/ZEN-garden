@@ -1,9 +1,9 @@
 from zen_garden.elements.energy_system.sets import SetNodes, SetYears
 from zen_garden.elements.technology.sets import SetConversionTechnologies
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class MinFullLoadHoursFraction(GenericParameter):
+class MinFullLoadHoursFraction(InputParameter):
     """Minimum full load hours as a fraction of total hours."""
 
     name = "min_full_load_hours_fraction"

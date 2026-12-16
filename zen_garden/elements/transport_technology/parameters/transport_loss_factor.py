@@ -4,12 +4,12 @@ from zen_garden.elements.energy_system.sets import SetEdges
 from zen_garden.elements.technology.sets import SetTransportTechnologies
 from zen_garden.elements.transport_technology.parameters.distance import Distance
 from zen_garden.model.component_types.parameter import (
-    GenericParameter,
+    InputParameter,
     ParameterInputData,
 )
 
 
-class TransportLossFactor(GenericParameter):
+class TransportLossFactor(InputParameter):
     """Carrier losses due to transport."""
 
     name = "transport_loss_factor"

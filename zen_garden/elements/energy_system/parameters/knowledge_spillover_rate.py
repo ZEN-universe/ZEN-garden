@@ -1,7 +1,7 @@
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class KnowledgeSpilloverRate(GenericParameter):
+class KnowledgeSpilloverRate(InputParameter):
     """Knowledge spillover rate."""
 
     name = "knowledge_spillover_rate"

@@ -23,6 +23,7 @@ class EnergySystem(Element):
 
     name = "EnergySystem"
     label = "energy_system"
+    singleton = True
     own_parameters: ClassVar[list[type[GenericParameter]]] = ENERGY_SYSTEM_PARAMETERS
     own_sets: ClassVar[list[SetDeclaration]] = ENERGY_SYSTEM_SETS
     carbon_emissions_annual_limit: pd.Series

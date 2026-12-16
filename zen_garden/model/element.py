@@ -37,6 +37,10 @@ class Element:
     # element of it is configured (see ModelConstructor.has_elements). Mandatory
     # types are referenced unconditionally by others (e.g. the carrier balance).
     always_construct: ClassVar[bool] = True
+    # True for a class with exactly one element (the energy system). Its
+    # parameters are registered as stored on that element, without an index
+    # over the elements.
+    singleton: ClassVar[bool] = False
 
     @property
     def config(self):

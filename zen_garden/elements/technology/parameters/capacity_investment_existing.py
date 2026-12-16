@@ -3,10 +3,10 @@ from zen_garden.elements.energy_system.sets import (
     SetTechnologies,
     SetYearsEntireHorizon,
 )
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class CapacityInvestmentExisting(GenericParameter):
+class CapacityInvestmentExisting(InputParameter):
     """Parameter specifying the size of the previously invested capacities."""
 
     name = "capacity_investment_existing"

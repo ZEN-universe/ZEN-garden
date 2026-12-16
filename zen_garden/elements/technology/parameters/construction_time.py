@@ -1,8 +1,8 @@
 from zen_garden.elements.energy_system.sets import SetTechnologies
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class ConstructionTime(GenericParameter):
+class ConstructionTime(InputParameter):
     """Construction time of a newly built technology."""
 
     name = "construction_time"

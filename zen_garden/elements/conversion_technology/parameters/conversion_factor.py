@@ -11,12 +11,12 @@ from zen_garden.elements.energy_system.sets import (
 )
 from zen_garden.elements.technology.sets import SetConversionTechnologies
 from zen_garden.model.component_types.parameter import (
-    GenericParameter,
+    InputParameter,
     ParameterInputData,
 )
 
 
-class ConversionFactor(GenericParameter):
+class ConversionFactor(InputParameter):
     """Conversion factor."""
 
     name = "conversion_factor"

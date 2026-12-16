@@ -1,7 +1,7 @@
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class CarbonEmissionsCumulativeExisting(GenericParameter):
+class CarbonEmissionsCumulativeExisting(InputParameter):
     """Previous cumulative carbon emissions."""
 
     name = "carbon_emissions_cumulative_existing"

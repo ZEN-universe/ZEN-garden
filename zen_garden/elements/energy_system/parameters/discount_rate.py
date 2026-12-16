@@ -1,7 +1,7 @@
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class DiscountRate(GenericParameter):
+class DiscountRate(InputParameter):
     """Discount rate of the energy system."""
 
     name = "discount_rate"

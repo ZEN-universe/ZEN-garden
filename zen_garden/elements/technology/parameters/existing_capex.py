@@ -11,10 +11,10 @@ from zen_garden.elements.technology.parameters.capex_capacity_existing import (
 )
 from zen_garden.elements.technology.parameters.lifetime import Lifetime
 from zen_garden.elements.technology.parameters.lifetime_existing import LifetimeExisting
-from zen_garden.model.component_types.parameter import GenericParameter, ParameterData
+from zen_garden.model.component_types.parameter import DerivedParameter
 
 
-class ExistingCapex(GenericParameter):
+class ExistingCapex(DerivedParameter):
     """Outstanding capex of existing capacity still available at each year.
 
     Derived at construction time by aggregating :data:`capex_capacity_existing`
@@ -30,15 +30,7 @@ class ExistingCapex(GenericParameter):
     unit_category = {"money": 1}
     dependencies = (CapexCapacityExisting, LifetimeExisting, Lifetime)
 
-    @classmethod
-    def get_input_data(cls, element):
-        """Return no input because the parameter is derived."""
-        return None
-
-    @classmethod
-    def get_parameter_value(cls, model_constructor):
+    @staticmethod
+    def compute(m):
         """Return outstanding CAPEX available in each modeled year."""
-        return ParameterData(
-            compute_existing_quantity(model_constructor, "capex_capacity_existing"),
-            cls.indices,
-        )
+        return compute_existing_quantity(m, CapexCapacityExisting)

@@ -47,6 +47,20 @@ class ElementRegistry:
         """
         return [_element.name for _element in self.all_elements_of_type(class_name)]
 
+    def get_singleton(self, class_name: type[T]) -> T:
+        """Return the only element of a singleton element class.
+
+        Raises:
+            ValueError: If the class does not have exactly one element.
+        """
+        elements = self.all_elements_of_type(class_name)
+        if len(elements) != 1:
+            raise ValueError(
+                f"{class_name.__name__} is a singleton but has {len(elements)} "
+                "elements"
+            )
+        return elements[0]
+
     def get_element(self, class_name: type[T], element_name: str) -> T | None:
         """Get single element in class by name.
 

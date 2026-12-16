@@ -1,9 +1,9 @@
 from zen_garden.elements.energy_system.sets import SetNodes, SetYears
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class CapexSpecificStorageEnergy(GenericParameter):
+class CapexSpecificStorageEnergy(InputParameter):
     """CAPEX per unit of added storage energy capacity."""
 
     name = "capex_specific_storage_energy"

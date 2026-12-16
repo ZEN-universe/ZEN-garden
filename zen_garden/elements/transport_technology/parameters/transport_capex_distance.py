@@ -5,12 +5,12 @@ from zen_garden.elements.transport_technology.parameters.capex_per_distance_tran
 )
 from zen_garden.elements.transport_technology.parameters.distance import Distance
 from zen_garden.model.component_types.parameter import (
-    GenericParameter,
+    InputParameter,
     ParameterInputData,
 )
 
 
-class TransportCapexDistance(GenericParameter):
+class TransportCapexDistance(InputParameter):
     """Distance-dependent capex contribution of a transport technology.
 
     Product of the transport distance and the specific capex per distance;

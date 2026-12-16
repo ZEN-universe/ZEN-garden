@@ -4,7 +4,13 @@ from .component import GenericComponent
 from .constraint import GenericConstraint
 from .expression import GenericExpression
 from .mask import GenericMask
-from .parameter import GenericParameter, ParameterData, ParameterInputData
+from .parameter import (
+    DerivedParameter,
+    GenericParameter,
+    InputParameter,
+    ParameterInputData,
+    ParameterValues,
+)
 from .set import GenericDomainSet, GenericRelationSet, SetDeclaration
 from .variable import (
     Bound,
@@ -19,12 +25,14 @@ __all__ = [
     "GenericExpression",
     "GenericMask",
     "GenericParameter",
+    "InputParameter",
+    "DerivedParameter",
     "GenericDomainSet",
     "GenericRelationSet",
     "GenericVariable",
     "Bound",
-    "ParameterData",
     "ParameterInputData",
+    "ParameterValues",
     "SetDeclaration",
     "VariableBounds",
     "VariableType",

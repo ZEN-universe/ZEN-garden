@@ -2,12 +2,12 @@ from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
 from zen_garden.elements.technology.parameters.lifetime import Lifetime
 from zen_garden.elements.technology.sets import SetExistingCapacityIds
 from zen_garden.model.component_types.parameter import (
-    GenericParameter,
+    InputParameter,
     ParameterInputData,
 )
 
 
-class LifetimeExisting(GenericParameter):
+class LifetimeExisting(InputParameter):
     """Parameter specifying the remaining lifetime of an existing technology."""
 
     name = "lifetime_existing"

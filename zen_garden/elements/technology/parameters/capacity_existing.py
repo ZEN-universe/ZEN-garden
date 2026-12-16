@@ -1,9 +1,9 @@
 from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
 from zen_garden.elements.technology.sets import SetExistingCapacityIds
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class CapacityExisting(GenericParameter):
+class CapacityExisting(InputParameter):
     """Parameter which specifies the existing technology size."""
 
     name = "capacity_existing"

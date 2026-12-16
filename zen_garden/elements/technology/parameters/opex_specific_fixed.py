@@ -5,12 +5,12 @@ from zen_garden.elements.energy_system.sets import (
 )
 from zen_garden.elements.transport_technology.parameters.distance import Distance
 from zen_garden.model.component_types.parameter import (
-    GenericParameter,
+    InputParameter,
     ParameterInputData,
 )
 
 
-class OpexSpecificFixed(GenericParameter):
+class OpexSpecificFixed(InputParameter):
     """Fixed annual specific opex."""
 
     name = "opex_specific_fixed"

@@ -1,7 +1,7 @@
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class PriceCarbonEmissionsBudgetOvershoot(GenericParameter):
+class PriceCarbonEmissionsBudgetOvershoot(InputParameter):
     """Carbon price for budget overshoot."""
 
     name = "price_carbon_emissions_budget_overshoot"

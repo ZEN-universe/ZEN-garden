@@ -4,10 +4,10 @@ from zen_garden.elements.energy_system.sets import (
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class AvailabilityImport(GenericParameter):
+class AvailabilityImport(InputParameter):
     """Parameter which specifies the availability of carrier import."""
 
     name = "availability_import"

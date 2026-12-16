@@ -1,8 +1,8 @@
 from zen_garden.elements.energy_system.sets import SetTechnologies, SetYears
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class MaxDiffusionRate(GenericParameter):
+class MaxDiffusionRate(InputParameter):
     """Maximum increase in capacity between investment steps."""
 
     name = "max_diffusion_rate"

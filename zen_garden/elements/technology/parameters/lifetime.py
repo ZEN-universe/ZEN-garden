@@ -1,8 +1,8 @@
 from zen_garden.elements.energy_system.sets import SetTechnologies
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class Lifetime(GenericParameter):
+class Lifetime(InputParameter):
     """Lifetime of a newly built technology."""
 
     name = "lifetime"

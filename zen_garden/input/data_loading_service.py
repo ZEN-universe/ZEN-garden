@@ -3,7 +3,10 @@
 import logging
 
 from zen_garden.elements.energy_system import EnergySystem
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import (
+    GenericParameter,
+    InputParameter,
+)
 from zen_garden.model.schema import ModelSchema
 from zen_garden.workflow_step import workflow_step
 
@@ -33,6 +36,8 @@ class DataLoadingService:
             element.prepare_input_data()
 
         for parameter in self._parameter_order():
+            if not issubclass(parameter, InputParameter):
+                continue
             logging.info(f"Loading parameter {parameter.name}...")
             for element in elements:
                 if parameter in element.parameters:

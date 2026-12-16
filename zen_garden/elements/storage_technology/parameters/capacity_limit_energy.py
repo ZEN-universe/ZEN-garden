@@ -1,9 +1,9 @@
 from zen_garden.elements.energy_system.sets import SetNodes, SetYears
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component_types.parameter import InputParameter
 
 
-class CapacityLimitEnergy(GenericParameter):
+class CapacityLimitEnergy(InputParameter):
     """Upper limit on installed storage energy capacity."""
 
     name = "capacity_limit_energy"
