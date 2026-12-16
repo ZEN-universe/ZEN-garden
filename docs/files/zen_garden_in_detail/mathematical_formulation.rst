@@ -158,15 +158,15 @@ each technology type.
 
 .. _mathematical_formulation.technology_on_off:
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyOnOffCapacityHelperConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.technology.constraints.TechnologyOnOffCapacityHelperConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyOnOffCapacityHelperLowerBoundConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.technology.constraints.TechnologyOnOffCapacityHelperLowerBoundConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyOnOffCapacityHelperUpperBoundConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.technology.constraints.TechnologyOnOffCapacityHelperUpperBoundConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyOnOffOperationLowerBoundConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.technology.constraints.TechnologyOnOffOperationLowerBoundConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyOnOffOperationUpperBoundConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.technology.constraints.TechnologyOnOffOperationUpperBoundConstraint
 
 
 Investment and capacity constraints
@@ -179,39 +179,39 @@ capacity. General technology notation is defined in
 
 .. component_formulation:: zen_garden.elements.technology.constraints.TechnologyLifetimeConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyLifetimePreviousConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.technology.constraints.TechnologyLifetimePreviousConstraint
 
 .. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyLifetimeConstraint.get_constraint
 
 .. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyLifetimePreviousConstraint.get_constraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyCapacityLimitReachedConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.technology.constraints.TechnologyCapacityLimitReachedConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyCapacityLimitNotReachedConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.technology.constraints.TechnologyCapacityLimitNotReachedConstraint
 
 .. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyCapacityLimitReachedConstraint.get_constraint
 
 .. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyCapacityLimitNotReachedConstraint.get_constraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyCapacityLowerLimitConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.technology.constraints.TechnologyCapacityLowerLimitConstraint
 
 .. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyCapacityLowerLimitConstraint.get_constraint
 
 .. _mathematical_formulation.minimum_capacity_addition:
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyMinCapacityAdditionConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.technology.constraints.TechnologyMinCapacityAdditionConstraint
 
 .. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyMinCapacityAdditionConstraint.get_constraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyMaxCapacityAdditionConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.technology.constraints.TechnologyMaxCapacityAdditionConstraint
 
 .. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyMaxCapacityAdditionConstraint.get_constraint
 
 .. _mathematical_formulation.construction_time:
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyConstructionTimeConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.technology.constraints.TechnologyConstructionTimeConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyConstructionTimeOutsideConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.technology.constraints.TechnologyConstructionTimeOutsideConstraint
 
 .. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyConstructionTimeConstraint.get_constraint
 
@@ -251,9 +251,9 @@ energy capacity.
 
 .. _mathematical_formulation.technology_diffusion:
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyDiffusionLimitTotalConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.technology.constraints.TechnologyDiffusionLimitTotalConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyDiffusionLimitLocationConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.technology.constraints.TechnologyDiffusionLimitLocationConstraint
 
 .. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyDiffusionLimitTotalConstraint.get_constraint
 

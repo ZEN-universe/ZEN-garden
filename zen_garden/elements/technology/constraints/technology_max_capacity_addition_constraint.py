@@ -12,11 +12,16 @@ from zen_garden.model.component_types.constraint import GenericConstraint
 
 
 class TechnologyMaxCapacityAdditionConstraint(GenericConstraint):
-    """Technology Max Capacity Addition."""
+    """Limit capacity additions to the maximum addition of an installation."""
 
     name = "constraint_technology_max_capacity_addition"
     indices = ("set_technologies", "set_location", "set_years")
     masks = (CapacityAdditionEligibleMask,)
+    formulation = (
+        r"\sym{capacity_addition} \le \sym{capacity_addition_max} \, "
+        r"\sym{technology_installation} \quad \text{if } 0 < "
+        r"\sym{capacity_addition_max} < \infty"
+    )
 
     @classmethod
     def should_construct(cls, model_constructor):
@@ -24,48 +29,12 @@ class TechnologyMaxCapacityAdditionConstraint(GenericConstraint):
         mask = (maximum != np.inf) & (maximum != 0) & maximum.notnull()
         return bool(mask.any().item())
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        """Summary:
-        Max capacity addition of technology.
-
-        Formulation:
-
-        .. math::
-            \\overline{\\Delta k}_{h} g_{h,p,y}
-            \\geq \\Delta K_{h,p,y}
-
-        The constraint is omitted for zero, missing, or infinite maximum additions.
-
-        Notation:
-
-        :math:`\\overline{\\Delta k}_{h}`: maximum capacity addition for technology
-        :math:`h` (with capacity type implicit)
-        :math:`g_{h,p,y}`: binary variable which equals 1 if technology is installed
-        at location :math:`p` in year :math:`y`
-        :math:`\\Delta K_{h,p,y}`: capacity addition
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Constraint over its declared model indices.
-        """
-        capacity_addition_max = model_constructor.optimization_model.parameters[
-            CapacityAdditionMax
-        ]
-        mask = (
-            (capacity_addition_max != np.inf)
-            & (capacity_addition_max != 0)
-            & (capacity_addition_max.notnull())
+    @staticmethod
+    def define(m):
+        maximum = m.param(CapacityAdditionMax)
+        # Rows with a zero, missing or infinite maximum are multiplied by zero.
+        selected = (maximum != np.inf) & (maximum != 0) & maximum.notnull()
+        lhs = selected * (
+            maximum * m.var(TechnologyInstallation) - m.var(CapacityAddition)
         )
-
-        lhs = mask * (
-            capacity_addition_max
-            * model_constructor.optimization_model.variables[TechnologyInstallation]
-            - model_constructor.optimization_model.variables[CapacityAddition]
-        )
-        rhs = 0
-        constraints = lhs >= rhs
-
-        return constraints
+        return lhs >= 0

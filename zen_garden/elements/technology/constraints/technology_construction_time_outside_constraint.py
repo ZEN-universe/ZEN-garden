@@ -15,6 +15,7 @@ class TechnologyConstructionTimeOutsideConstraint(GenericConstraint):
         "set_location",
         "set_time_steps_construction",
     )
+    formulation = r"\sym{investments_beyond_horizon} = 0"
 
     @classmethod
     def should_construct(cls, model_constructor):
@@ -24,32 +25,6 @@ class TechnologyConstructionTimeOutsideConstraint(GenericConstraint):
         ]
         return bool((expression.labels >= 0).any())
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        """Construct prevent investments that commission only after the modeled horizon.
-
-        Summary:
-            Prevent investments that commission only after the modeled horizon.
-
-        Formulation:
-
-        .. math::
-
-            K^{investment}_{h,q,p,v}=0\\quad\\forall v+\\tau_h\\notin\\mathcal Y
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Constraint over its declared model indices.
-        """
-        return (
-            model_constructor.optimization_model.expressions[InvestmentsBeyondHorizon]
-            == 0
-        )
+    @staticmethod
+    def define(m):
+        return m.expr(InvestmentsBeyondHorizon) == 0

@@ -26,61 +26,38 @@ class TechnologyDiffusionLimitTotalConstraint(GenericConstraint):
 
     name = "constraint_technology_diffusion_limit_total"
     indices = ("set_technologies", "set_years")
+    formulation = (
+        r"\sum_{\idx{set_location} \in \set{set_location}} \sym{capacity_addition}"
+        r" \le \sum_{\idx{set_location} \in \set{set_location}} \left("
+        r"\sym{capacity_growth_from_existing_capacity}"
+        r" + \sym{capacity_growth_from_local_learning}"
+        r" + \sym{capacity_growth_from_unbounded_market}"
+        r" + \sym{capacity_addition_unbounded}\right)"
+        r" \quad \text{if } (1 + \sym{max_diffusion_rate})"
+        r"^{\sym{interval_between_years}} - 1 < \infty"
+    )
 
     @classmethod
     def should_construct(cls, model_constructor):
         return bool((diffusion_rate(model_constructor) != np.inf).any().item())
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        """Construct the model component.
-
-        Summary:
-            Limit aggregate additions without counting cross-location spillovers twice.
-
-        Formulation:
-
-        .. math::
-
-            \\begin{aligned}
-            \\sum_p \\Delta K_{h,q,p,y} \\leq \\sum_p \\Bigg[{}
-            &d_{h,p,y} \\sum_{h'} k^{\\mathrm{existing}}_{h',p}
-            (1-\\delta_h)^{\\Delta y(y-y_0)-1+\\tau_h-\\tau^{\\mathrm{existing}}_{h'}}
-            \\\\
-            &+d_{h,p,y} \\sum_{v<y} \\Delta K_{h,q,p,v}
-            (1-\\delta_h)^{\\Delta y(y-1-v)} \\\\
-            &+\\sum_{h' \\ne h:c_{h'}^{\\mathrm{ref}}=c_h^{\\mathrm{ref}}}
-            s^{\\mathrm{market}}(K_{h',q,p,y}-\\Delta K_{h',q,p,y})
-            +k^{\\mathrm{unbounded}}_{h,q,p,y}\\Bigg].
-            \\end{aligned}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Constraint over its declared model indices.
-        """
-        model = model_constructor.optimization_model
-        additions = model.variables[CapacityAddition]
+    @staticmethod
+    def define(m):
+        rate = diffusion_rate(m)
         lhs = (
-            additions
-            - model.expressions[CapacityGrowthFromLocalLearning]
-            - model.expressions[CapacityGrowthFromUnboundedMarket]
+            m.var(CapacityAddition)
+            - m.expr(CapacityGrowthFromLocalLearning)
+            - m.expr(CapacityGrowthFromUnboundedMarket)
         ).sum("set_location")
+        # The unbounded addition applies only to valid technology locations.
         free_growth = (
-            model.parameters[CapacityAdditionUnbounded]
-            .broadcast_like(diffusion_rate(model_constructor))
-            .where(technology_location_mask(model_constructor), 0)
+            m.param(CapacityAdditionUnbounded)
+            .broadcast_like(rate)
+            .where(technology_location_mask(m), 0)
         )
-        rhs = (model.expressions[CapacityGrowthFromExistingCapacity] + free_growth).sum(
+        rhs = (m.expr(CapacityGrowthFromExistingCapacity) + free_growth).sum(
             "set_location"
         )
         rhs = rhs.broadcast_like(lhs.const)
-        mask = diffusion_rate(model_constructor).sum("set_location") != np.inf
+        mask = rate.sum("set_location") != np.inf
         return align_and_mask(lhs, mask) <= align_and_mask(rhs, mask)

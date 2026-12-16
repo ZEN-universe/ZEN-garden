@@ -138,7 +138,6 @@ DOCS_WITH_FORMULATION = frozenset(
         "StorageEnergyDiffusionLimitLocationConstraint",
         "StorageEnergyDiffusionLimitTotalConstraint",
         "StorageEnergyLifetimePreviousConstraint",
-        "TechnologyLifetimePreviousConstraint",
     }
 )
 

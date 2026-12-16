@@ -17,37 +17,14 @@ class TechnologyCapacityLimitNotReachedConstraint(GenericConstraint):
     name = "constraint_technology_capacity_limit_not_reached"
     indices = ("set_technologies", "set_location", "set_years")
     masks = (CapacityAvailableMask,)
+    formulation = (
+        r"\sym{capacity} \le \sym{capacity_limit} \quad \text{if } "
+        r"\sym{capacity_limit} < \infty \text{ and } "
+        r"\sym{existing_capacity_is_below_limit}"
+    )
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        """Construct limit capacity where existing assets remain below a finite limit.
-
-        Summary:
-            Limit capacity where existing assets remain below a finite limit.
-
-        Formulation:
-
-        .. math::
-
-            K\\leq\\bar k\\quad\\text{if }k^{existing}<\\bar k<\\infty
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Constraint over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
-        limit = optimization_model.parameters[CapacityLimit]
-        selected = (limit != np.inf) & optimization_model.expressions[
-            ExistingCapacityIsBelowLimit
-        ]
-        return optimization_model.variables[Capacity].where(selected) <= limit.where(
-            selected, 0.0
-        )
+    @staticmethod
+    def define(m):
+        limit = m.param(CapacityLimit)
+        selected = (limit != np.inf) & m.expr(ExistingCapacityIsBelowLimit)
+        return m.var(Capacity).where(selected) <= limit.where(selected, 0.0)

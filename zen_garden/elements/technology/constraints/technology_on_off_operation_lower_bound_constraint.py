@@ -19,41 +19,19 @@ class TechnologyOnOffOperationLowerBoundConstraint(GenericConstraint):
         "set_years",
         "set_representative_hours",
     )
+    formulation = (
+        r"\sym{technology_activity} \ge \sym{min_load} \, "
+        r"\sym{capacity_on_off_helper_var}"
+    )
 
     @classmethod
     def should_construct(cls, model_constructor):
         technologies = model_constructor.optimization_model.sets.on_off_technologies()
         return bool(technologies)
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        """Construct enforce minimum load while a technology is switched on.
-
-        Summary:
-            Enforce minimum load while a technology is switched on.
-
-        Formulation:
-
-        .. math::
-
-            A\\geq\\underline aH
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Constraint over its declared model indices.
-        """
-        model = model_constructor.optimization_model
-        helper = model.variables[CapacityOnOffHelperVar]
-        activity = model.expressions[TechnologyActivity].reindex_like(helper.mask)
-        return (
-            align_and_mask(model.parameters[MinLoad] * helper - activity, helper.mask)
-            <= 0
-        )
+    @staticmethod
+    def define(m):
+        helper = m.var(CapacityOnOffHelperVar)
+        activity = m.expr(TechnologyActivity).reindex_like(helper.mask)
+        lhs = m.param(MinLoad) * helper - activity
+        return align_and_mask(lhs, helper.mask) <= 0
