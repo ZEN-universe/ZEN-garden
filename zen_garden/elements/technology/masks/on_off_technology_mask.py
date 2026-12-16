@@ -15,8 +15,8 @@ class OnOffTechnologyMask(GenericMask):
     )
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
-        sets = model_constructor.optimization_model.sets
+    def get_mask(cls, m):
+        sets = m.sets
         resolved = sets.resolve_indices(
             [
                 "set_technologies",

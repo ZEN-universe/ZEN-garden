@@ -25,24 +25,19 @@ class EnergyCapacityAdditionEligibleMask(GenericMask):
     indices = ("set_technologies", "set_location", "set_years")
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
-        model = model_constructor.optimization_model
-        existing = canonical_storage_array(
-            model.parameters[ExistingCapacitiesEnergy].fillna(0)
-        )
-        limit = canonical_storage_array(model.parameters[CapacityLimitEnergy])
+    def get_mask(cls, m):
+        existing = canonical_storage_array(m.param(ExistingCapacitiesEnergy).fillna(0))
+        limit = canonical_storage_array(m.param(CapacityLimitEnergy))
         eligible = limit.notnull() & (limit > existing)
-        if not model_constructor.config.system.allow_investment:
+        if not m.config.system.allow_investment:
             return xr.zeros_like(eligible, dtype=bool)
 
-        years = list(model.sets[SetYears])
+        years = list(m.sets[SetYears])
         existing_investment = canonical_storage_array(
-            model.parameters[CapacityInvestmentExistingEnergy]
+            m.param(CapacityInvestmentExistingEnergy)
         )
-        for technology in model.sets[SetStorageTechnologies]:
-            delay = year_offset(
-                model_constructor, technology, "construction_time", ceil=True
-            )
+        for technology in m.sets[SetStorageTechnologies]:
+            delay = year_offset(m, technology, "construction_time", ceil=True)
             for completion_year in years:
                 investment_year = completion_year - delay
                 if investment_year in years:

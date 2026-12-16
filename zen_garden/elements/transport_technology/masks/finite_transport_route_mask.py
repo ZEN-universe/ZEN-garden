@@ -18,10 +18,9 @@ class FiniteTransportRouteMask(GenericMask):
     indices = ("set_technologies", "set_location")
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
-        model = model_constructor.optimization_model
-        technologies = list(model.sets[SetTransportTechnologies])
-        edges = list(model.sets[SetEdges])
+    def get_mask(cls, m):
+        technologies = list(m.sets[SetTransportTechnologies])
+        edges = list(m.sets[SetEdges])
         mask = xr.DataArray(
             False,
             coords={"set_technologies": technologies, "set_location": edges},
@@ -29,6 +28,6 @@ class FiniteTransportRouteMask(GenericMask):
         )
         if technologies:
             mask.loc[technologies, edges] = np.isfinite(
-                model.parameters[Distance].loc[technologies, edges]
+                m.param(Distance).loc[technologies, edges]
             ).data
         return mask

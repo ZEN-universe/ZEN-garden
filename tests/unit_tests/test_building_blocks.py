@@ -43,7 +43,7 @@ class _MaskA(GenericMask):
     indices = ("set_a",)
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
+    def get_mask(cls, m):
         return xr.DataArray([True], dims="set_a")
 
 
@@ -53,7 +53,7 @@ class _MaskB(GenericMask):
     indices = ("set_a",)
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
+    def get_mask(cls, m):
         return xr.DataArray([True], dims="set_a")
 
 
@@ -150,7 +150,7 @@ def test_component_checks_run_before_mixin_checks():
             doc = "Missing name and indices."
 
             @classmethod
-            def get_mask(cls, model_constructor, registry):
+            def get_mask(cls, m):
                 return xr.DataArray(True)
 
 

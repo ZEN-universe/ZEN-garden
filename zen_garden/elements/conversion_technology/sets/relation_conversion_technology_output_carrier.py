@@ -14,7 +14,9 @@ class RelationConversionTechnologyOutputCarrier(GenericRelationSet):
 
     @classmethod
     def get_combinations(cls, model_constructor):
-        return model_constructor.element_registry.get_attribute_of_all_elements(
-            model_constructor.element_class,
-            "output_carrier",
+        return cls.pairs(
+            model_constructor.element_registry.get_attribute_of_all_elements(
+                model_constructor.element_class,
+                "output_carrier",
+            )
         )

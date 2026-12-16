@@ -15,8 +15,7 @@ class EnergyCapacityAvailableMask(GenericMask):
     dependencies = (EnergyExistingCapacityMask, EnergyPotentialNewCapacityMask)
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
-        return (
-            registry[EnergyExistingCapacityMask]
-            | registry[EnergyPotentialNewCapacityMask]
+    def get_mask(cls, m):
+        return m.mask(EnergyExistingCapacityMask) | m.mask(
+            EnergyPotentialNewCapacityMask
         )

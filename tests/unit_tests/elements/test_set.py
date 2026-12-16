@@ -386,3 +386,30 @@ def test_relation_sequences_must_not_be_strings():
         registry.resolve_indices(
             (SetLocations.name, SetCarriers.name), index_relations="auto"
         )
+
+
+def test_relation_combinations_are_tuples_and_pairs_converts_mappings():
+    assert GenericRelationSet.pairs({"node_a": ["gas", "power"], "node_b": []}) == [
+        ("node_a", "gas"),
+        ("node_a", "power"),
+    ]
+    assert RelationNodeCarrier._checked_combinations(None) == [("node_a", "gas")]
+
+
+@pytest.mark.parametrize(
+    "combinations, error, message",
+    [
+        ({"node_a": ["gas"]}, TypeError, "cls.pairs"),
+        ([("node_a",)], ValueError, "2 entries"),
+    ],
+)
+def test_relation_combinations_reject_mappings_and_wrong_arity(
+    monkeypatch, combinations, error, message
+):
+    monkeypatch.setattr(
+        RelationNodeCarrier,
+        "get_combinations",
+        classmethod(lambda cls, model_constructor: combinations),
+    )
+    with pytest.raises(error, match=message):
+        RelationNodeCarrier._checked_combinations(None)

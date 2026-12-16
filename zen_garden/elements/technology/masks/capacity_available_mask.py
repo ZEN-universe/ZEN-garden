@@ -17,5 +17,5 @@ class CapacityAvailableMask(GenericMask):
     dependencies = (ExistingCapacityMask, PotentialNewCapacityMask)
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
-        return registry[ExistingCapacityMask] | registry[PotentialNewCapacityMask]
+    def get_mask(cls, m):
+        return m.mask(ExistingCapacityMask) | m.mask(PotentialNewCapacityMask)

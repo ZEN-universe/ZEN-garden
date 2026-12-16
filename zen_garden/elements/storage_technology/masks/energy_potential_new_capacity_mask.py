@@ -19,16 +19,14 @@ class EnergyPotentialNewCapacityMask(GenericMask):
     dependencies = (EnergyCapacityAdditionEligibleMask,)
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
-        additions = registry[EnergyCapacityAdditionEligibleMask]
+    def get_mask(cls, m):
+        additions = m.mask(EnergyCapacityAdditionEligibleMask)
         capacity = xr.zeros_like(additions, dtype=bool)
-        years = list(model_constructor.optimization_model.sets[SetYears])
-        technologies = model_constructor.optimization_model.sets[SetStorageTechnologies]
+        years = list(m.sets[SetYears])
+        technologies = m.sets[SetStorageTechnologies]
         for technology in technologies:
             for year in years:
-                previous_years = active_previous_years(
-                    model_constructor, technology, year, "lifetime"
-                )
+                previous_years = active_previous_years(m, technology, year, "lifetime")
                 capacity.loc[technology, :, year] = additions.sel(
                     set_technologies=technology,
                     set_years=previous_years,

@@ -28,4 +28,4 @@ class RelationConversionTechnologyDependentCarrier(GenericRelationSet):
             carriers = inputs[technology] + outputs[technology]
             carriers.remove(references[technology][0])
             dependent[technology] = carriers
-        return dependent
+        return cls.pairs(dependent)

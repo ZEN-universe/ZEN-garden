@@ -22,11 +22,9 @@ class PowerOperationMask(GenericMask):
     dependencies = (CapacityAvailableMask,)
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
-        capacity = registry[CapacityAvailableMask]
-        representative_hours = list(
-            model_constructor.optimization_model.sets[SetRepresentativeHours]
-        )
+    def get_mask(cls, m):
+        capacity = m.mask(CapacityAvailableMask)
+        representative_hours = list(m.sets[SetRepresentativeHours])
         return capacity.expand_dims(
             {"set_representative_hours": representative_hours}, axis=-1
         )

@@ -20,5 +20,5 @@ class StorageOperationMask(GenericMask):
     dependencies = (PowerOperationMask, StorageInflowMask)
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
-        return registry[PowerOperationMask] | registry[StorageInflowMask]
+    def get_mask(cls, m):
+        return m.mask(PowerOperationMask) | m.mask(StorageInflowMask)

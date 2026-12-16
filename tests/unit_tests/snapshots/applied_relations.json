@@ -1,0 +1,460 @@
+{
+ "GenericConstraint:constraint_availability_export": [],
+ "GenericConstraint:constraint_availability_export_yearly": [],
+ "GenericConstraint:constraint_availability_import": [],
+ "GenericConstraint:constraint_availability_import_yearly": [],
+ "GenericConstraint:constraint_capacity_energy_to_power_ratio_max": [],
+ "GenericConstraint:constraint_capacity_energy_to_power_ratio_min": [],
+ "GenericConstraint:constraint_capacity_factor_conversion": [],
+ "GenericConstraint:constraint_capacity_factor_storage": [],
+ "GenericConstraint:constraint_capacity_factor_transport": [],
+ "GenericConstraint:constraint_carbon_emissions_annual_limit": [],
+ "GenericConstraint:constraint_carbon_emissions_annual_overshoot": [],
+ "GenericConstraint:constraint_carbon_emissions_budget": [],
+ "GenericConstraint:constraint_carbon_emissions_budget_overshoot": [],
+ "GenericConstraint:constraint_carrier_conversion": [],
+ "GenericConstraint:constraint_charge_storage_binary": [],
+ "GenericConstraint:constraint_couple_storage_level": [],
+ "GenericConstraint:constraint_discharge_storage_binary": [],
+ "GenericConstraint:constraint_flow_storage_spillage": [],
+ "GenericConstraint:constraint_limit_shed_demand": [],
+ "GenericConstraint:constraint_minimum_full_load_hours": [],
+ "GenericConstraint:constraint_nodal_energy_balance": [],
+ "GenericConstraint:constraint_retrofit_flow_coupling": [],
+ "GenericConstraint:constraint_storage_energy_capacity_limit_not_reached": [],
+ "GenericConstraint:constraint_storage_energy_capacity_limit_reached": [],
+ "GenericConstraint:constraint_storage_energy_capacity_lower_limit": [],
+ "GenericConstraint:constraint_storage_energy_construction_time": [],
+ "GenericConstraint:constraint_storage_energy_construction_time_outside": [],
+ "GenericConstraint:constraint_storage_energy_diffusion_limit": [],
+ "GenericConstraint:constraint_storage_energy_diffusion_limit_total": [],
+ "GenericConstraint:constraint_storage_energy_lifetime": [],
+ "GenericConstraint:constraint_storage_energy_lifetime_previous": [],
+ "GenericConstraint:constraint_storage_energy_max_capacity_addition": [],
+ "GenericConstraint:constraint_storage_energy_min_capacity_addition": [],
+ "GenericConstraint:constraint_storage_level_max": [],
+ "GenericConstraint:constraint_technology_capacity_limit_not_reached": [],
+ "GenericConstraint:constraint_technology_capacity_limit_reached": [],
+ "GenericConstraint:constraint_technology_capacity_lower_limit": [],
+ "GenericConstraint:constraint_technology_construction_time": [],
+ "GenericConstraint:constraint_technology_construction_time_outside": [],
+ "GenericConstraint:constraint_technology_diffusion_limit": [],
+ "GenericConstraint:constraint_technology_diffusion_limit_total": [],
+ "GenericConstraint:constraint_technology_lifetime": [],
+ "GenericConstraint:constraint_technology_lifetime_previous": [],
+ "GenericConstraint:constraint_technology_max_capacity_addition": [],
+ "GenericConstraint:constraint_technology_min_capacity_addition": [],
+ "GenericConstraint:constraint_technology_on_off_capacity_helper": [],
+ "GenericConstraint:constraint_technology_on_off_capacity_helper_lower_bound": [],
+ "GenericConstraint:constraint_technology_on_off_capacity_helper_upper_bound": [],
+ "GenericConstraint:constraint_technology_on_off_operation_lower_bound": [],
+ "GenericConstraint:constraint_technology_on_off_operation_upper_bound": [],
+ "GenericExpression:annual_carbon_cost": [],
+ "GenericExpression:annual_carrier_cost": [],
+ "GenericExpression:annual_export_quantity": [],
+ "GenericExpression:annual_fixed_opex": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:annual_import_export_emissions": [],
+ "GenericExpression:annual_import_quantity": [],
+ "GenericExpression:annual_technology_emissions": [],
+ "GenericExpression:annual_variable_opex": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:annualized_capex_from_existing_capacity": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:annualized_capex_from_existing_capacity_energy": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:annualized_capex_from_new_investments": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:annualized_capex_from_new_investments_energy": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:capacity_additions_from_new_investments": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:capacity_additions_from_new_investments_energy": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:capacity_additions_from_pre_horizon_investments": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:capacity_additions_from_pre_horizon_investments_energy": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:capacity_growth_from_existing_capacity": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:capacity_growth_from_existing_capacity_energy": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:capacity_growth_from_existing_capacity_with_spillovers": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:capacity_growth_from_existing_capacity_with_spillovers_energy": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:capacity_growth_from_local_learning": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:capacity_growth_from_local_learning_energy": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:capacity_growth_from_spillovers": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:capacity_growth_from_spillovers_energy": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:capacity_growth_from_unbounded_market": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:capacity_growth_from_unbounded_market_energy": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:capacity_previous": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:capacity_previous_energy": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:carbon_emissions_annual": [],
+ "GenericExpression:carbon_emissions_carrier": [],
+ "GenericExpression:carbon_emissions_carrier_total": [],
+ "GenericExpression:carbon_emissions_cumulative": [],
+ "GenericExpression:carbon_emissions_technology": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:carbon_emissions_technology_total": [],
+ "GenericExpression:charging_mode_capacity_limit": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:conversion_dependent_flow": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:conversion_overnight_capex": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:conversion_reference_flow": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:cost_capex_overnight": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:cost_capex_overnight_energy": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:cost_capex_yearly": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:cost_capex_yearly_energy": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:cost_capex_yearly_total": [],
+ "GenericExpression:cost_carbon_emissions_total": [],
+ "GenericExpression:cost_carrier": [],
+ "GenericExpression:cost_carrier_total": [],
+ "GenericExpression:cost_opex_variable": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:cost_opex_yearly": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:cost_opex_yearly_total": [],
+ "GenericExpression:cost_shed_demand": [],
+ "GenericExpression:cost_total": [],
+ "GenericExpression:discounted_annual_system_cost": [],
+ "GenericExpression:emissions_counted_toward_budget": [],
+ "GenericExpression:existing_capacity_is_below_limit": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:existing_capacity_is_below_limit_energy": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:flow_transport_loss": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:investments_beyond_horizon": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:investments_beyond_horizon_energy": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:net_present_cost": [],
+ "GenericExpression:nodal_conversion_consumption": [],
+ "GenericExpression:nodal_conversion_production": [],
+ "GenericExpression:nodal_net_supply": [],
+ "GenericExpression:nodal_storage_charging": [],
+ "GenericExpression:nodal_storage_discharging": [],
+ "GenericExpression:nodal_transport_inflow": [],
+ "GenericExpression:nodal_transport_outflow": [],
+ "GenericExpression:on_off_capacity_limit": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:retrofit_activity": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:retrofit_base_activity": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:storage_energy_capacity_addition": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:storage_level_change_after_self_discharge": [
+  "relation_technology_location",
+  "relation_year_representative_hour_storage"
+ ],
+ "GenericExpression:storage_net_energy_inflow": [
+  "relation_technology_location",
+  "relation_year_representative_hour_storage"
+ ],
+ "GenericExpression:storage_overnight_capex": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:storage_overnight_capex_energy": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:storage_power_capacity_addition": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:storage_power_capacity_limit": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:storage_throughput": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:surviving_capacity_additions": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:surviving_capacity_additions_energy": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:technology_activity": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:total_carbon_emissions": [],
+ "GenericExpression:total_cost": [],
+ "GenericExpression:transport_capacity_on_unavailable_edges": [
+  "relation_technology_location"
+ ],
+ "GenericExpression:transport_overnight_capex": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:availability_export": [],
+ "GenericParameter:availability_export_yearly": [],
+ "GenericParameter:availability_import": [],
+ "GenericParameter:availability_import_yearly": [],
+ "GenericParameter:capacity_addition_max": [],
+ "GenericParameter:capacity_addition_max_energy": [],
+ "GenericParameter:capacity_addition_min": [],
+ "GenericParameter:capacity_addition_min_energy": [],
+ "GenericParameter:capacity_addition_unbounded": [],
+ "GenericParameter:capacity_addition_unbounded_energy": [],
+ "GenericParameter:capacity_existing": [
+  "relation_technology_existing_capacity",
+  "relation_technology_location"
+ ],
+ "GenericParameter:capacity_existing_energy": [
+  "relation_technology_existing_capacity",
+  "relation_technology_location"
+ ],
+ "GenericParameter:capacity_investment_existing": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:capacity_investment_existing_energy": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:capacity_limit": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:capacity_limit_energy": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:capacity_lower_limit": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:capacity_lower_limit_energy": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:capex_capacity_existing": [
+  "relation_technology_existing_capacity",
+  "relation_technology_location"
+ ],
+ "GenericParameter:capex_capacity_existing_energy": [
+  "relation_technology_existing_capacity",
+  "relation_technology_location"
+ ],
+ "GenericParameter:capex_per_distance_transport": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:capex_specific_conversion": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:capex_specific_storage": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:capex_specific_storage_energy": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:capex_specific_transport": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:carbon_emissions_annual_limit": [],
+ "GenericParameter:carbon_emissions_budget": [],
+ "GenericParameter:carbon_emissions_cumulative_existing": [],
+ "GenericParameter:carbon_intensity_carrier_export": [],
+ "GenericParameter:carbon_intensity_carrier_import": [],
+ "GenericParameter:carbon_intensity_technology": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:construction_time": [],
+ "GenericParameter:conversion_factor": [
+  "relation_conversion_technology_dependent_carrier",
+  "relation_technology_location"
+ ],
+ "GenericParameter:demand": [],
+ "GenericParameter:depreciation_time": [],
+ "GenericParameter:discount_rate": [],
+ "GenericParameter:distance": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:duration_representative_hours_storage": [
+  "relation_year_representative_hour_storage"
+ ],
+ "GenericParameter:efficiency_charge": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:efficiency_discharge": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:energy_to_power_ratio_max": [],
+ "GenericParameter:energy_to_power_ratio_min": [],
+ "GenericParameter:existing_capacities": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:existing_capacities_energy": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:existing_capex": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:existing_capex_energy": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:flow_storage_inflow": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:interval_between_years": [],
+ "GenericParameter:knowledge_depreciation_rate": [],
+ "GenericParameter:knowledge_spillover_rate": [],
+ "GenericParameter:lifetime": [],
+ "GenericParameter:lifetime_existing": [
+  "relation_technology_existing_capacity",
+  "relation_technology_location"
+ ],
+ "GenericParameter:market_share_unbounded": [],
+ "GenericParameter:max_diffusion_rate": [],
+ "GenericParameter:max_load": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:min_full_load_hours_fraction": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:min_load": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:modeled_year_hours": [],
+ "GenericParameter:opex_specific_fixed": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:opex_specific_fixed_energy": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:opex_specific_variable": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:price_carbon_emissions": [],
+ "GenericParameter:price_carbon_emissions_annual_overshoot": [],
+ "GenericParameter:price_carbon_emissions_budget_overshoot": [],
+ "GenericParameter:price_export": [],
+ "GenericParameter:price_import": [],
+ "GenericParameter:price_shed_demand": [],
+ "GenericParameter:retrofit_flow_coupling_factor": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:self_discharge": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:transport_capex_distance": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:transport_loss_factor": [
+  "relation_technology_location"
+ ],
+ "GenericParameter:weight_representative_hours": [],
+ "GenericVariable:capacity": [
+  "relation_technology_location"
+ ],
+ "GenericVariable:capacity_addition": [
+  "relation_technology_location"
+ ],
+ "GenericVariable:capacity_addition_energy": [
+  "relation_technology_location"
+ ],
+ "GenericVariable:capacity_energy": [
+  "relation_technology_location"
+ ],
+ "GenericVariable:capacity_investment": [
+  "relation_technology_location"
+ ],
+ "GenericVariable:capacity_investment_energy": [
+  "relation_technology_location"
+ ],
+ "GenericVariable:capacity_on_off_helper_var": [
+  "relation_technology_location"
+ ],
+ "GenericVariable:carbon_emissions_annual_overshoot": [],
+ "GenericVariable:carbon_emissions_budget_overshoot": [],
+ "GenericVariable:charge_storage_binary": [
+  "relation_technology_location"
+ ],
+ "GenericVariable:flow_conversion_input": [
+  "relation_conversion_technology_input_carrier",
+  "relation_technology_location"
+ ],
+ "GenericVariable:flow_conversion_output": [
+  "relation_conversion_technology_output_carrier",
+  "relation_technology_location"
+ ],
+ "GenericVariable:flow_export": [],
+ "GenericVariable:flow_import": [],
+ "GenericVariable:flow_storage_charge": [
+  "relation_technology_location"
+ ],
+ "GenericVariable:flow_storage_discharge": [
+  "relation_technology_location"
+ ],
+ "GenericVariable:flow_storage_spillage": [
+  "relation_technology_location"
+ ],
+ "GenericVariable:flow_transport": [
+  "relation_technology_location"
+ ],
+ "GenericVariable:shed_demand": [],
+ "GenericVariable:storage_level": [
+  "relation_technology_location",
+  "relation_year_representative_hour_storage"
+ ],
+ "GenericVariable:tech_on_var": [
+  "relation_technology_location"
+ ],
+ "GenericVariable:technology_installation": [
+  "relation_technology_location"
+ ],
+ "GenericVariable:technology_installation_energy": [
+  "relation_technology_location"
+ ]
+}

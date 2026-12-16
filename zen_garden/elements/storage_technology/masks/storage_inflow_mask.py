@@ -28,19 +28,16 @@ class StorageInflowMask(GenericMask):
     )
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
-        model = model_constructor.optimization_model
-        technologies = list(model.sets[SetStorageTechnologies])
+    def get_mask(cls, m):
+        technologies = list(m.sets[SetStorageTechnologies])
         if not technologies:
             return xr.DataArray(
                 False,
                 coords={
                     "set_technologies": technologies,
-                    "set_location": list(model.sets[SetNodes]),
-                    "set_years": list(model.sets[SetYears]),
-                    "set_representative_hours": list(
-                        model.sets[SetRepresentativeHours]
-                    ),
+                    "set_location": list(m.sets[SetNodes]),
+                    "set_years": list(m.sets[SetYears]),
+                    "set_representative_hours": list(m.sets[SetRepresentativeHours]),
                 },
                 dims=(
                     "set_technologies",
@@ -49,7 +46,7 @@ class StorageInflowMask(GenericMask):
                     "set_representative_hours",
                 ),
             )
-        inflow = model.parameters[FlowStorageInflow]
+        inflow = m.param(FlowStorageInflow)
         return (inflow.fillna(0) != 0).rename(
             {
                 "set_storage_technologies": "set_technologies",

@@ -14,5 +14,5 @@ class PowerCapacityAdditionMask(GenericMask):
     dependencies = (CapacityAdditionEligibleMask,)
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
-        return registry[CapacityAdditionEligibleMask]
+    def get_mask(cls, m):
+        return m.mask(CapacityAdditionEligibleMask)

@@ -13,5 +13,5 @@ class CapexActiveMask(GenericMask):
     dependencies = (ExistingCapexMask, ModeledCapexMask)
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
-        return registry[ExistingCapexMask] | registry[ModeledCapexMask]
+    def get_mask(cls, m):
+        return m.mask(ExistingCapexMask) | m.mask(ModeledCapexMask)

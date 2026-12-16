@@ -92,8 +92,23 @@ class GenericRelationSet(GenericComponent):
 
     @classmethod
     @abstractmethod
-    def get_combinations(cls, model_constructor: "ModelConstructor") -> Any:
-        """Extract ordered relation tuples or a two-dimensional mapping."""
+    def get_combinations(
+        cls, model_constructor: "ModelConstructor"
+    ) -> Iterable[tuple[Any, ...]]:
+        """Return the valid combinations as tuples, one entry per dimension.
+
+        A two-dimensional relation given as ``{parent: [children, ...]}``
+        returns ``cls.pairs(mapping)``.
+        """
+
+    @staticmethod
+    def pairs(mapping: Mapping[Any, Iterable[Any]]) -> list[tuple[Any, Any]]:
+        """Return ``(parent, child)`` tuples of a ``{parent: children}`` mapping."""
+        return [
+            (parent, child)
+            for parent, children in mapping.items()
+            for child in children
+        ]
 
     @classmethod
     @final
@@ -103,11 +118,32 @@ class GenericRelationSet(GenericComponent):
             RelationSet(
                 cls.name,
                 tuple(dimension.name for dimension in cls.dimensions),
-                cls.get_combinations(model_constructor),
+                cls._checked_combinations(model_constructor),
                 cls.doc,
                 cls.apply_by_default,
             )
         )
+
+    @classmethod
+    def _checked_combinations(
+        cls, model_constructor: "ModelConstructor"
+    ) -> list[tuple[Any, ...]]:
+        combinations = cls.get_combinations(model_constructor)
+        if isinstance(combinations, (Mapping, str)) or not isinstance(
+            combinations, Iterable
+        ):
+            raise TypeError(
+                f"{cls.__name__}.get_combinations must return tuples; convert a "
+                "{parent: children} mapping with cls.pairs(mapping)"
+            )
+        combinations = [tuple(combination) for combination in combinations]
+        arity = len(cls.dimensions)
+        if any(len(combination) != arity for combination in combinations):
+            raise ValueError(
+                f"{cls.__name__}.get_combinations returned tuples that do not have "
+                f"{arity} entries"
+            )
+        return combinations
 
 
 SetDeclaration: TypeAlias = type[GenericDomainSet] | type[GenericRelationSet]

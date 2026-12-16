@@ -19,15 +19,15 @@ class ModeledCapexMask(GenericMask):
     dependencies = (CapacityAdditionEligibleMask,)
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
-        additions = registry[CapacityAdditionEligibleMask]
+    def get_mask(cls, m):
+        additions = m.mask(CapacityAdditionEligibleMask)
         capex = xr.zeros_like(additions, dtype=bool)
-        years = list(model_constructor.optimization_model.sets[SetYears])
-        technologies = model_constructor.optimization_model.sets[SetTechnologies]
+        years = list(m.sets[SetYears])
+        technologies = m.sets[SetTechnologies]
         for technology in technologies:
             for year in years:
                 previous_years = active_previous_years(
-                    model_constructor, technology, year, "depreciation_time"
+                    m, technology, year, "depreciation_time"
                 )
                 capex.loc[technology, :, year] = additions.sel(
                     set_technologies=technology,

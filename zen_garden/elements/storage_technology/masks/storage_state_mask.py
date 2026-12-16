@@ -31,14 +31,13 @@ class StorageStateMask(GenericMask):
     )
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
-        model = model_constructor.optimization_model
-        power_available = registry[CapacityAvailableMask]
-        energy_available = registry[EnergyCapacityAvailableMask]
-        inflow = registry[StorageInflowMask]
-        storage_technologies = list(model.sets[SetStorageTechnologies])
-        nodes = list(model.sets[SetNodes])
-        valid_storage_hours = model.sets.resolve_indices(
+    def get_mask(cls, m):
+        power_available = m.mask(CapacityAvailableMask)
+        energy_available = m.mask(EnergyCapacityAvailableMask)
+        inflow = m.mask(StorageInflowMask)
+        storage_technologies = list(m.sets[SetStorageTechnologies])
+        nodes = list(m.sets[SetNodes])
+        valid_storage_hours = m.sets.resolve_indices(
             [
                 "set_storage_technologies",
                 "set_nodes",

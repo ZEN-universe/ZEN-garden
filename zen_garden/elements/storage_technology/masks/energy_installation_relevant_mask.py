@@ -21,11 +21,10 @@ class EnergyInstallationRelevantMask(GenericMask):
     indices = ("set_technologies", "set_location", "set_years")
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
-        model = model_constructor.optimization_model
-        limit = canonical_storage_array(model.parameters[CapacityLimitEnergy])
-        minimum = canonical_storage_array(model.parameters[CapacityAdditionMinEnergy])
-        maximum = canonical_storage_array(model.parameters[CapacityAdditionMaxEnergy])
+    def get_mask(cls, m):
+        limit = canonical_storage_array(m.param(CapacityLimitEnergy))
+        minimum = canonical_storage_array(m.param(CapacityAdditionMinEnergy))
+        maximum = canonical_storage_array(m.param(CapacityAdditionMaxEnergy))
         mask = xr.zeros_like(limit, dtype=bool)
         mask |= minimum.notnull() & (minimum != 0)
         mask |= maximum.notnull() & np.isfinite(maximum) & (maximum != 0)

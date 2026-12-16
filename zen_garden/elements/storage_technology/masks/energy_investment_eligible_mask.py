@@ -19,15 +19,13 @@ class EnergyInvestmentEligibleMask(GenericMask):
     dependencies = (EnergyCapacityAdditionEligibleMask,)
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
-        additions = registry[EnergyCapacityAdditionEligibleMask]
+    def get_mask(cls, m):
+        additions = m.mask(EnergyCapacityAdditionEligibleMask)
         investments = xr.zeros_like(additions, dtype=bool)
-        years = list(model_constructor.optimization_model.sets[SetYears])
-        technologies = model_constructor.optimization_model.sets[SetStorageTechnologies]
+        years = list(m.sets[SetYears])
+        technologies = m.sets[SetStorageTechnologies]
         for technology in technologies:
-            delay = year_offset(
-                model_constructor, technology, "construction_time", ceil=True
-            )
+            delay = year_offset(m, technology, "construction_time", ceil=True)
             for completion_year in years:
                 investment_year = completion_year - delay
                 if investment_year in years:

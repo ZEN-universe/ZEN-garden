@@ -72,7 +72,7 @@ class MaskRegistry:
                 cycle = ", ".join(sorted(mask_type.name for mask_type in remaining))
                 raise ValueError(f"Cyclic mask dependencies: {cycle}")
             for mask_type in ready:
-                mask = mask_type.build(owners[mask_type], self)
+                mask = mask_type.build(owners[mask_type])
                 self._masks[mask_type.name] = mask
                 completed.add(mask_type)
                 remaining.remove(mask_type)

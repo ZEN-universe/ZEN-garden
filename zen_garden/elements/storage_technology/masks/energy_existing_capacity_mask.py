@@ -12,8 +12,6 @@ class EnergyExistingCapacityMask(GenericMask):
     indices = ("set_technologies", "set_location", "set_years")
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
-        existing = model_constructor.optimization_model.parameters[
-            ExistingCapacitiesEnergy
-        ]
+    def get_mask(cls, m):
+        existing = m.param(ExistingCapacitiesEnergy)
         return canonical_storage_array(existing.fillna(0) > 0)

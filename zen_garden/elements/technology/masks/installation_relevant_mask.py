@@ -28,20 +28,19 @@ class InstallationRelevantMask(GenericMask):
     indices = ("set_technologies", "set_location", "set_years")
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
-        model = model_constructor.optimization_model
-        mask = xr.zeros_like(model.parameters[CapacityLimit], dtype=bool)
-        minimum = model.parameters[CapacityAdditionMin]
-        maximum = model.parameters[CapacityAdditionMax]
+    def get_mask(cls, m):
+        mask = xr.zeros_like(m.param(CapacityLimit), dtype=bool)
+        minimum = m.param(CapacityAdditionMin)
+        maximum = m.param(CapacityAdditionMax)
         mask |= minimum.notnull() & (minimum != 0)
         mask |= maximum.notnull() & np.isfinite(maximum) & (maximum != 0)
 
-        technologies = list(model.sets[SetTransportTechnologies])
+        technologies = list(m.sets[SetTransportTechnologies])
         if technologies:
-            edges = list(model.sets[SetEdges])
+            edges = list(m.sets[SetEdges])
             distance_cost = (
-                model.parameters[Distance].loc[technologies, edges]
-                * model.parameters[CapexPerDistanceTransport].loc[technologies, edges]
+                m.param(Distance).loc[technologies, edges]
+                * m.param(CapexPerDistanceTransport).loc[technologies, edges]
                 != 0
             ).rename(
                 {

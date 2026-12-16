@@ -22,24 +22,21 @@ class CapacityAdditionEligibleMask(GenericMask):
     indices = ("set_technologies", "set_location", "set_years")
 
     @classmethod
-    def get_mask(cls, model_constructor, registry):
-        model = model_constructor.optimization_model
-        existing = model.parameters[ExistingCapacities].fillna(0)
-        capacity_limit = model.parameters[CapacityLimit]
+    def get_mask(cls, m):
+        existing = m.param(ExistingCapacities).fillna(0)
+        capacity_limit = m.param(CapacityLimit)
         eligible = capacity_limit.notnull() & (capacity_limit > existing)
-        if not model_constructor.config.system.allow_investment:
+        if not m.config.system.allow_investment:
             return xr.zeros_like(eligible, dtype=bool)
 
-        years = list(model.sets[SetYears])
-        for technology in model.sets[SetTechnologies]:
-            delay = year_offset(
-                model_constructor, technology, "construction_time", ceil=True
-            )
+        years = list(m.sets[SetYears])
+        for technology in m.sets[SetTechnologies]:
+            delay = year_offset(m, technology, "construction_time", ceil=True)
             for completion_year in years:
                 investment_year = completion_year - delay
                 if investment_year in years:
                     continue
-                existing_investment = model.parameters[CapacityInvestmentExisting]
+                existing_investment = m.param(CapacityInvestmentExisting)
                 existing_years = existing_investment.coords.get(
                     "set_years_entire_horizon"
                 )
