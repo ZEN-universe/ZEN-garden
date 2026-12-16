@@ -5,54 +5,33 @@ from zen_garden.elements.storage_technology.parameters.existing_capex_energy imp
     ExistingCapexEnergy,
 )
 from zen_garden.elements.technology.parameters.depreciation_time import DepreciationTime
-from zen_garden.elements.technology.sets.set_storage_technologies import (
-    SetStorageTechnologies,
-)
 from zen_garden.model.component_types.expression import GenericExpression
 
 
 class AnnualizedCapexFromExistingCapacityEnergy(GenericExpression):
-    """Annualize remaining CAPEX of existing storage energy capacity."""
+    """Annualized remaining CAPEX of existing storage energy capacity."""
 
     name = "annualized_capex_from_existing_capacity_energy"
+    symbol = r"C^{\mathrm{cap,ex,E}}"
     unit_category = {"money": 1}
     indices = ("set_storage_technologies", "set_nodes", "set_years")
+    formulation = (
+        r"\alpha_h \, \sym{existing_capex_energy} \quad \text{with } \alpha_h = "
+        r"\frac{\sym{discount_rate} "
+        r"(1 + \sym{discount_rate})^{\sym{depreciation_time}}}"
+        r"{(1 +\sym{discount_rate})^{\sym{depreciation_time}} - 1} "
+        r"\text{ if } \sym{discount_rate} \ne 0, \text{ else } "
+        r"\alpha_h = 1 / \sym{depreciation_time}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        r"""Construct annualized existing storage energy CAPEX.
-
-        Summary:
-            Apply the annuity factor to remaining existing energy-capacity CAPEX.
-
-        Formulation:
-
-        .. math::
-
-            a(r,d_h)c^{existing,E}_{h,n,y}
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Annualized existing storage energy-capacity CAPEX.
-        """
-        model = model_constructor.optimization_model
-        discount_rate = model.parameters[DiscountRate]
-        depreciation_time = model.parameters[DepreciationTime]
+    @staticmethod
+    def define(m):
+        discount_rate = m.param(DiscountRate)
+        depreciation_time = m.param(DepreciationTime, restrict=True)
         annuity = (
             ((1 + discount_rate) ** depreciation_time * discount_rate)
             / ((1 + discount_rate) ** depreciation_time - 1)
             if discount_rate != 0
             else 1 / depreciation_time
         )
-        storage_technologies = model.sets[SetStorageTechnologies]
-        return (
-            annuity.sel(set_technologies=storage_technologies).rename(
-                set_technologies="set_storage_technologies"
-            )
-            * model.parameters[ExistingCapexEnergy]
-        )
+        return annuity * m.param(ExistingCapexEnergy)

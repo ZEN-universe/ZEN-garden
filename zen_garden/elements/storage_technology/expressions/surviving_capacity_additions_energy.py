@@ -20,53 +20,37 @@ from zen_garden.model.linear_expression import transpose_linear_expression
 
 
 class SurvivingCapacityAdditionsEnergy(GenericExpression):
-    """Sum storage energy-capacity vintages that have not retired."""
+    """Sum of storage energy-capacity additions that have not retired."""
 
     name = "surviving_capacity_additions_energy"
+    symbol = r"E^{\mathrm{surv}}"
     unit_category = {"energy_quantity": 1}
     indices = ("set_storage_technologies", "set_nodes", "set_years")
+    formulation = (
+        r"\sum_{\tilde{y} = \max(y_0,\, y - \lfloor \sym{lifetime} / "
+        r"\sym{interval_between_years} \rfloor + 1)}^{y} "
+        r"\sym[h,n,\tilde{y}]{capacity_addition_energy}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        r"""Construct surviving storage energy-capacity additions.
-
-        Summary:
-            Sum modeled energy-capacity additions that remain available.
-
-        Formulation:
-
-        .. math::
-
-            \sum_{v\in\mathcal V^{active}_{h,y}}\Delta E_{h,n,v}
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Available modeled storage energy capacity.
-        """
-        model = model_constructor.optimization_model
-        capacity = model.variables[CapacityEnergy]
+    @staticmethod
+    def define(m):
+        # y_0 is the first modeled year.
+        template = m.template(CapacityEnergy)
         active_vintages = pd.MultiIndex.from_tuples(
             [
                 (technology, year, vintage)
                 for technology, year in itertools.product(
-                    model.sets[SetStorageTechnologies],
-                    model.sets[SetYears],
+                    m.sets[SetStorageTechnologies],
+                    m.sets[SetYears],
                 )
-                for vintage in get_active_vintage_years(
-                    model_constructor, technology, year
-                )
+                for vintage in get_active_vintage_years(m, technology, year)
             ],
             names=["set_storage_technologies", "set_years", "set_years_prev"],
         )
         active = pd.Series(1, index=active_vintages).to_xarray()
-        active = active.broadcast_like(capacity.lower).fillna(0)
-        active = active.transpose(*capacity.dims, "set_years_prev")
-        additions = model.variables[CapacityAdditionEnergy].rename(
+        active = active.broadcast_like(template).fillna(0)
+        active = active.transpose(*template.dims, "set_years_prev")
+        additions = m.var(CapacityAdditionEnergy).rename(
             {"set_years": "set_years_prev"}
         )
         additions = transpose_linear_expression(

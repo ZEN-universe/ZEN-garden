@@ -21,39 +21,28 @@ class CapacityGrowthFromLocalLearningEnergy(GenericExpression):
     """Storage energy growth supported by earlier local additions."""
 
     name = "capacity_growth_from_local_learning_energy"
+    symbol = r"E^{\mathrm{diff,local}}"
     unit_category = {"energy_quantity": 1}
     indices = ("set_storage_technologies", "set_nodes", "set_years")
+    formulation = (
+        r"\left((1 + \sym{max_diffusion_rate})^{\sym{interval_between_years}} - 1"
+        r"\right) \sum_{\tilde{y} \in \set{set_years},\, \tilde{y} < y} "
+        r"(1 - \sym{knowledge_depreciation_rate})^{\sym{interval_between_years} "
+        r"(y - 1 - \tilde{y})} \, \sym[h,n,\tilde{y}]{capacity_addition_energy}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        r"""Construct local learning for storage energy capacity.
-
-        Summary:
-            Measure growth supported by depreciated additions at the same node.
-
-        Formulation:
-
-        .. math::
-
-            d_{h,n,y}\sum_{v<y}\Delta E_{h,n,v}
-            (1-\delta_h)^{\Delta y(y-1-v)}
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Storage energy growth supported by local learning.
-        """
-        model = model_constructor.optimization_model
-        addition = model.variables[CapacityAdditionEnergy]
+    @staticmethod
+    def define(m):
+        addition = m.var(CapacityAdditionEnergy)
+        # Read every component before the early return for a single year.
+        rate = storage_energy_diffusion_rate(m)
+        interval = m.param(IntervalBetweenYears)
+        depreciation = m.param(KnowledgeDepreciationRate)
         years = pd.MultiIndex.from_tuples(
             [
                 (year, previous)
                 for year, previous in itertools.product(
-                    model.sets[SetYears], model.sets[SetYears]
+                    m.sets[SetYears], m.sets[SetYears]
                 )
                 if previous < year
             ],
@@ -61,8 +50,6 @@ class CapacityGrowthFromLocalLearningEnergy(GenericExpression):
         )
         if not len(years):
             return addition.where(xr.DataArray(False))
-        interval = model.parameters[IntervalBetweenYears]
-        depreciation = model.parameters[KnowledgeDepreciationRate]
         factors = pd.Series(
             {
                 (year, previous): (1 - depreciation)
@@ -76,6 +63,4 @@ class CapacityGrowthFromLocalLearningEnergy(GenericExpression):
             previous_years
         )
         factor_array = factors.to_xarray().broadcast_like(additions.lower).fillna(0)
-        return storage_energy_diffusion_rate(model_constructor) * (
-            additions * factor_array
-        ).sum("set_years_prev")
+        return rate * (additions * factor_array).sum("set_years_prev")

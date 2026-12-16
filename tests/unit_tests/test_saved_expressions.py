@@ -48,6 +48,7 @@ from zen_garden.elements.transport_technology.variables import (
 )
 from zen_garden.model.component_types.expression import GenericExpression
 from zen_garden.model.construction_service import ModelConstructionService
+from zen_garden.model.model_view import call_hook
 from zen_garden.model.registries.expression import ExpressionRegistry
 from zen_garden.postprocess.postprocess import Postprocess
 from zen_garden.postprocess.results.component_map import ComponentMap
@@ -345,8 +346,10 @@ def test_previous_capacity_expression():
             CapacityAdditionEnergy: xr.DataArray([[[3.0]]], coords=energy_coordinates),
         }
     )
-    energy_previous = CapacityPreviousEnergy.get_expression(
-        SimpleNamespace(optimization_model=energy_model)
+    energy_previous = call_hook(
+        CapacityPreviousEnergy,
+        SimpleNamespace(optimization_model=energy_model),
+        "get_expression",
     )
     assert energy_previous.item() == 5.0
     assert CapacityPreviousEnergy.masks == (EnergyCapacityAvailableMask,)

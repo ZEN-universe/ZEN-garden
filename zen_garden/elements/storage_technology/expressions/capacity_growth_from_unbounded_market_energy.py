@@ -20,38 +20,24 @@ class CapacityGrowthFromUnboundedMarketEnergy(GenericExpression):
     """Storage energy growth supported by peer technologies."""
 
     name = "capacity_growth_from_unbounded_market_energy"
+    symbol = r"E^{\mathrm{diff,free}}"
     unit_category = {"energy_quantity": 1}
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     dependencies = (CapacityPreviousEnergy,)
+    formulation = (
+        r"\sum_{h' \in \set{set_storage_technologies} \setminus \{h\},\ "
+        r"c_{h'} = c_h} \sym{market_share_unbounded} \, "
+        r"\sym[h',n,y]{capacity_previous_energy} \quad \text{with } c_h "
+        r"\text{ the reference carrier of } h"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        r"""Construct unbounded-market storage energy growth.
-
-        Summary:
-            Use capacity of peer storage technologies serving the same carrier.
-
-        Formulation:
-
-        .. math::
-
-            \sum_{h'\ne h:c_{h'}^{ref}=c_h^{ref}}
-            s^{market}(E_{h',n,y}-\Delta E_{h',n,y})
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Storage energy growth supported by peer technologies.
-        """
-        model = model_constructor.optimization_model
-        previous = model.expressions[CapacityPreviousEnergy]
-        technologies = model.sets[SetStorageTechnologies]
+    @staticmethod
+    def define(m):
+        previous = m.expr(CapacityPreviousEnergy)
+        market_share = m.param(MarketShareUnbounded)
+        technologies = m.sets[SetStorageTechnologies]
         reference_carriers = {
-            technology: model.sets.project_relation(
+            technology: m.sets.project_relation(
                 RelationTechnologyReferenceCarrier,
                 SetCarriers,
                 set_storage_technologies=technology,
@@ -60,7 +46,7 @@ class CapacityGrowthFromUnboundedMarketEnergy(GenericExpression):
         }
         shares = {
             (technology, other): (
-                model.parameters[MarketShareUnbounded]
+                market_share
                 if other != technology
                 and reference_carriers[technology] == reference_carriers[other]
                 else 0

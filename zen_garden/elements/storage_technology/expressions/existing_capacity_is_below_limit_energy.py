@@ -13,30 +13,14 @@ class ExistingCapacityIsBelowLimitEnergy(GenericExpression):
     """Indicate where existing storage energy capacity is below its limit."""
 
     name = "existing_capacity_is_below_limit_energy"
+    symbol = r"E^{\mathrm{ex,below}}"
     unit_category = {}
     indices = ("set_storage_technologies", "set_nodes", "set_years")
+    formulation = (
+        r"\mathbb{1}\left[\sym{existing_capacities_energy} < "
+        r"\sym{capacity_limit_energy}\right]"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        r"""Construct storage energy-capacity headroom.
-
-        Summary:
-            Compare existing storage energy capacity with its upper limit.
-
-        Formulation:
-
-        .. math::
-
-            e^{existing}_{h,n,y}<\bar e_{h,n,y}
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Boolean storage energy-capacity headroom indicator.
-        """
-        parameters = model_constructor.optimization_model.parameters
-        return parameters[ExistingCapacitiesEnergy] < parameters[CapacityLimitEnergy]
+    @staticmethod
+    def define(m):
+        return m.param(ExistingCapacitiesEnergy) < m.param(CapacityLimitEnergy)

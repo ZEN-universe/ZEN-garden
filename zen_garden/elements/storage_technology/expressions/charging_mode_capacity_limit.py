@@ -10,9 +10,10 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class ChargingModeCapacityLimit(GenericExpression):
-    """Multiply storage power limit by the charging-mode binary."""
+    """Storage power-capacity limit where the charging-mode binary is active."""
 
     name = "charging_mode_capacity_limit"
+    symbol = r"\overline{K}^{\mathrm{ch}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
         "set_storage_technologies",
@@ -21,38 +22,14 @@ class ChargingModeCapacityLimit(GenericExpression):
         "set_representative_hours",
     )
     dependencies = (StoragePowerCapacityLimit,)
+    formulation = (
+        r"\sym[h,n,y]{storage_power_capacity_limit} \, \sym{charge_storage_binary}"
+    )
 
     @classmethod
     def should_construct(cls, model_constructor):
         return model_constructor.config.system.storage_charge_discharge_binary
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct multiply storage power limit by the charging-mode binary.
-
-        Summary:
-            Multiply storage power limit by the charging-mode binary.
-
-        Formulation:
-
-        .. math::
-
-            \\bar k^{power}_{h,n,y}B^{ch}_{h,n,y,r}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
-        return (
-            optimization_model.variables[ChargeStorageBinary]
-            * optimization_model.expressions[StoragePowerCapacityLimit]
-        )
+    @staticmethod
+    def define(m):
+        return m.var(ChargeStorageBinary) * m.expr(StoragePowerCapacityLimit)

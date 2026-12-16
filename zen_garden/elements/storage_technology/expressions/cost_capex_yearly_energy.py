@@ -15,15 +15,7 @@ class CostCapexYearlyEnergy(GenericExpression):
     """Annualized storage energy-capacity CAPEX."""
 
     name = "cost_capex_yearly_energy"
-    doc = r"""Annualized storage energy-capacity investment cost.
-
-    .. math::
-
-        a(r^{\mathrm{disc}},d_h)\left[
-        c^{\mathrm{existing,E}}_{h,n,y}
-        +\sum_{v\in\mathcal V^{\mathrm{depr}}_{h,y}}
-        \kappa^{\mathrm{capex,E}}_{h,n,v}\Delta E_{h,n,v}\right]
-    """
+    symbol = r"C^{\mathrm{cap,E}}"
     unit_category = {"money": 1}
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     dependencies = (
@@ -32,17 +24,22 @@ class CostCapexYearlyEnergy(GenericExpression):
     )
     masks = (EnergyCapexActiveMask,)
     mask_default_value = 0.0
+    formulation = (
+        r"\sym{annualized_capex_from_new_investments_energy} "
+        r"+ \sym{annualized_capex_from_existing_capacity_energy}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        model = model_constructor.optimization_model
-        expression = model.expressions[AnnualizedCapexFromNewInvestmentsEnergy]
+    @staticmethod
+    def define(m):
+        # Add the existing-capacity CAPEX (a constant) to the constant of the
+        # expression on its coordinates.
+        expression = m.expr(AnnualizedCapexFromNewInvestmentsEnergy)
         data = xr.Dataset(
             {
                 "coeffs": expression.coeffs,
                 "vars": expression.vars,
                 "const": expression.const
-                + model.expressions[AnnualizedCapexFromExistingCapacityEnergy],
+                + m.expr(AnnualizedCapexFromExistingCapacityEnergy),
             }
         )
-        return LinearExpression(data, model.lp_model)
+        return LinearExpression(data, expression.model)

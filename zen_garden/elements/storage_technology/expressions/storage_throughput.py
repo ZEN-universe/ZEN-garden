@@ -13,9 +13,10 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class StorageThroughput(GenericExpression):
-    """Return charging plus discharging flow on generic technology dimensions."""
+    """Charging plus discharging flow of storage on generic technology indices."""
 
     name = "storage_throughput"
+    symbol = r"F^{\mathrm{ch,dis}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
         "set_technologies",
@@ -23,41 +24,19 @@ class StorageThroughput(GenericExpression):
         "set_years",
         "set_representative_hours",
     )
+    formulation = (
+        r"\sym[h,p,y,r]{flow_storage_charge} + \sym[h,p,y,r]{flow_storage_discharge} "
+        r"\quad \text{if } h \in \set{set_storage_technologies},\ "
+        r"p \in \set{set_nodes}"
+    )
 
     @classmethod
     def should_construct(cls, model_constructor):
         return bool(model_constructor.optimization_model.sets[SetStorageTechnologies])
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct the model component.
-
-        Summary:
-            Return charging plus discharging flow on generic technology dimensions.
-
-        Formulation:
-
-        .. math::
-
-            F^{ch}_{h,n,y,r}+F^{dis}_{h,n,y,r}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
-        return (
-            optimization_model.variables[FlowStorageCharge]
-            + optimization_model.variables[FlowStorageDischarge]
-        ).rename(
+    @staticmethod
+    def define(m):
+        return (m.var(FlowStorageCharge) + m.var(FlowStorageDischarge)).rename(
             {
                 "set_storage_technologies": "set_technologies",
                 "set_nodes": "set_location",

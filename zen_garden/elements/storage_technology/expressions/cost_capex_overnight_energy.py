@@ -11,20 +11,14 @@ class CostCapexOvernightEnergy(GenericExpression):
     """Overnight cost of storage energy-capacity additions."""
 
     name = "cost_capex_overnight_energy"
-    doc = r"""Overnight storage energy-capacity investment cost.
-
-    .. math::
-
-        \kappa^{\mathrm{capex,E}}_{h,n,y}\Delta E_{h,n,y}
-    """
+    symbol = r"I^{\mathrm{E}}"
     unit_category = {"money": 1}
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     dependencies = (StorageOvernightCapexEnergy,)
     masks = (EnergyCapacityAdditionEligibleMask,)
     mask_default_value = 0.0
+    formulation = r"\sym{storage_overnight_capex_energy}"
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        return model_constructor.optimization_model.expressions[
-            StorageOvernightCapexEnergy
-        ]
+    @staticmethod
+    def define(m):
+        return m.expr(StorageOvernightCapexEnergy)

@@ -124,13 +124,10 @@ def test_mask_names_are_unique():
 DOCS_WITH_FORMULATION = frozenset(
     {
         "CapacityPrevious",
-        "CapacityPreviousEnergy",
         "CarbonEmissionsTechnology",
         "CarbonEmissionsTechnologyTotal",
         "CostCapexOvernight",
-        "CostCapexOvernightEnergy",
         "CostCapexYearly",
-        "CostCapexYearlyEnergy",
         "CostCapexYearlyTotal",
         "CostOpexVariable",
         "CostOpexYearly",

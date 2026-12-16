@@ -1,7 +1,5 @@
 """Net energy entering storage during a storage time step."""
 
-import pandas as pd
-
 from zen_garden.elements.energy_system.parameters.duration_representative_hours_storage import (  # noqa: E501
     DurationRepresentativeHoursStorage,
 )
@@ -35,9 +33,10 @@ from zen_garden.model.linear_expression import map_and_expand
 
 
 class StorageNetEnergyInflow(GenericExpression):
-    """Combine charge, discharge, inflow, spillage, and standing-loss duration."""
+    """Net storage inflow from charge, discharge, inflow and spillage."""
 
     name = "storage_net_energy_inflow"
+    symbol = r"F^{\mathrm{stor,net}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (
         "set_storage_technologies",
@@ -45,58 +44,40 @@ class StorageNetEnergyInflow(GenericExpression):
         "set_years",
         "set_representative_hours_storage",
     )
+    formulation = (
+        r"\mu_{h,n,y,\tilde{r}} \left(\sym{efficiency_charge} \, "
+        r"\sym{flow_storage_charge} - \sym{flow_storage_discharge} / "
+        r"\sym{efficiency_discharge} + \sym{flow_storage_inflow} - "
+        r"\sym{flow_storage_spillage}\right) \quad \text{if } (y, \tilde{r}) "
+        r"\text{ is coupled to its predecessor, else } 0, \quad \text{with } r "
+        r"\text{ the operational hour of } \tilde{r}, \ \mu_{h,n,y,\tilde{r}} = "
+        r"\frac{1 - (1 - \sym{self_discharge})"
+        r"^{\sym{duration_representative_hours_storage}}}{\sym{self_discharge}} "
+        r"\text{ if } \sym{self_discharge} \ne 0, \text{ else } "
+        r"\mu_{h,n,y,\tilde{r}} = \sym{duration_representative_hours_storage}"
+    )
 
     @staticmethod
-    def _get_storage_to_operation_mapping(model_constructor) -> pd.Series:
-        """Return the operational representative selected by each storage hour."""
-        mapping = model_constructor.time_steps.storage_to_operation
-        assert mapping is not None
-        years = list(model_constructor.optimization_model.sets[SetYears])
-        return mapping.loc[mapping.index.get_level_values("set_years").isin(years)]
-
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct the model component.
-
-        Summary:
-            Combine charge, discharge, inflow, spillage, and standing-loss duration.
-
-        Formulation:
-
-        .. math::
-
-            \\tau_r(\\eta^{ch}F^{ch}_{h,n,y,r}-F^{dis}_{h,n,y,r}/\\eta^{dis}
-            +f^{inflow}_{h,n,y,r}-F^{spill}_{h,n,y,r})
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
-        self_discharge = optimization_model.parameters[SelfDischarge]
-        duration = optimization_model.parameters[DurationRepresentativeHoursStorage]
+    def define(m):
+        self_discharge = m.param(SelfDischarge)
+        duration = m.param(DurationRepresentativeHoursStorage)
         with_discharge = (1 - (1 - self_discharge) ** duration) / self_discharge
         multiplier = with_discharge.where(self_discharge != 0, 0.0) + duration.where(
             self_discharge == 0, 0.0
         )
         net_flow = (
-            optimization_model.variables[FlowStorageCharge]
-            * optimization_model.parameters[EfficiencyCharge]
-            - optimization_model.variables[FlowStorageDischarge].to_linexpr()
-            / optimization_model.parameters[EfficiencyDischarge]
-            + optimization_model.parameters[FlowStorageInflow]
-            - optimization_model.variables[FlowStorageSpillage]
+            m.var(FlowStorageCharge) * m.param(EfficiencyCharge)
+            - m.var(FlowStorageDischarge).to_linexpr() / m.param(EfficiencyDischarge)
+            + m.param(FlowStorageInflow)
+            - m.var(FlowStorageSpillage)
         )
-        mapped = map_and_expand(
-            net_flow, cls._get_storage_to_operation_mapping(model_constructor)
-        )
-        _, _, coupling_mask = get_previous_storage_time_step_arrays(model_constructor)
+        # Operational representative hour selected by each storage hour.
+        to_operation = m.time_steps.storage_to_operation
+        assert to_operation is not None
+        years = list(m.sets[SetYears])
+        to_operation = to_operation.loc[
+            to_operation.index.get_level_values("set_years").isin(years)
+        ]
+        mapped = map_and_expand(net_flow, to_operation)
+        _, _, coupling_mask = get_previous_storage_time_step_arrays(m)
         return (mapped * multiplier).where(coupling_mask, 0.0)

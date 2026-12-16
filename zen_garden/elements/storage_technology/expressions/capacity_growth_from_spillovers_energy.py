@@ -25,8 +25,17 @@ class CapacityGrowthFromSpilloversEnergy(GenericExpression):
     """Storage energy growth supported by additions at all nodes."""
 
     name = "capacity_growth_from_spillovers_energy"
+    symbol = r"E^{\mathrm{diff,spillover}}"
     unit_category = {"energy_quantity": 1}
     indices = ("set_storage_technologies", "set_nodes", "set_years")
+    formulation = (
+        r"\left((1 + \sym{max_diffusion_rate})^{\sym{interval_between_years}} - 1"
+        r"\right) \sum_{\tilde{y} \in \set{set_years},\, \tilde{y} < y} "
+        r"(1 - \sym{knowledge_depreciation_rate})^{\sym{interval_between_years} "
+        r"(y - 1 - \tilde{y})} \left(\sym[h,n,\tilde{y}]{capacity_addition_energy} "
+        r"+ \sym{knowledge_spillover_rate} \sum_{n' \ne n} "
+        r"\sym[h,n',\tilde{y}]{capacity_addition_energy}\right)"
+    )
 
     @classmethod
     def should_construct(cls, model_constructor):
@@ -34,37 +43,19 @@ class CapacityGrowthFromSpilloversEnergy(GenericExpression):
             KnowledgeSpilloverRate
         ] != float("inf")
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        r"""Construct learning spillovers for storage energy capacity.
-
-        Summary:
-            Include depreciated additions at the same and other nodes.
-
-        Formulation:
-
-        .. math::
-
-            d_{h,n,y}\sum_{v<y}\left[\Delta E_{h,n,v}
-            +s_h\sum_{n'\ne n}\Delta E_{h,n',v}\right]
-            (1-\delta_h)^{\Delta y(y-1-v)}
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Storage energy growth supported by node spillovers.
-        """
-        model = model_constructor.optimization_model
-        addition = model.variables[CapacityAdditionEnergy]
+    @staticmethod
+    def define(m):
+        addition = m.var(CapacityAdditionEnergy)
+        # Read every component before the early return for a single year.
+        rate = storage_energy_diffusion_rate(m)
+        interval = m.param(IntervalBetweenYears)
+        depreciation = m.param(KnowledgeDepreciationRate)
+        spillover_rate = m.param(KnowledgeSpilloverRate)
         years = pd.MultiIndex.from_tuples(
             [
                 (year, previous)
                 for year, previous in itertools.product(
-                    model.sets[SetYears], model.sets[SetYears]
+                    m.sets[SetYears], m.sets[SetYears]
                 )
                 if previous < year
             ],
@@ -72,8 +63,6 @@ class CapacityGrowthFromSpilloversEnergy(GenericExpression):
         )
         if not len(years):
             return addition.where(xr.DataArray(False))
-        interval = model.parameters[IntervalBetweenYears]
-        depreciation = model.parameters[KnowledgeDepreciationRate]
         factors = pd.Series(
             {
                 (year, previous): (1 - depreciation)
@@ -89,7 +78,7 @@ class CapacityGrowthFromSpilloversEnergy(GenericExpression):
         factor_array = factors.to_xarray().broadcast_like(additions.lower).fillna(0)
         node_index = pd.Series(
             index=pd.MultiIndex.from_product(
-                [model.sets[SetNodes], model.sets[SetNodes]],
+                [m.sets[SetNodes], m.sets[SetNodes]],
                 names=["set_nodes", "set_nodes_other"],
             )
         ).to_xarray()
@@ -99,7 +88,5 @@ class CapacityGrowthFromSpilloversEnergy(GenericExpression):
             .sum("set_nodes_other")
         )
         spillovers = additions_at_nodes - additions
-        knowledge = additions + model.parameters[KnowledgeSpilloverRate] * spillovers
-        return storage_energy_diffusion_rate(model_constructor) * (
-            knowledge * factor_array
-        ).sum("set_years_prev")
+        knowledge = additions + spillover_rate * spillovers
+        return rate * (knowledge * factor_array).sum("set_years_prev")

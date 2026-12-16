@@ -15,47 +15,33 @@ from zen_garden.model.linear_expression import align_and_mask
 
 
 class InvestmentsBeyondHorizonEnergy(GenericExpression):
-    """Select storage energy investments that cannot finish in the horizon."""
+    """Storage energy investments that cannot be completed within the horizon."""
 
     name = "investments_beyond_horizon_energy"
+    symbol = r"\Delta E^{\mathrm{inv,beyond}}"
     unit_category = {"energy_quantity": 1}
     indices = (
         "set_storage_technologies",
         "set_nodes",
         "set_time_steps_construction",
     )
+    formulation = (
+        r"\sym[h,n,v]{capacity_investment_energy} \quad \text{if } "
+        r"v + \ell_h \notin \set{set_years}, \quad \text{with } "
+        r"\ell_h = \lceil \sym{construction_time} / \sym{interval_between_years} "
+        r"\rceil"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        r"""Construct storage energy investments beyond the horizon.
-
-        Summary:
-            Select storage energy investments completed after the final year.
-
-        Formulation:
-
-        .. math::
-
-            \{E^{investment}_{h,n,v}:v+\tau_h^{construction}\notin\mathcal Y\}
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Storage energy investments completed beyond the horizon.
-        """
-        model = model_constructor.optimization_model
-        investment = model.variables[CapacityInvestmentEnergy]
-        mapping = get_investment_time_mapping(model_constructor).rename_axis(
+    @staticmethod
+    def define(m):
+        investment = m.var(CapacityInvestmentEnergy)
+        mapping = get_investment_time_mapping(m).rename_axis(
             index={"set_technologies": "set_storage_technologies"}
         )
-        mapping = mapping.loc[model.sets[SetStorageTechnologies]]
+        mapping = mapping.loc[m.sets[SetStorageTechnologies]]
         current = mapping[
             mapping.index.get_level_values("set_time_steps_construction").isin(
-                model.sets[SetYears]
+                m.sets[SetYears]
             )
         ]
         current = current.to_xarray().broadcast_like(investment.mask).fillna(0)

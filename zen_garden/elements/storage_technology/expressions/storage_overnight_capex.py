@@ -12,48 +12,29 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class StorageOvernightCapex(GenericExpression):
-    """Multiply storage power additions by their specific CAPEX."""
+    """Investment cost of storage power-capacity additions."""
 
     name = "storage_overnight_capex"
+    symbol = r"I^{\mathrm{stor}}"
     unit_category = {"money": 1}
     indices = ("set_technologies", "set_location", "set_years")
+    formulation = (
+        r"\sym[h,p,y]{capex_specific_storage} \, \sym{capacity_addition} "
+        r"\quad \text{if } h \in \set{set_storage_technologies},\ "
+        r"p \in \set{set_nodes}"
+    )
 
     @classmethod
     def should_construct(cls, model_constructor):
         return bool(model_constructor.optimization_model.sets[SetStorageTechnologies])
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct the model component.
-
-        Summary:
-            Multiply storage power and energy additions by their specific CAPEX.
-
-        Formulation:
-
-        .. math::
-
-            k^{capex,storage}_{h,q,n,y}\\Delta K_{h,q,n,y}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        model = model_constructor.optimization_model
-        technologies = model.sets[SetStorageTechnologies]
-        nodes = model.sets[SetNodes]
-        addition = model.variables[CapacityAddition].sel(
-            set_technologies=technologies, set_location=nodes
+    @staticmethod
+    def define(m):
+        addition = m.var(CapacityAddition).sel(
+            set_technologies=m.sets[SetStorageTechnologies],
+            set_location=m.sets[SetNodes],
         )
-        specific = model.parameters[CapexSpecificStorage].rename(
+        specific = m.param(CapexSpecificStorage).rename(
             set_storage_technologies="set_technologies", set_nodes="set_location"
         )
         return specific * addition

@@ -23,71 +23,53 @@ from zen_garden.model.linear_expression import transpose_linear_expression
 
 
 class AnnualizedCapexFromNewInvestmentsEnergy(GenericExpression):
-    """Annualize active storage energy-capacity investment vintages."""
+    """Annualized CAPEX of storage energy investments still in depreciation."""
 
     name = "annualized_capex_from_new_investments_energy"
+    symbol = r"C^{\mathrm{cap,inv,E}}"
     unit_category = {"money": 1}
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     dependencies = (CostCapexOvernightEnergy,)
+    formulation = (
+        r"\sum_{\tilde{y} = \max(y_0,\, y - \lfloor \sym{depreciation_time} / "
+        r"\sym{interval_between_years} \rfloor + 1)}^{y} \alpha_h \, "
+        r"\sym[h,n,\tilde{y}]{cost_capex_overnight_energy} "
+        r"\quad \text{with } \alpha_h = "
+        r"\frac{\sym{discount_rate} "
+        r"(1 + \sym{discount_rate})^{\sym{depreciation_time}}}"
+        r"{(1 +\sym{discount_rate})^{\sym{depreciation_time}} - 1} "
+        r"\text{ if } \sym{discount_rate} \ne 0, \text{ else } "
+        r"\alpha_h = 1 / \sym{depreciation_time}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        r"""Construct annualized modeled storage energy CAPEX.
-
-        Summary:
-            Annualize active storage energy-capacity investment vintages.
-
-        Formulation:
-
-        .. math::
-
-            \sum_{v\in\mathcal V^{depr}_{h,y}}
-            a(r,d_h)C^{capex,overnight,E}_{h,n,v}
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Annualized modeled storage energy-capacity CAPEX.
-        """
-        model = model_constructor.optimization_model
-        yearly_capex = model.variables[CapacityEnergy]
-        discount_rate = model.parameters[DiscountRate]
-        depreciation_time = model.parameters[DepreciationTime]
+    @staticmethod
+    def define(m):
+        # y_0 is the first modeled year.
+        template = m.template(CapacityEnergy)
+        discount_rate = m.param(DiscountRate)
+        depreciation_time = m.param(DepreciationTime, restrict=True)
         annuity = (
             ((1 + discount_rate) ** depreciation_time * discount_rate)
             / ((1 + discount_rate) ** depreciation_time - 1)
             if discount_rate != 0
             else 1 / depreciation_time
         )
-        storage_technologies = model.sets[SetStorageTechnologies]
-        annuity = annuity.sel(set_technologies=storage_technologies).rename(
-            set_technologies="set_storage_technologies"
-        )
         vintages = pd.MultiIndex.from_tuples(
             [
                 (technology, year, vintage)
                 for technology, year in itertools.product(
-                    storage_technologies, model.sets[SetYears]
+                    m.sets[SetStorageTechnologies], m.sets[SetYears]
                 )
                 for vintage in get_active_vintage_years(
-                    model_constructor,
-                    technology,
-                    year,
-                    use_depreciation_time=True,
+                    m, technology, year, use_depreciation_time=True
                 )
             ],
             names=["set_storage_technologies", "set_years", "set_years_prev"],
         )
         active = pd.Series(1, index=vintages).to_xarray()
-        active = active.broadcast_like(yearly_capex.lower).fillna(0)
-        active = active.transpose(*yearly_capex.dims, "set_years_prev")
-        capex = model.expressions[CostCapexOvernightEnergy].rename(
-            {"set_years": "set_years_prev"}
-        )
+        active = active.broadcast_like(template).fillna(0)
+        active = active.transpose(*template.dims, "set_years_prev")
+        capex = m.expr(CostCapexOvernightEnergy).rename({"set_years": "set_years_prev"})
         capex = transpose_linear_expression(
             1 * capex.broadcast_like(active), active.dims
         )

@@ -12,18 +12,13 @@ class CapacityPreviousEnergy(GenericExpression):
     """Storage energy capacity before current-year additions."""
 
     name = "capacity_previous_energy"
-    doc = r"""Storage energy capacity before current-year additions.
-
-    .. math::
-
-        E_{h,n,y}-\Delta E_{h,n,y}
-    """
+    symbol = r"E^{\mathrm{prev}}"
     unit_category = {"energy_quantity": 1}
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     masks = (EnergyCapacityAvailableMask,)
     mask_default_value = 0.0
+    formulation = r"\sym{capacity_energy} - \sym{capacity_addition_energy}"
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        model = model_constructor.optimization_model
-        return model.variables[CapacityEnergy] - model.variables[CapacityAdditionEnergy]
+    @staticmethod
+    def define(m):
+        return m.var(CapacityEnergy) - m.var(CapacityAdditionEnergy)

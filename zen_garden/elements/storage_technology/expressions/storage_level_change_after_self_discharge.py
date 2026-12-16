@@ -14,9 +14,10 @@ from zen_garden.model.component_types.expression import GenericExpression
 
 
 class StorageLevelChangeAfterSelfDischarge(GenericExpression):
-    """Compare storage level with the decayed predecessor level."""
+    """Change of the storage level against the self-discharged predecessor level."""
 
     name = "storage_level_change_after_self_discharge"
+    symbol = r"\Delta S^{\mathrm{level,self}}"
     unit_category = {"energy_quantity": 1}
     indices = (
         "set_storage_technologies",
@@ -24,39 +25,22 @@ class StorageLevelChangeAfterSelfDischarge(GenericExpression):
         "set_years",
         "set_representative_hours_storage",
     )
+    formulation = (
+        r"\sym{storage_level} - (1 - \sym{self_discharge})"
+        r"^{\sym{duration_representative_hours_storage}} \, "
+        r"\sym[h,n,y',\tilde{r}']{storage_level} \quad \text{if } "
+        r"(y, \tilde{r}) \text{ is coupled to its predecessor } (y', \tilde{r}'), "
+        r"\text{ else } 0"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct compare storage level with the decayed predecessor level.
-
-        Summary:
-            Compare storage level with the decayed predecessor level.
-
-        Formulation:
-
-        .. math::
-
-            L_{h,n,y,r}(1-\\lambda^{self}_{h,n,y})^{\\tau_r}-L_{h,n,y,\\pi(r)}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
+    @staticmethod
+    def define(m):
         previous_year, previous_hour, coupling_mask = (
-            get_previous_storage_time_step_arrays(model_constructor)
+            get_previous_storage_time_step_arrays(m)
         )
-        self_discharge = optimization_model.parameters[SelfDischarge]
-        duration = optimization_model.parameters[DurationRepresentativeHoursStorage]
-        storage_level = optimization_model.variables[StorageLevel]
+        self_discharge = m.param(SelfDischarge)
+        duration = m.param(DurationRepresentativeHoursStorage)
+        storage_level = m.var(StorageLevel)
         previous_level = storage_level.sel(
             set_years=previous_year,
             set_representative_hours_storage=previous_hour,
