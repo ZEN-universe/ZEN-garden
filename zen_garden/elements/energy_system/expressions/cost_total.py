@@ -19,12 +19,6 @@ class CostTotal(GenericExpression):
     symbol = r"C^{\mathrm{ann}}"
     unit_category = {"money": 1}
     indices = (SetYears,)
-    dependencies = (
-        CostCapexYearlyTotal,
-        CostOpexYearlyTotal,
-        CostCarrierTotal,
-        CostCarbonEmissionsTotal,
-    )
     formulation = (
         r"\sym{cost_capex_yearly_total} + \sym{cost_opex_yearly_total}"
         r" + \sym{cost_carrier_total} + \sym{cost_carbon_emissions_total}"

@@ -34,7 +34,6 @@ class CapacityGrowthFromUnboundedMarket(GenericExpression):
     symbol = r"K^{\mathrm{diff,free}}"
     unit_category = {"energy_quantity": 1, "time": -1}
     indices = (SetTechnologies, SetLocation, SetYears)
-    dependencies = (CapacityPrevious,)
     formulation = (
         r"\sum_{h' \ne h:\ c^{\mathrm{ref}}_{h'} = c^{\mathrm{ref}}_{h}} "
         r"\sym{market_share_unbounded} \, \sym[h',p,y]{capacity_previous}"

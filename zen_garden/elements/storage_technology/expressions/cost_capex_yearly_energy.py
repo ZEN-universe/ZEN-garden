@@ -20,10 +20,6 @@ class CostCapexYearlyEnergy(GenericExpression):
     symbol = r"C^{\mathrm{cap,E}}"
     unit_category = {"money": 1}
     indices = (SetStorageTechnologies, SetNodes, SetYears)
-    dependencies = (
-        AnnualizedCapexFromNewInvestmentsEnergy,
-        AnnualizedCapexFromExistingCapacityEnergy,
-    )
     masks = (EnergyCapexActiveMask,)
     mask_default_value = 0.0
     formulation = (

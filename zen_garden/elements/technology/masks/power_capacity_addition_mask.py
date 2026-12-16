@@ -16,7 +16,6 @@ class PowerCapacityAdditionMask(GenericMask):
 
     name = "power_capacity_addition"
     indices = (SetTechnologies, SetLocation, SetYears)
-    dependencies = (CapacityAdditionEligibleMask,)
 
     @classmethod
     def get_mask(cls, m):

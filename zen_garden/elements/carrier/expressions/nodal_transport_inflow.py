@@ -36,7 +36,6 @@ class NodalTransportInflow(GenericExpression):
         SetYears,
         SetRepresentativeHours,
     )
-    dependencies = (FlowTransportLoss,)
     formulation = (
         r"\sum_{\idx{set_transport_technologies} \in"
         r" \set{set_transport_technologies}:\,"

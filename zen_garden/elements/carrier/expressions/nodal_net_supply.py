@@ -43,14 +43,6 @@ class NodalNetSupply(GenericExpression):
         SetYears,
         SetRepresentativeHours,
     )
-    dependencies = (
-        NodalConversionConsumption,
-        NodalConversionProduction,
-        NodalTransportInflow,
-        NodalTransportOutflow,
-        NodalStorageCharging,
-        NodalStorageDischarging,
-    )
     formulation = (
         r"\sym{nodal_conversion_production} - \sym{nodal_conversion_consumption}"
         r" + \sym{nodal_transport_inflow} - \sym{nodal_transport_outflow}"

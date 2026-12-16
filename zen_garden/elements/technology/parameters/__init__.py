@@ -42,8 +42,8 @@ TECHNOLOGY_PARAMETERS: list[type[GenericParameter]] = [
     MinLoad,
     MaxLoad,
     CarbonIntensityTechnology,
-    # Derived from the parameters above; the build pass is topologically sorted
-    # by ``GenericParameter.dependencies``, so list position is not load-bearing.
+    # Derived from the parameters above; m.param builds what they read first,
+    # so list position is not load-bearing.
     ExistingCapacities,
     ExistingCapex,
 ]

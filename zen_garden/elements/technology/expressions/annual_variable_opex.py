@@ -21,7 +21,6 @@ class AnnualVariableOpex(GenericExpression):
     symbol = r"C^{\mathrm{op,var,yr}}"
     unit_category = {"money": 1}
     indices = (SetTechnologies, SetLocation, SetYears)
-    dependencies = (CostOpexVariable,)
     formulation = (
         r"\sum_{\idx{set_representative_hours}} \sym{weight_representative_hours}"
         r" \, \sym{cost_opex_variable}"

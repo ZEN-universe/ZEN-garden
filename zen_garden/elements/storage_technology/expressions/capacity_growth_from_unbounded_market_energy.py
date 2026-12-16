@@ -24,7 +24,6 @@ class CapacityGrowthFromUnboundedMarketEnergy(GenericExpression):
     symbol = r"E^{\mathrm{diff,free}}"
     unit_category = {"energy_quantity": 1}
     indices = (SetStorageTechnologies, SetNodes, SetYears)
-    dependencies = (CapacityPreviousEnergy,)
     formulation = (
         r"\sum_{h' \in \set{set_storage_technologies} \setminus \{h\},\ "
         r"c_{h'} = c_h} \sym{market_share_unbounded} \, "

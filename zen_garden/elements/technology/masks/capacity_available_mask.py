@@ -19,7 +19,6 @@ class CapacityAvailableMask(GenericMask):
 
     name = "capacity_available"
     indices = (SetTechnologies, SetLocation, SetYears)
-    dependencies = (ExistingCapacityMask, PotentialNewCapacityMask)
 
     @classmethod
     def get_mask(cls, m):

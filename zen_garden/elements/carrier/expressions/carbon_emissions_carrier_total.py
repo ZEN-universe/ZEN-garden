@@ -12,7 +12,6 @@ class CarbonEmissionsCarrierTotal(GenericExpression):
     symbol = r"M^{\mathrm{carrier,tot}}"
     unit_category = {"emissions": 1}
     indices = (SetYears,)
-    dependencies = (AnnualImportExportEmissions,)
     formulation = r"\sym{annual_import_export_emissions}"
 
     @staticmethod

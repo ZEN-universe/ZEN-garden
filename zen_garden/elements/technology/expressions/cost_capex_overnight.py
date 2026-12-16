@@ -24,11 +24,6 @@ class CostCapexOvernight(GenericExpression):
     symbol = r"I"
     unit_category = {"money": 1}
     indices = (SetTechnologies, SetLocation, SetYears)
-    dependencies = (
-        ConversionOvernightCapex,
-        StorageOvernightCapex,
-        TransportOvernightCapex,
-    )
     masks = (CapacityAdditionEligibleMask,)
     mask_default_value = 0.0
     formulation = (

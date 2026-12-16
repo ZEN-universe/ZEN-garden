@@ -16,7 +16,6 @@ class AnnualCarrierCost(GenericExpression):
     symbol = r"C^{\mathrm{carrier,yr}}"
     unit_category = {"money": 1}
     indices = (SetYears,)
-    dependencies = (CostCarrier, CostShedDemand)
     formulation = (
         r"\sum_{\idx{set_carriers} \in \set{set_carriers}}"
         r" \sum_{\idx{set_nodes} \in \set{set_nodes}}"

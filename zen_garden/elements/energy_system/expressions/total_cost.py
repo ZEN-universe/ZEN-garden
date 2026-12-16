@@ -11,7 +11,6 @@ class TotalCost(GenericExpression):
     symbol = r"C^{\mathrm{tot}}"
     unit_category = {"money": 1}
     indices = ()
-    dependencies = (NetPresentCost,)
     formulation = r"\sum_{\idx{set_years} \in \set{set_years}} \sym{net_present_cost}"
 
     @staticmethod

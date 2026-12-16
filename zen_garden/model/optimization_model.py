@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from linopy import Model as LinopyModel
 
+from zen_garden.model.lazy_build import LazyBuilder
 from zen_garden.model.registries.constraint import ConstraintRegistry
 from zen_garden.model.registries.expression import (
     ExpressionKey,
@@ -45,6 +46,8 @@ class OptimizationModel:
         # Store the offset so reported objective values retain the complete value.
         self.objective_constant = 0.0
         self.constraints = ConstraintRegistry(lp_model=self.lp_model)
+        # Builds parameters, masks and expressions when first read (lazy_build).
+        self.builder = LazyBuilder()
 
     @property
     def config(self):

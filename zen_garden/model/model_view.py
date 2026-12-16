@@ -14,7 +14,9 @@ A component writes its formulation in a static ``define`` hook::
 
 * ``m.var(X)``, ``m.param(X)``, ``m.expr(X)``, ``m.mask(X)`` return the built
   component ``X`` (a class or its name) and explain clearly why a component
-  is not available.
+  is not available. A parameter, expression or mask that has not been built
+  yet is built on this first read (:mod:`zen_garden.model.lazy_build`), so
+  components need not list what they read.
 * ``restrict=True`` restricts the result to the caller's ``indices``: a
   dimension ``d`` of ``X`` for which the caller has a subset ``c`` of ``d`` is
   selected to the members of ``c`` and renamed to ``c``.
@@ -35,6 +37,7 @@ fake view without building a model.
 
 from __future__ import annotations
 
+import functools
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
@@ -123,8 +126,9 @@ class ModelView:
         return self._restrict(value) if restrict else value
 
     def param(self, parameter: Any, *, restrict: bool = False) -> xr.DataArray:
-        """Return the values of a parameter."""
+        """Return the values of a parameter, building it first if needed."""
         name = _name(parameter)
+        self._model.builder.require("parameter", name)
         try:
             value = self._model.parameters[parameter]
         except (AttributeError, KeyError) as error:
@@ -140,6 +144,8 @@ class ModelView:
     ) -> Any:
         """Return an expression, or ``default`` if it was skipped.
 
+        An expression that has not been built yet is built now.
+
         Args:
             expression: Expression class or name.
             restrict: Restrict the result to the caller's indices.
@@ -149,11 +155,13 @@ class ModelView:
 
         Raises:
             KeyError: If the expression was skipped and no default is given,
-                or if it has not been built yet.
+                or if no element type declares it.
+            ValueError: If expressions read each other in a cycle.
         """
         registry = self._model.expressions
         name = _name(expression)
         self._record(expression)
+        self._model.builder.require("expression", name)
         if expression in registry:
             value = registry[expression]
             return self._restrict(value) if restrict else value
@@ -166,13 +174,22 @@ class ModelView:
                 "missing expression counts as zero."
             )
         raise KeyError(
-            f"{self._caller}: expression {name!r} has not been built yet. "
-            "Declare it on an element type and list it in the dependencies of "
-            "the expression that reads it."
+            f"{self._caller}: expression {name!r} is not registered. Is it "
+            "declared in the expressions of an element type?"
         )
 
     def mask(self, mask: Any) -> xr.DataArray:
-        """Return a built mask."""
+        """Return a mask, building it first if needed.
+
+        A mask class that no component lists in its ``masks`` (for example
+        one that only other masks read) is built with the caller's element
+        type as build context.
+        """
+        build = None
+        if isinstance(mask, type):
+            masks, owner = self._model.masks, self.model_constructor
+            build = functools.partial(masks.add, mask, owner)
+        self._model.builder.require("mask", _name(mask), build)
         return self._model.masks[mask]
 
     def template(self, variable: Any) -> xr.DataArray:

@@ -34,7 +34,6 @@ class TechnologyActivity(GenericExpression):
         SetYears,
         SetRepresentativeHours,
     )
-    dependencies = (ConversionReferenceFlow, StorageThroughput)
     formulation = (
         r"\sym[h,p,y,r]{conversion_reference_flow} \text{ if } "
         r"h \in \set{set_conversion_technologies},\quad "

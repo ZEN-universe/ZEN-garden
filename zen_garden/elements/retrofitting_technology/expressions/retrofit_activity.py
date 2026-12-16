@@ -35,7 +35,6 @@ class RetrofitActivity(GenericExpression):
         SetYears,
         SetRepresentativeHours,
     )
-    dependencies = (ConversionReferenceFlow,)
 
     formulation = (
         r"\sym[b,n,y,r]{conversion_reference_flow}"

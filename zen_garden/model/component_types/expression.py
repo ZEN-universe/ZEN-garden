@@ -1,6 +1,6 @@
 """Generic linear-expression class for OptimizationModel."""
 
-from typing import TYPE_CHECKING, ClassVar, final
+from typing import TYPE_CHECKING, final
 
 import xarray as xr
 from linopy.expressions import LinearExpression
@@ -44,12 +44,12 @@ class GenericExpression(
     constraints, by ``define(m)``, a ``@staticmethod`` that receives the model
     view (see :mod:`zen_garden.model.model_view`). :meth:`build` registers it
     on the optimization model via ``optimization_model.add_expression``; other
-    components read it with ``m.expr(...)``. Concrete expressions declare their
-    public indices (excluding Linopy's internal ``_term`` dimension), their
-    ``symbol`` and named dependencies as immutable class metadata.
+    components read it with ``m.expr(...)``, which builds it on first use, so
+    expressions may be declared in any order. Concrete expressions declare
+    their public indices (excluding Linopy's internal ``_term`` dimension) and
+    their ``symbol`` as immutable class metadata.
     """
 
-    dependencies: ClassVar[tuple[type["GenericExpression"], ...]] = ()
     _abstract_component = True
 
     @classmethod

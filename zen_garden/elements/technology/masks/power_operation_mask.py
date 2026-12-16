@@ -24,7 +24,6 @@ class PowerOperationMask(GenericMask):
         SetYears,
         SetRepresentativeHours,
     )
-    dependencies = (CapacityAvailableMask,)
 
     @classmethod
     def get_mask(cls, m):

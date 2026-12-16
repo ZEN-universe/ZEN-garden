@@ -12,7 +12,6 @@ class NetPresentCost(GenericExpression):
     symbol = r"C^{\mathrm{NPC}}"
     unit_category = {"money": 1}
     indices = (SetYears,)
-    dependencies = (DiscountedAnnualSystemCost,)
     formulation = r"\sym{discounted_annual_system_cost}"
 
     @staticmethod

@@ -87,6 +87,7 @@ class ModelConstructionService:
             if constructor.has_elements()
         ]
 
+        self.optimization_model.builder.reset()
         self._construct_sets()
         self._construct_params()
         self._construct_masks()
@@ -136,12 +137,15 @@ class ModelConstructionService:
                 declarations[declaration] = model_constructor
         return declarations
 
+    # Parameters, masks and expressions are declared to the model's
+    # LazyBuilder and then built in declared order. One that another component
+    # reads through the model view (m.param, m.mask, m.expr) is built on that
+    # first read instead, so the order of the component lists does not matter.
+
     @measure_run_time
     def _construct_params(self):
-        for parameter, owner in self._ordered_components(
-            "parameters", GenericParameter
-        ):
-            parameter.build(owner)
+        parameters = self._collect_components("parameters", GenericParameter)
+        self._build_lazily("parameter", self._builds(parameters))
 
     @measure_run_time
     def _construct_masks(self):
@@ -157,35 +161,65 @@ class ModelConstructionService:
                     continue
                 for mask in component.masks:
                     mask_owners.setdefault(mask, model_constructor)
-        self.optimization_model.masks.build_all(mask_owners)
+        masks = self.optimization_model.masks
+        masks.reset()
+        self._build_lazily(
+            "mask",
+            [
+                (mask.name, functools.partial(masks.add, mask, owner))
+                for mask, owner in mask_owners.items()
+            ],
+        )
 
     @measure_run_time
     def _construct_vars(self):
-        for variable, owner in self._ordered_components("variables", GenericVariable):
+        for variable, owner in self._collect_components("variables", GenericVariable):
             variable.build(owner)
 
     @measure_run_time
     def _construct_expressions(self):
-        for expression, owner in self._ordered_components(
-            "expressions", GenericExpression
-        ):
-            expression.build(owner)
+        expressions = self._collect_components("expressions", GenericExpression)
+        self._build_lazily("expression", self._builds(expressions))
 
     @measure_run_time
     def _construct_constraints(self):
-        for constraint, owner in self._ordered_components(
+        for constraint, owner in self._collect_components(
             "constraints", GenericConstraint
         ):
             constraint.build(owner)
 
-    def _ordered_components(
+    def _build_lazily(
+        self, kind: str, builds: list[tuple[str, Callable[[], object]]]
+    ) -> None:
+        """Declare ``(name, build)`` pairs to the lazy builder and build them all."""
+        builder = self.optimization_model.builder
+        for name, build in builds:
+            builder.declare(kind, name, build)
+        builder.require_all(kind)
+
+    @staticmethod
+    def _builds(
+        components: list[tuple[type[ComponentSpec], ModelConstructor]],
+    ) -> list[tuple[str, Callable[[], object]]]:
+        """Return ``(name, build)`` pairs that build each component in its owner."""
+        return [
+            (component.name, functools.partial(component.build, owner))
+            for component, owner in components
+        ]
+
+    def _collect_components(
         self,
         collection: ComponentCollection,
         component_type: type[ComponentSpec],
     ) -> list[tuple[type[ComponentSpec], ModelConstructor]]:
-        """Collect one component kind and return it in global dependency order."""
+        """Collect one component kind with its owners, in declared order.
+
+        Raises:
+            TypeError: If a component is not of ``component_type``.
+            ValueError: If two components share a name.
+        """
         owners: dict[str, ModelConstructor] = {}
-        components: list[type[ComponentSpec]] = []
+        components: list[tuple[type[ComponentSpec], ModelConstructor]] = []
         for model_constructor in self._model_constructors:
             for component in getattr(model_constructor, collection):
                 if not issubclass(component, component_type):
@@ -199,10 +233,8 @@ class ModelConstructionService:
                         f"{component.name!r}"
                     )
                 owners[component.name] = model_constructor
-                components.append(component)
-
-        ordered = component_type.construction_order(components)
-        return [(component, owners[component.name]) for component in ordered]
+                components.append((component, model_constructor))
+        return components
 
     def _construct_objective(self):
         """Select the optimization objective from a registered expression.

@@ -18,7 +18,6 @@ class CostOpexYearly(GenericExpression):
     symbol = r"C^{\mathrm{op}}"
     unit_category = {"money": 1}
     indices = (SetTechnologies, SetLocation, SetYears)
-    dependencies = (AnnualVariableOpex, AnnualFixedOpex)
     masks = (CapacityAnyTypeMask,)
     mask_default_value = 0.0
     formulation = r"\sym{annual_variable_opex} + \sym{annual_fixed_opex}"

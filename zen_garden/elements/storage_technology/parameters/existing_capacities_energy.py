@@ -5,8 +5,6 @@ from zen_garden.elements.storage_technology.parameters.capacity_existing_energy 
 from zen_garden.elements.technology.parameters._existing_quantity import (
     compute_existing_quantity,
 )
-from zen_garden.elements.technology.parameters.lifetime import Lifetime
-from zen_garden.elements.technology.parameters.lifetime_existing import LifetimeExisting
 from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.parameter import DerivedParameter
 
@@ -19,7 +17,6 @@ class ExistingCapacitiesEnergy(DerivedParameter):
     indices = (SetStorageTechnologies, SetNodes, SetYears)
     doc = "Existing storage energy capacity remaining in each modeled year."
     unit_category = {"energy_quantity": 1}
-    dependencies = (CapacityExistingEnergy, LifetimeExisting, Lifetime)
 
     @staticmethod
     def compute(m):

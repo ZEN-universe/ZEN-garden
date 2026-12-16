@@ -1,4 +1,4 @@
-"""Registry for dependency-ordered structural model masks."""
+"""Registry for structural model masks."""
 
 from __future__ import annotations
 
@@ -31,51 +31,29 @@ class MaskRegistry:
         self._masks: dict[str, xr.DataArray] = {}
         self._types: dict[str, type[GenericMask]] = {}
 
-    def build_all(
-        self,
-        mask_owners: dict[type[GenericMask], "ModelConstructor"],
-    ) -> None:
-        """Build requested masks and their dependencies in topological order."""
+    def reset(self) -> None:
+        """Forget all masks (new model construction)."""
         self._masks.clear()
         self._types.clear()
-        owners = dict(mask_owners)
 
-        def include_dependencies(
-            mask_type: type[GenericMask], owner: "ModelConstructor"
-        ) -> None:
-            existing = self._types.get(mask_type.name)
-            if existing is not None and existing is not mask_type:
-                raise ValueError(
-                    f"Multiple mask classes define {mask_type.name!r}: "
-                    f"{existing.__name__} and {mask_type.__name__}"
-                )
-            self._types[mask_type.name] = mask_type
-            owners.setdefault(mask_type, owner)
-            for dependency in mask_type.dependencies:
-                include_dependencies(dependency, owner)
+    def add(self, mask_type: type[GenericMask], owner: "ModelConstructor") -> None:
+        """Build ``mask_type`` with the build context ``owner`` and store it.
 
-        for mask_type, owner in list(owners.items()):
-            include_dependencies(mask_type, owner)
+        The construction service calls this through the model's
+        :class:`~zen_garden.model.lazy_build.LazyBuilder`, so a mask that
+        another mask reads with ``m.mask(X)`` is built first.
 
-        remaining = set(owners)
-        completed: set[type[GenericMask]] = set()
-        while remaining:
-            ready = sorted(
-                (
-                    mask_type
-                    for mask_type in remaining
-                    if set(mask_type.dependencies).issubset(completed)
-                ),
-                key=lambda mask_type: mask_type.name,
+        Raises:
+            ValueError: If a different mask class with the same name was added.
+        """
+        existing = self._types.get(mask_type.name)
+        if existing is not None and existing is not mask_type:
+            raise ValueError(
+                f"Multiple mask classes define {mask_type.name!r}: "
+                f"{existing.__name__} and {mask_type.__name__}"
             )
-            if not ready:
-                cycle = ", ".join(sorted(mask_type.name for mask_type in remaining))
-                raise ValueError(f"Cyclic mask dependencies: {cycle}")
-            for mask_type in ready:
-                mask = mask_type.build(owners[mask_type])
-                self._masks[mask_type.name] = mask
-                completed.add(mask_type)
-                remaining.remove(mask_type)
+        self._types[mask_type.name] = mask_type
+        self._masks[mask_type.name] = mask_type.build(owner)
 
     def __getitem__(self, mask: str | type[GenericMask]) -> xr.DataArray:
         """Return a previously constructed canonical mask."""

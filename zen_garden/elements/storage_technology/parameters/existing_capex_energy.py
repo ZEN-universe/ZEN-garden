@@ -5,8 +5,6 @@ from zen_garden.elements.storage_technology.parameters.capex_capacity_existing_e
 from zen_garden.elements.technology.parameters._existing_quantity import (
     compute_existing_quantity,
 )
-from zen_garden.elements.technology.parameters.lifetime import Lifetime
-from zen_garden.elements.technology.parameters.lifetime_existing import LifetimeExisting
 from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component_types.parameter import DerivedParameter
 
@@ -19,7 +17,6 @@ class ExistingCapexEnergy(DerivedParameter):
     indices = (SetStorageTechnologies, SetNodes, SetYears)
     doc = "Outstanding CAPEX of existing storage energy capacity by year."
     unit_category = {"money": 1}
-    dependencies = (CapexCapacityExistingEnergy, LifetimeExisting, Lifetime)
 
     @staticmethod
     def compute(m):

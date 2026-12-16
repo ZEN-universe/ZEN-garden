@@ -17,7 +17,6 @@ class EnergyPotentialNewCapacityMask(GenericMask):
 
     name = "energy_potential_new_capacity"
     indices = (SetTechnologies, SetLocation, SetYears)
-    dependencies = (EnergyCapacityAdditionEligibleMask,)
 
     @classmethod
     def get_mask(cls, m):

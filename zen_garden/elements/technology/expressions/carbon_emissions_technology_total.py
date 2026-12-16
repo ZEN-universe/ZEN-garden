@@ -12,7 +12,6 @@ class CarbonEmissionsTechnologyTotal(GenericExpression):
     symbol = r"M^{\mathrm{tech,tot}}"
     unit_category = {"emissions": 1}
     indices = (SetYears,)
-    dependencies = (AnnualTechnologyEmissions,)
     formulation = r"\sym{annual_technology_emissions}"
 
     @staticmethod

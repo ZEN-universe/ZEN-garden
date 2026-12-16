@@ -16,6 +16,7 @@ from zen_garden.model.component_types.parameter import (
     GenericParameter,
     InputParameter,
 )
+from zen_garden.model.lazy_build import LazyBuilder
 
 
 def _body(**attributes):
@@ -58,7 +59,7 @@ def test_derived_parameters_compute_from_the_model_view():
     )
     constructor = SimpleNamespace(
         config=SimpleNamespace(system=SimpleNamespace(interval=5)),
-        optimization_model=SimpleNamespace(),
+        optimization_model=SimpleNamespace(builder=LazyBuilder()),
     )
 
     data = derived._parameter_data(constructor)

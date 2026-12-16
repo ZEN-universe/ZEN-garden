@@ -21,7 +21,6 @@ class DiscountedAnnualSystemCost(GenericExpression):
     symbol = r"C^{\mathrm{ann,disc}}"
     unit_category = {"money": 1}
     indices = (SetYears,)
-    dependencies = (CostTotal,)
     formulation = (
         r"\sym{cost_total} \sum_{i=0}^{d_{y}-1} \left(1 + \sym{discount_rate}\right)"
         r"^{-\left(\sym{interval_between_years} \, (\idx{set_years} - y_{0})"

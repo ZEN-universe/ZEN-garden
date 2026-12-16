@@ -17,7 +17,6 @@ class AnnualTechnologyEmissions(GenericExpression):
     symbol = r"M^{\mathrm{tech,yr}}"
     unit_category = {"emissions": 1}
     indices = (SetYears,)
-    dependencies = (CarbonEmissionsTechnology,)
     formulation = (
         r"\sum_{\idx{set_technologies},\idx{set_location},"
         r"\idx{set_representative_hours}} \sym{weight_representative_hours} \, "

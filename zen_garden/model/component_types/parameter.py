@@ -67,10 +67,8 @@ class GenericParameter(
     A concrete parameter derives from one of the two. :meth:`build` runs during
     model construction -- once per rolling-horizon step -- and registers the
     value returned by :meth:`_parameter_data` on the optimization model.
-    ``dependencies`` lists the parameters that must be registered first.
     """
 
-    dependencies: ClassVar[tuple[type["GenericParameter"], ...]] = ()
     _abstract_component = True
 
     def __init_subclass__(cls, **kwargs):
@@ -138,8 +136,12 @@ class InputParameter(GenericParameter):
     the representative hours. ``input_name`` and ``input_indices`` override
     the name and the indices used in the input files; ``default_value`` and
     ``default_unit`` apply when an input file omits the parameter.
+    ``dependencies`` lists the input parameters whose values
+    :meth:`get_input_data` reads from the element, so they are loaded first.
     """
 
+    dependencies: ClassVar[tuple[type["InputParameter"], ...]] = ()
+    _accepts_dependencies = True
     time_series: ClassVar[bool] = False
     set_time_steps: ClassVar[str | None] = None
     input_name: ClassVar[str | None] = None
@@ -160,6 +162,13 @@ class InputParameter(GenericParameter):
         if (cls.default_value is None) != (cls.default_unit is None):
             raise TypeError(
                 f"{cls.__name__}.default_value and default_unit must be set together"
+            )
+        if not all(
+            isinstance(dependency, type) and issubclass(dependency, InputParameter)
+            for dependency in cls.dependencies
+        ):
+            raise TypeError(
+                f"{cls.__name__}.dependencies must contain InputParameter classes"
             )
 
     @classmethod
@@ -322,9 +331,9 @@ class DerivedParameter(GenericParameter):
     ``compute(m)`` is a ``@staticmethod`` that receives the model view ``m``
     (:mod:`zen_garden.model.model_view`) and returns the value: an
     ``xarray.DataArray`` over ``indices`` or a number for a scalar parameter.
-    It reads configuration (``m.config``) and parameters registered before
-    (``m.param``, listed in ``dependencies``). A derived parameter has no
-    input data.
+    It reads configuration (``m.config``) and other parameters (``m.param``,
+    which builds a parameter on first use). A derived parameter has no input
+    data.
     """
 
     _abstract_component = True

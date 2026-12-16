@@ -12,7 +12,6 @@ class CostCarbonEmissionsTotal(GenericExpression):
     symbol = r"C^{\mathrm{CO_2,tot}}"
     unit_category = {"money": 1}
     indices = (SetYears,)
-    dependencies = (AnnualCarbonCost,)
     formulation = r"\sym{annual_carbon_cost}"
 
     @staticmethod

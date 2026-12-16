@@ -43,7 +43,6 @@ class CarbonEmissionsTechnology(GenericExpression):
         SetYears,
         SetRepresentativeHours,
     )
-    dependencies = (ConversionReferenceFlow, StorageThroughput)
     masks = (PowerOperationMask,)
     mask_default_value = 0.0
     formulation = (

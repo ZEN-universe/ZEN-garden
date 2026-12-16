@@ -23,15 +23,22 @@ a class attribute (``own_sets``, ``own_parameters``, ``variables``,
 that reads these lists off the element class and builds whatever they
 declare; you never subclass the constructor itself.
 
-All component classes share ``name``, ``doc``, and an optional immutable
-``dependencies`` tuple. ``doc`` is one sentence; if a class does not set it,
-the class docstring is used. Dependencies contain component classes rather than
-strings, making them easy to navigate in an editor. The framework orders
-components topologically and rejects duplicate names, missing dependencies, and
-cycles. The public ``build`` method is final: model code provides the focused
+All component classes share ``name`` and ``doc``. ``doc`` is one sentence; if
+a class does not set it, the class docstring is used. The public ``build``
+method is final: model code provides the focused
 hook of each component type (``get_data``, ``get_input_data``, ``compute``,
 ``get_bounds``, ``get_mask``, ``define``) instead of overriding registration
 logic.
+
+Components do not list what they read. Sets, parameters, masks, variables,
+expressions and constraints are built in that order, and within parameters,
+masks and expressions a component that another one reads through the model
+view (``m.param``, ``m.mask``, ``m.expr``) is built on that first read. The
+order of the component lists therefore does not matter, and a cycle (two
+expressions that read each other) fails with an error naming it, e.g.
+``Cyclic expression reads: a -> b -> a``. Only sets and input parameters may
+declare ``dependencies`` (see below), because they are built or loaded without
+the model view.
 
 The declarations are validated when a class is defined (a wrong declaration
 fails at import time with a message naming the class), and
@@ -177,8 +184,10 @@ and declare:
   means the parameter is in energy-quantity units (e.g., MWh, m^3, kg). What is
   predefined is how the unit dimensionalities build the parameter unit, not the
   concrete unit itself, which comes from the input data.
-- ``dependencies``: an optional tuple of other ``GenericParameter`` classes that
-  must be registered first.
+- ``dependencies`` (input parameters only): an optional tuple of other
+  ``InputParameter`` classes whose values ``get_input_data`` reads from the
+  element, so that they are loaded first (e.g. ``DepreciationTime`` defaults to
+  the ``Lifetime``).
 - ``default_value`` and ``default_unit`` (input parameters only): optional
   metadata used together when an input may be omitted. ``default_unit`` names
   a parameter whose unit is reused.
@@ -252,8 +261,8 @@ A parameter computed from the configuration or from other parameters inherits
 from ``DerivedParameter`` and defines ``compute(m)``, a ``@staticmethod`` that
 receives the model view ``m`` (see :ref:`adding_elements.model_view`) and
 returns an ``xarray.DataArray`` over ``indices`` (or a number for a scalar
-parameter). The parameters it reads are listed in ``dependencies`` so that they
-are registered first. A derived parameter has no input data.
+parameter). ``m.param`` builds a parameter it reads first if needed. A derived
+parameter has no input data.
 
 .. code-block:: python
 
@@ -266,7 +275,6 @@ are registered first. A derived parameter has no input data.
         indices = (SetTechnologies, SetLocation, SetYears)
         doc = "Overnight capital cost associated with existing capacity."
         unit_category = {"money": 1}
-        dependencies = (CapexCapacityExisting, LifetimeExisting, Lifetime)
 
         @staticmethod
         def compute(m):
@@ -605,22 +613,18 @@ Masks are reusable :py:class:`GenericMask
             SetYears,
             SetRepresentativeHours,
         )
-        dependencies = (CapacityAvailableMask,)
 
         @classmethod
-        def get_mask(cls, model_constructor, registry):
-            capacity = registry[CapacityAvailableMask]
-            representative_hours = list(
-                model_constructor.optimization_model.sets[
-                    "set_representative_hours"
-                ]
-            )
+        def get_mask(cls, m):
+            capacity = m.mask(CapacityAvailableMask)
+            representative_hours = list(m.sets[SetRepresentativeHours])
             return capacity.expand_dims(
                 {"set_representative_hours": representative_hours}, axis=-1
             )
 
-Masks are built in topological order after all parameters and before
-variables. A tuple of masks is combined with logical AND; implement intentional
+Masks are built after all parameters and before variables; ``m.mask(X)``
+builds mask ``X`` first if needed. A tuple of masks is combined with logical
+AND; implement intentional
 OR logic inside a named composite mask. Masks may depend on sets, parameters,
 configuration, time mappings, and other masks, but not on variables or
 constraints. Masks use the canonical ``set_technologies`` and ``set_location``
@@ -672,10 +676,10 @@ It renders as
     F^{\mathrm{trans}}_{h,e,y,r} \quad \forall h \in \mathcal{H}^{\mathrm{trans}},\
     e \in \mathcal{E},\ y \in \mathcal{Y},\ r \in \mathcal{R}_{y}
 
-List the class in the owning element's ``*_EXPRESSIONS`` registry. An
-expression that reads another expression lists it in ``dependencies``; these
-may cross element packages. Construction rejects duplicate names, missing
-dependencies, and dependency cycles. ``indices`` lists the returned dimensions
+List the class in the owning element's ``*_EXPRESSIONS`` registry, in any
+position: ``m.expr(X)`` builds expression ``X`` on first read, also across
+element packages. Construction rejects duplicate names and expressions that
+read each other in a cycle. ``indices`` lists the returned dimensions
 and omits Linopy's internal ``_term`` dimension; the final ``build`` method
 verifies this declaration. An expression whose index set is empty is skipped
 and other components read it with ``m.expr(X, default=0)``.

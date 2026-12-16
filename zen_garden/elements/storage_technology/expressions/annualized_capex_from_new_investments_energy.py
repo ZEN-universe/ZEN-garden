@@ -30,7 +30,6 @@ class AnnualizedCapexFromNewInvestmentsEnergy(GenericExpression):
     symbol = r"C^{\mathrm{cap,inv,E}}"
     unit_category = {"money": 1}
     indices = (SetStorageTechnologies, SetNodes, SetYears)
-    dependencies = (CostCapexOvernightEnergy,)
     formulation = (
         r"\sum_{\tilde{y} = \max(y_0,\, y - \lfloor \sym{depreciation_time} / "
         r"\sym{interval_between_years} \rfloor + 1)}^{y} \alpha_h \, "

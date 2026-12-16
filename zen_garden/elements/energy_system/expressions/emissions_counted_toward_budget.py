@@ -28,7 +28,6 @@ class EmissionsCountedTowardBudget(GenericExpression):
     symbol = r"M^{\mathrm{bud}}"
     unit_category = {"emissions": 1}
     indices = (SetYears,)
-    dependencies = (CarbonEmissionsCumulative, CarbonEmissionsAnnual)
     formulation = (
         r"\sym{carbon_emissions_cumulative} - \sym{carbon_emissions_budget_overshoot}"
         r" + \mathbb{1}_{\idx{set_years} \neq \max \set{set_years_entire_horizon}}"

@@ -1,4 +1,9 @@
-"""Tests for computed-parameter dependency ordering."""
+"""Tests for the load order of input parameters that declare dependencies.
+
+``get_input_data`` of an input parameter may read values that another input
+parameter stored on the element (e.g. the depreciation time defaults to the
+lifetime), so the data loading service loads parameters in this order.
+"""
 
 import pytest
 

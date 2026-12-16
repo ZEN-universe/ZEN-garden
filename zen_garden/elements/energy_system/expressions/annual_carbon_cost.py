@@ -31,7 +31,6 @@ class AnnualCarbonCost(GenericExpression):
     symbol = r"C^{\mathrm{CO_2}}"
     unit_category = {"money": 1}
     indices = (SetYears,)
-    dependencies = (CarbonEmissionsAnnual,)
     formulation = (
         r"\sym{price_carbon_emissions} \, \sym{carbon_emissions_annual}"
         r" + \mathbb{1}_{\idx{set_years} = \max \set{set_years}}"

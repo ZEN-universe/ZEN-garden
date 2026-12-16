@@ -17,7 +17,6 @@ class ModeledCapexMask(GenericMask):
 
     name = "modeled_capex"
     indices = (SetTechnologies, SetLocation, SetYears)
-    dependencies = (CapacityAdditionEligibleMask,)
 
     @classmethod
     def get_mask(cls, m):

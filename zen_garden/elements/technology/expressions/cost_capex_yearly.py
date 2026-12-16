@@ -23,10 +23,6 @@ class CostCapexYearly(GenericExpression):
     symbol = r"C^{\mathrm{cap}}"
     unit_category = {"money": 1}
     indices = (SetTechnologies, SetLocation, SetYears)
-    dependencies = (
-        AnnualizedCapexFromNewInvestments,
-        AnnualizedCapexFromExistingCapacity,
-    )
     masks = (CapexActiveMask,)
     mask_default_value = 0.0
     formulation = (

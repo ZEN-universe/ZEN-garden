@@ -23,7 +23,6 @@ class StorageOperationMask(GenericMask):
         SetYears,
         SetRepresentativeHours,
     )
-    dependencies = (PowerOperationMask, StorageInflowMask)
 
     @classmethod
     def get_mask(cls, m):

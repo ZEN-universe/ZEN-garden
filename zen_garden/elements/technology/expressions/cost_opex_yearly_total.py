@@ -10,7 +10,6 @@ class CostOpexYearlyTotal(GenericExpression):
     symbol = r"C^{\mathrm{op,tot}}"
     unit_category = {"money": 1}
     indices = (SetYears,)
-    dependencies = (CostOpexYearly,)
     formulation = (
         r"\sum_{\idx{set_technologies},\idx{set_location}} \sym{cost_opex_yearly}"
     )

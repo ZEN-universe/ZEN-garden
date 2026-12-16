@@ -27,7 +27,6 @@ class RetrofitBaseActivity(GenericExpression):
         SetYears,
         SetRepresentativeHours,
     )
-    dependencies = (ConversionReferenceFlow,)
 
     formulation = (
         r"\sym{conversion_reference_flow} \quad \text{for }"

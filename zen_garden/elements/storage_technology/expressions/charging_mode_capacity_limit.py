@@ -27,7 +27,6 @@ class ChargingModeCapacityLimit(GenericExpression):
         SetYears,
         SetRepresentativeHours,
     )
-    dependencies = (StoragePowerCapacityLimit,)
     formulation = (
         r"\sym[h,n,y]{storage_power_capacity_limit} \, \sym{charge_storage_binary}"
     )

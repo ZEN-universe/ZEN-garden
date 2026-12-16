@@ -12,7 +12,6 @@ class CostCarrierTotal(GenericExpression):
     symbol = r"C^{\mathrm{carrier,tot}}"
     unit_category = {"money": 1}
     indices = (SetYears,)
-    dependencies = (AnnualCarrierCost,)
     formulation = r"\sym{annual_carrier_cost}"
 
     @staticmethod

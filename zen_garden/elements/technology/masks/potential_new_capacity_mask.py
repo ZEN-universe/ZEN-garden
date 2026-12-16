@@ -17,7 +17,6 @@ class PotentialNewCapacityMask(GenericMask):
 
     name = "potential_new_capacity"
     indices = (SetTechnologies, SetLocation, SetYears)
-    dependencies = (CapacityAdditionEligibleMask,)
 
     @classmethod
     def get_mask(cls, m):

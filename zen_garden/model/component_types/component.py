@@ -23,7 +23,12 @@ class GenericComponent(ABC):
 
     name: ClassVar[str]
     doc: ClassVar[str]
+    # Components that must be built or loaded first. Only sets and input
+    # parameters declare them (``_accepts_dependencies``): every other
+    # component reads through the model view, which builds what it reads on
+    # first use (zen_garden.model.lazy_build).
     dependencies: ClassVar[tuple[type["GenericComponent"], ...]] = ()
+    _accepts_dependencies: ClassVar[bool] = False
     _abstract_component: ClassVar[bool] = True
 
     @staticmethod
@@ -79,6 +84,11 @@ class GenericComponent(ABC):
         cls.doc = doc.strip()
         if "build" in cls.__dict__:
             raise TypeError(f"{cls.__name__} must not override build()")
+        if "dependencies" in cls.__dict__ and not cls._accepts_dependencies:
+            raise TypeError(
+                f"{cls.__name__} must not declare 'dependencies': components "
+                "read through m are built on first use"
+            )
         if not isinstance(cls.dependencies, tuple):
             raise TypeError(f"{cls.__name__}.dependencies must be a tuple")
         if not all(

@@ -15,7 +15,11 @@ import pytest
 import zen_garden
 from zen_garden.elements import ELEMENT_TYPE_CLASSES, EnergySystem
 from zen_garden.model import notation
-from zen_garden.model.component_types.building_blocks import HasMasks, HasSymbol
+from zen_garden.model.component_types.building_blocks import (
+    HasMasks,
+    HasSymbol,
+    is_abstract_component,
+)
 from zen_garden.model.component_types.component import GenericComponent
 from zen_garden.model.component_types.constraint import GenericConstraint
 from zen_garden.model.component_types.expression import GenericExpression
@@ -46,20 +50,25 @@ def _components(kind: str) -> list[type[GenericComponent]]:
 
 
 def _masks() -> list[type[GenericMask]]:
-    """Return every mask used by a component, including mask dependencies."""
-    found: dict[type[GenericMask], None] = {}
-    pending = [
-        mask
+    """Return every mask used by a component and every mask of the package.
+
+    Masks that only other masks read (``m.mask(X)``) are found as subclasses.
+    """
+    found: dict[type[GenericMask], None] = {
+        mask: None
         for kind in ("variables", "expressions", "constraints")
         for component in _components(kind)
         if issubclass(component, HasMasks)
         for mask in component.masks
-    ]
+    }
+    pending = list(GenericMask.__subclasses__())
     while pending:
         mask = pending.pop()
-        if mask not in found:
-            found[mask] = None
-            pending.extend(mask.dependencies)
+        pending.extend(mask.__subclasses__())
+        if mask.__module__.startswith("zen_garden.") and not is_abstract_component(
+            mask
+        ):
+            found.setdefault(mask, None)
     return list(found)
 
 

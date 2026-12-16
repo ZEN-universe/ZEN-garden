@@ -20,13 +20,15 @@ class GenericDomainSet(HasSetNotation, GenericComponent):
     ``index_symbol`` and ``set_symbol`` give its notation (see
     ``HasSetNotation``); a subset inherits the index letter of ``subset_of``.
     ``input_index`` is the name of this dimension in the input files, if it
-    differs from ``name``.
+    differs from ``name``. ``dependencies`` lists sets that must be built
+    first.
     """
 
     name: ClassVar[str]
     doc: ClassVar[str]
     subset_of: ClassVar[type[GenericDomainSet] | None] = None
     input_index: ClassVar[str | None] = None
+    _accepts_dependencies = True
     _abstract_component = True
 
     def __init_subclass__(cls, **kwargs: object) -> None:
@@ -68,12 +70,16 @@ class GenericDomainSet(HasSetNotation, GenericComponent):
 
 
 class GenericRelationSet(GenericComponent):
-    """Declarative specification for one sparse relation between domains."""
+    """Declarative specification for one sparse relation between domains.
+
+    ``dependencies`` lists relations that must be built first.
+    """
 
     name: ClassVar[str]
     doc: ClassVar[str]
     dimensions: ClassVar[tuple[type[GenericDomainSet], ...]]
     apply_by_default: ClassVar[bool] = True
+    _accepts_dependencies = True
     _abstract_component = True
 
     def __init_subclass__(cls, **kwargs: object) -> None:

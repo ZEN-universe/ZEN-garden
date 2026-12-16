@@ -16,7 +16,6 @@ class PowerCapacityYearMask(GenericMask):
 
     name = "power_capacity_year"
     indices = (SetTechnologies, SetLocation, SetYears)
-    dependencies = (CapacityAvailableMask,)
 
     @classmethod
     def get_mask(cls, m):

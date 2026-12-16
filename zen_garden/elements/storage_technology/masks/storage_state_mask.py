@@ -30,11 +30,6 @@ class StorageStateMask(GenericMask):
         SetYears,
         SetRepresentativeHoursStorage,
     )
-    dependencies = (
-        CapacityAvailableMask,
-        EnergyCapacityAvailableMask,
-        StorageInflowMask,
-    )
 
     @classmethod
     def get_mask(cls, m):

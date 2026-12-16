@@ -17,7 +17,6 @@ class EnergyCapexActiveMask(GenericMask):
 
     name = "energy_capex_active"
     indices = (SetTechnologies, SetLocation, SetYears)
-    dependencies = (EnergyExistingCapexMask, EnergyModeledCapexMask)
 
     @classmethod
     def get_mask(cls, m):

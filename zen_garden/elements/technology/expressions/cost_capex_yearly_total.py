@@ -13,7 +13,6 @@ class CostCapexYearlyTotal(GenericExpression):
     symbol = r"C^{\mathrm{cap,tot}}"
     unit_category = {"money": 1}
     indices = (SetYears,)
-    dependencies = (CostCapexYearly, CostCapexYearlyEnergy)
     formulation = (
         r"\sum_{\idx{set_technologies},\idx{set_location}} \sym{cost_capex_yearly}"
         r" + \sum_{\idx{set_storage_technologies},\idx{set_nodes}} "

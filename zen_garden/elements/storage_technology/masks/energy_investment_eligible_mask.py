@@ -17,7 +17,6 @@ class EnergyInvestmentEligibleMask(GenericMask):
 
     name = "energy_investment_eligible"
     indices = (SetTechnologies, SetLocation, SetYears)
-    dependencies = (EnergyCapacityAdditionEligibleMask,)
 
     @classmethod
     def get_mask(cls, m):

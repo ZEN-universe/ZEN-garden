@@ -7,6 +7,7 @@ import pytest
 import xarray as xr
 
 from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.lazy_build import LazyBuilder
 from zen_garden.model.model_view import (
     ModelView,
     ModelViewProtocol,
@@ -50,6 +51,7 @@ def _constructor(**registries):
         expressions=registries.get("expressions", ExpressionRegistry()),
         masks=_Lookup(registries.get("masks", {})),
         sets=registries.get("sets", _sets()),
+        builder=registries.get("builder", LazyBuilder()),
     )
     return SimpleNamespace(
         optimization_model=model, config="config", time_steps="time_steps"
@@ -118,11 +120,62 @@ def test_skipped_expression_raises_unless_a_default_is_given():
     assert view.expr("storage_flow", default=0) == 0
 
 
-def test_expression_that_is_not_built_yet_raises():
+def test_undeclared_expression_raises_even_with_a_default():
     view = ModelView(_constructor(), _component(()))
 
-    with pytest.raises(KeyError, match="has not been built yet"):
+    with pytest.raises(KeyError, match="'later' is not registered"):
         view.expr("later", default=0)
+
+
+def test_declared_components_are_built_on_first_read():
+    constructor = _constructor()
+    model = constructor.optimization_model
+    built = []
+
+    def build_expression():
+        built.append("expression")
+        model.expressions._expressions["net_supply"] = xr.DataArray(3.0)
+
+    def build_parameter():
+        built.append("parameter")
+        model.parameters["cost"] = xr.DataArray(1.0)
+
+    model.builder.declare("expression", "net_supply", build_expression)
+    model.builder.declare("parameter", "cost", build_parameter)
+    view = ModelView(constructor)
+
+    assert float(view.expr("net_supply")) == 3.0
+    assert float(view.param("cost")) == 1.0
+    view.expr("net_supply")
+    assert built == ["expression", "parameter"]
+
+
+def test_mask_read_only_by_other_masks_is_built_in_the_callers_context():
+    constructor = _constructor()
+    added = []
+    constructor.optimization_model.masks = _MaskStore(added)
+    helper = type("HelperMask", (), {"name": "helper_mask"})
+    view = ModelView(constructor)
+
+    assert view.mask(helper) == "helper_mask built"
+    assert added == [(helper, constructor)]
+    assert view.mask("helper_mask") == "helper_mask built"
+    assert len(added) == 1
+
+
+class _MaskStore:
+    """A mask registry stand-in that records which masks it built."""
+
+    def __init__(self, added):
+        self.added = added
+        self.built = {}
+
+    def add(self, mask, owner):
+        self.added.append((mask, owner))
+        self.built[mask.name] = f"{mask.name} built"
+
+    def __getitem__(self, mask):
+        return self.built[mask if isinstance(mask, str) else mask.name]
 
 
 def test_default_is_ignored_for_built_expressions():

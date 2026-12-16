@@ -16,7 +16,6 @@ class CostCapexOvernightEnergy(GenericExpression):
     symbol = r"I^{\mathrm{E}}"
     unit_category = {"money": 1}
     indices = (SetStorageTechnologies, SetNodes, SetYears)
-    dependencies = (StorageOvernightCapexEnergy,)
     masks = (EnergyCapacityAdditionEligibleMask,)
     mask_default_value = 0.0
     formulation = r"\sym{storage_overnight_capex_energy}"

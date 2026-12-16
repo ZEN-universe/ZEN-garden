@@ -12,7 +12,6 @@ class TotalCarbonEmissions(GenericExpression):
     symbol = r"M^{\mathrm{tot}}"
     unit_category = {"emissions": 1}
     indices = ()
-    dependencies = (CarbonEmissionsCumulative,)
     formulation = (
         r"\sym[\hat{y}]{carbon_emissions_cumulative}"
         r" \quad \text{with } \hat{y} = \max \set{set_years}"

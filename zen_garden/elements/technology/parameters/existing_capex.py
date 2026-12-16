@@ -9,8 +9,6 @@ from zen_garden.elements.technology.parameters._existing_quantity import (
 from zen_garden.elements.technology.parameters.capex_capacity_existing import (
     CapexCapacityExisting,
 )
-from zen_garden.elements.technology.parameters.lifetime import Lifetime
-from zen_garden.elements.technology.parameters.lifetime_existing import LifetimeExisting
 from zen_garden.model.component_types.parameter import DerivedParameter
 
 
@@ -28,7 +26,6 @@ class ExistingCapex(DerivedParameter):
     indices = (SetTechnologies, SetLocation, SetYears)
     doc = "Overnight capital cost associated with existing capacity."
     unit_category = {"money": 1}
-    dependencies = (CapexCapacityExisting, LifetimeExisting, Lifetime)
 
     @staticmethod
     def compute(m):

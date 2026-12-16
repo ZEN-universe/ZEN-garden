@@ -18,7 +18,6 @@ class CapexCapacityExisting(InputParameter):
         "which still has to be paid."
     )
     unit_category = {"money": 1}
-    dependencies = ()
 
     @classmethod
     def get_input_data(cls, element):

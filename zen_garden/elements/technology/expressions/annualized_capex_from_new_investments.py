@@ -26,7 +26,6 @@ class AnnualizedCapexFromNewInvestments(GenericExpression):
     symbol = r"C^{\mathrm{cap,inv}}"
     unit_category = {"money": 1}
     indices = (SetTechnologies, SetLocation, SetYears)
-    dependencies = (CostCapexOvernight,)
     formulation = (
         r"\alpha_{h} \sum_{y' = \max\left(y_0,\ y - \lfloor "
         r"\sym{depreciation_time} / \sym{interval_between_years} \rfloor + 1"
