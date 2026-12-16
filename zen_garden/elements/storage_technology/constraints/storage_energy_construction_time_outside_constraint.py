@@ -13,6 +13,7 @@ class StorageEnergyConstructionTimeOutsideConstraint(GenericConstraint):
         "set_nodes",
         "set_time_steps_construction",
     )
+    formulation = r"\sym{investments_beyond_horizon_energy} = 0"
 
     @classmethod
     def should_construct(cls, model_constructor):
@@ -21,32 +22,6 @@ class StorageEnergyConstructionTimeOutsideConstraint(GenericConstraint):
         ]
         return bool((expression.labels >= 0).any())
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        r"""Construct the beyond-horizon storage energy restriction.
-
-        Summary:
-            Prevent investments that cannot finish inside the modeled horizon.
-
-        Formulation:
-
-        .. math::
-
-            E^{investment}_{h,n,v}=0
-            \quad\forall v+\tau_h\notin\mathcal Y
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Beyond-horizon storage energy investment constraint.
-        """
-        return (
-            model_constructor.optimization_model.expressions[
-                InvestmentsBeyondHorizonEnergy
-            ]
-            == 0
-        )
+    @staticmethod
+    def define(m):
+        return m.expr(InvestmentsBeyondHorizonEnergy) == 0

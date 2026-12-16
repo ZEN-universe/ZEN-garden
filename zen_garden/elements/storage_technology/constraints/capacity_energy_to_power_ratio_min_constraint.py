@@ -19,35 +19,16 @@ class CapacityEnergyToPowerRatioMinConstraint(GenericConstraint):
     name = "constraint_capacity_energy_to_power_ratio_min"
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     masks = (CapacityAdditionAnyTypeMask,)
+    formulation = (
+        r"\sym{storage_energy_capacity_addition} \ge "
+        r"\sym{energy_to_power_ratio_min} \, \sym{storage_power_capacity_addition}"
+        r" \quad \text{if } \sym{energy_to_power_ratio_min} < \infty"
+    )
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        """Construct enforce the minimum energy-to-power ratio of storage additions.
-
-        Summary:
-            Enforce the minimum energy-to-power ratio of storage additions.
-
-        Formulation:
-
-        .. math::
-
-            \\Delta K_{energy}\\geq\\underline\\rho\\Delta K_{power}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Constraint over its declared model indices.
-        """
-        model = model_constructor.optimization_model
-        ratio = model.parameters[EnergyToPowerRatioMin]
+    @staticmethod
+    def define(m):
+        ratio = m.param(EnergyToPowerRatioMin)
         mask = ratio != np.inf
-        return model.expressions[StorageEnergyCapacityAddition].where(mask) >= (
-            ratio * model.expressions[StoragePowerCapacityAddition]
+        return m.expr(StorageEnergyCapacityAddition).where(mask) >= (
+            ratio * m.expr(StoragePowerCapacityAddition)
         ).where(mask)

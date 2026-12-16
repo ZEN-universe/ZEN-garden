@@ -24,21 +24,16 @@ class StorageEnergyDiffusionLimitTotalConstraint(GenericConstraint):
     """Limit aggregate storage energy additions without double-counting spillovers."""
 
     name = "constraint_storage_energy_diffusion_limit_total"
-    doc = r"""Limit total storage-energy additions with expanded learning terms.
-
-    .. math::
-
-        \begin{aligned}
-        \sum_n\Delta E_{h,n,y}\leq\sum_n\Bigg[{}
-        &d_{h,n,y}\sum_i e^{existing}_{h,n,i}
-        (1-\delta_h)^{\Delta y(y-y_0)-1+\tau_h-\tau^{existing}_{h,n,i}}\\
-        &+d_{h,n,y}\sum_{v<y}\Delta E_{h,n,v}
-        (1-\delta_h)^{\Delta y(y-1-v)}\\
-        &+\sum_{h'\ne h:c_{h'}^{ref}=c_h^{ref}}s^{market}
-        (E_{h',n,y}-\Delta E_{h',n,y})+e^{unbounded}_h\Bigg].
-        \end{aligned}
-    """
     indices = ("set_storage_technologies", "set_years")
+    formulation = (
+        r"\sum_{\idx{set_nodes} \in \set{set_nodes}} \sym{capacity_addition_energy}"
+        r" \le \sum_{\idx{set_nodes} \in \set{set_nodes}} \left("
+        r"\sym{capacity_growth_from_existing_capacity_energy} + "
+        r"\sym{capacity_growth_from_local_learning_energy} + "
+        r"\sym{capacity_growth_from_unbounded_market_energy} + "
+        r"\sym{capacity_addition_unbounded_energy}\right) \quad \text{if } "
+        r"(1 + \sym{max_diffusion_rate})^{\sym{interval_between_years}} - 1 < \infty"
+    )
 
     @classmethod
     def should_construct(cls, model_constructor):
@@ -46,44 +41,18 @@ class StorageEnergyDiffusionLimitTotalConstraint(GenericConstraint):
             (storage_energy_diffusion_rate(model_constructor) != np.inf).any().item()
         )
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        r"""Construct the aggregate storage energy diffusion limit.
-
-        Summary:
-            Limit total energy additions using existing and learned market capacity.
-
-        Formulation:
-
-        .. math::
-
-            \sum_n\Delta E_{h,n,y}\leq\sum_n\left[
-            d_{h,n,y}e^{knowledge}_{h,n,y}
-            +E^{peer}_{h,n,y}+e^{unbounded}_{h}\right]
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Aggregate storage energy diffusion constraint.
-        """
-        model = model_constructor.optimization_model
+    @staticmethod
+    def define(m):
+        rate = storage_energy_diffusion_rate(m)
         lhs = (
-            model.variables[CapacityAdditionEnergy]
-            - model.expressions[CapacityGrowthFromLocalLearningEnergy]
-            - model.expressions[CapacityGrowthFromUnboundedMarketEnergy]
+            m.var(CapacityAdditionEnergy)
+            - m.expr(CapacityGrowthFromLocalLearningEnergy)
+            - m.expr(CapacityGrowthFromUnboundedMarketEnergy)
         ).sum("set_nodes")
-        free_growth = model.parameters[CapacityAdditionUnboundedEnergy].broadcast_like(
-            storage_energy_diffusion_rate(model_constructor)
+        free_growth = m.param(CapacityAdditionUnboundedEnergy).broadcast_like(rate)
+        rhs = (m.expr(CapacityGrowthFromExistingCapacityEnergy) + free_growth).sum(
+            "set_nodes"
         )
-        rhs = (
-            model.expressions[CapacityGrowthFromExistingCapacityEnergy] + free_growth
-        ).sum("set_nodes")
         rhs = rhs.broadcast_like(lhs.const)
-        mask = (
-            storage_energy_diffusion_rate(model_constructor).sum("set_nodes") != np.inf
-        )
+        mask = rate.sum("set_nodes") != np.inf
         return align_and_mask(lhs, mask) <= align_and_mask(rhs, mask)

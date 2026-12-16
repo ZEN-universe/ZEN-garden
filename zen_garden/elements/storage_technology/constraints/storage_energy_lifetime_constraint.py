@@ -18,34 +18,12 @@ class StorageEnergyLifetimeConstraint(GenericConstraint):
     name = "constraint_storage_energy_lifetime"
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     masks = (EnergyCapacityAvailableMask,)
+    formulation = (
+        r"\sym{capacity_energy} = \sym{existing_capacities_energy}"
+        r" + \sym{surviving_capacity_additions_energy}"
+    )
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        r"""Construct end-of-year storage energy capacity.
-
-        Summary:
-            Combine existing and surviving modeled storage energy capacity.
-
-        Formulation:
-
-        .. math::
-
-            E_{h,n,y}=e^{existing}_{h,n,y}
-            +\sum_{v\in\mathcal V^{active}_{h,y}}\Delta E_{h,n,v}
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            End-of-year storage energy-capacity constraint.
-        """
-        model = model_constructor.optimization_model
-        lhs = combine(
-            model.variables[CapacityEnergy],
-            -model.expressions[SurvivingCapacityAdditionsEnergy],
-        )
-        rhs = align_to(model.parameters[ExistingCapacitiesEnergy], lhs, fill=None)
-        return lhs == rhs
+    @staticmethod
+    def define(m):
+        lhs = combine(m.var(CapacityEnergy), -m.expr(SurvivingCapacityAdditionsEnergy))
+        return lhs == align_to(m.param(ExistingCapacitiesEnergy), lhs, fill=None)

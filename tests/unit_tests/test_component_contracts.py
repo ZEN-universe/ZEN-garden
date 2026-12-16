@@ -135,9 +135,6 @@ DOCS_WITH_FORMULATION = frozenset(
         "CostOpexVariable",
         "CostOpexYearly",
         "CostOpexYearlyTotal",
-        "StorageEnergyDiffusionLimitLocationConstraint",
-        "StorageEnergyDiffusionLimitTotalConstraint",
-        "StorageEnergyLifetimePreviousConstraint",
     }
 )
 

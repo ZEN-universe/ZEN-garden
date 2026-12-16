@@ -20,40 +20,19 @@ class StorageEnergyConstructionTimeConstraint(GenericConstraint):
     name = "constraint_storage_energy_construction_time"
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     masks = (EnergyCapacityAdditionEligibleMask,)
+    formulation = (
+        r"\sym{capacity_addition_energy} = "
+        r"\sym{capacity_additions_from_new_investments_energy} + "
+        r"\sym{capacity_additions_from_pre_horizon_investments_energy}"
+    )
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        r"""Construct storage energy-capacity commissioning.
-
-        Summary:
-            Link storage energy additions to earlier investment decisions.
-
-        Formulation:
-
-        .. math::
-
-            \Delta E_{h,n,y}=
-            \sum_{v:v+\tau_h=y}E^{investment}_{h,n,v}
-            +\sum_{v\notin\mathcal Y:v+\tau_h=y}
-            e^{investment,existing}_{h,n,v}
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Storage energy-capacity commissioning constraint.
-        """
-        model = model_constructor.optimization_model
+    @staticmethod
+    def define(m):
         lhs = combine(
-            model.variables[CapacityAdditionEnergy],
-            -model.expressions[CapacityAdditionsFromNewInvestmentsEnergy],
+            m.var(CapacityAdditionEnergy),
+            -m.expr(CapacityAdditionsFromNewInvestmentsEnergy),
         )
         rhs = align_to(
-            model.expressions[CapacityAdditionsFromPreHorizonInvestmentsEnergy],
-            lhs,
-            fill=0.0,
+            m.expr(CapacityAdditionsFromPreHorizonInvestmentsEnergy), lhs, fill=0.0
         )
         return lhs == rhs

@@ -19,35 +19,14 @@ class StorageEnergyCapacityLimitNotReachedConstraint(GenericConstraint):
     name = "constraint_storage_energy_capacity_limit_not_reached"
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     masks = (EnergyCapacityAvailableMask,)
+    formulation = (
+        r"\sym{capacity_energy} \le \sym{capacity_limit_energy} \quad "
+        r"\text{if } \sym{existing_capacity_is_below_limit_energy} \text{ holds and } "
+        r"\sym{capacity_limit_energy} < \infty"
+    )
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        r"""Construct the storage energy-capacity upper limit.
-
-        Summary:
-            Keep installed storage energy capacity below its finite limit.
-
-        Formulation:
-
-        .. math::
-
-            E_{h,n,y}\leq\bar e_{h,n,y}
-            \quad\text{if }e^{existing}_{h,n,y}<\bar e_{h,n,y}<\infty
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Storage energy-capacity upper-limit constraint.
-        """
-        model = model_constructor.optimization_model
-        limit = model.parameters[CapacityLimitEnergy]
-        selected = (limit != np.inf) & model.expressions[
-            ExistingCapacityIsBelowLimitEnergy
-        ]
-        return model.variables[CapacityEnergy].where(selected) <= limit.where(
-            selected, 0.0
-        )
+    @staticmethod
+    def define(m):
+        limit = m.param(CapacityLimitEnergy)
+        selected = (limit != np.inf) & m.expr(ExistingCapacityIsBelowLimitEnergy)
+        return m.var(CapacityEnergy).where(selected) <= limit.where(selected, 0.0)

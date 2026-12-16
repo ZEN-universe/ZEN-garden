@@ -22,39 +22,17 @@ class DischargeStorageBinaryConstraint(GenericConstraint):
         "set_representative_hours",
     )
     masks = (PowerOperationMask,)
+    formulation = (
+        r"\sym{flow_storage_discharge} + \sym{charging_mode_capacity_limit} "
+        r"\le \sym{storage_power_capacity_limit}"
+    )
 
     @classmethod
     def should_construct(cls, model_constructor):
         return model_constructor.config.system.storage_charge_discharge_binary
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        """Construct allow discharging only while the storage charging mode is inactive.
-
-        Summary:
-            Allow discharging only while the storage charging mode is inactive.
-
-        Formulation:
-
-        .. math::
-
-            F^{dis}+\\bar k^{power}B^{ch}\\leq\\bar k^{power}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Constraint over its declared model indices.
-        """
-        model = model_constructor.optimization_model
-        return (
-            model.variables[FlowStorageDischarge]
-            + model.expressions[ChargingModeCapacityLimit]
-            <= model.expressions[StoragePowerCapacityLimit]
-        )
+    @staticmethod
+    def define(m):
+        return m.var(FlowStorageDischarge) + m.expr(
+            ChargingModeCapacityLimit
+        ) <= m.expr(StoragePowerCapacityLimit)

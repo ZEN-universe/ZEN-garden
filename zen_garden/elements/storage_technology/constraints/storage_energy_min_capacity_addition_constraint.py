@@ -19,6 +19,11 @@ class StorageEnergyMinCapacityAdditionConstraint(GenericConstraint):
     name = "constraint_storage_energy_min_capacity_addition"
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     masks = (EnergyCapacityAdditionEligibleMask,)
+    formulation = (
+        r"\sym{capacity_addition_min_energy} \, \sym{technology_installation_energy}"
+        r" \le \sym{capacity_addition_energy} \quad "
+        r"\text{if } \sym{capacity_addition_min_energy} \ne 0"
+    )
 
     @classmethod
     def should_construct(cls, model_constructor):
@@ -27,34 +32,12 @@ class StorageEnergyMinCapacityAdditionConstraint(GenericConstraint):
         ]
         return bool(((minimum != 0) & minimum.notnull()).any().item())
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        r"""Construct the minimum storage energy addition.
-
-        Summary:
-            Apply the minimum energy addition when an installation occurs.
-
-        Formulation:
-
-        .. math::
-
-            \underline{\Delta e}_{h}z^{install,E}_{h,n,y}
-            \leq\Delta E_{h,n,y}
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Minimum storage energy-capacity addition constraint.
-        """
-        model = model_constructor.optimization_model
-        minimum = model.parameters[CapacityAdditionMinEnergy]
+    @staticmethod
+    def define(m):
+        minimum = m.param(CapacityAdditionMinEnergy)
         mask = (minimum != 0) & minimum.notnull()
         lhs = mask * (
-            minimum * model.variables[TechnologyInstallationEnergy]
-            - model.variables[CapacityAdditionEnergy]
+            minimum * m.var(TechnologyInstallationEnergy)
+            - m.var(CapacityAdditionEnergy)
         )
         return lhs <= 0

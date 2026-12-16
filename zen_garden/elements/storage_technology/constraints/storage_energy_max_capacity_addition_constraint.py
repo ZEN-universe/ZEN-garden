@@ -21,6 +21,11 @@ class StorageEnergyMaxCapacityAdditionConstraint(GenericConstraint):
     name = "constraint_storage_energy_max_capacity_addition"
     indices = ("set_storage_technologies", "set_nodes", "set_years")
     masks = (EnergyCapacityAdditionEligibleMask,)
+    formulation = (
+        r"\sym{capacity_addition_energy} \le \sym{capacity_addition_max_energy} \, "
+        r"\sym{technology_installation_energy} \quad "
+        r"\text{if } 0 \ne \sym{capacity_addition_max_energy} < \infty"
+    )
 
     @classmethod
     def should_construct(cls, model_constructor):
@@ -30,34 +35,12 @@ class StorageEnergyMaxCapacityAdditionConstraint(GenericConstraint):
         mask = (maximum != np.inf) & (maximum != 0) & maximum.notnull()
         return bool(mask.any().item())
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        r"""Construct the maximum storage energy addition.
-
-        Summary:
-            Apply the maximum energy addition when an installation occurs.
-
-        Formulation:
-
-        .. math::
-
-            \overline{\Delta e}_{h}z^{install,E}_{h,n,y}
-            \geq\Delta E_{h,n,y}
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Maximum storage energy-capacity addition constraint.
-        """
-        model = model_constructor.optimization_model
-        maximum = model.parameters[CapacityAdditionMaxEnergy]
+    @staticmethod
+    def define(m):
+        maximum = m.param(CapacityAdditionMaxEnergy)
         mask = (maximum != np.inf) & (maximum != 0) & maximum.notnull()
         lhs = mask * (
-            maximum * model.variables[TechnologyInstallationEnergy]
-            - model.variables[CapacityAdditionEnergy]
+            maximum * m.var(TechnologyInstallationEnergy)
+            - m.var(CapacityAdditionEnergy)
         )
         return lhs >= 0
