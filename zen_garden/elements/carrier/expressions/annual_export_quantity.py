@@ -11,36 +11,16 @@ class AnnualExportQuantity(GenericExpression):
     """Weight and sum exported flow over representative hours."""
 
     name = "annual_export_quantity"
+    symbol = r"F^{\mathrm{exp,yr}}"
     unit_category = {"energy_quantity": 1}
     indices = ("set_carriers", "set_nodes", "set_years")
+    formulation = (
+        r"\sum_{\idx{set_representative_hours} \in \set{set_representative_hours}}"
+        r" \sym{weight_representative_hours} \, \sym{flow_export}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct weight and sum exported flow over representative hours.
-
-        Summary:
-            Weight and sum exported flow over representative hours.
-
-        Formulation:
-
-        .. math::
-
-            \\sum_r w_rF^{exp}_{c,n,y,r}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
-        return (
-            optimization_model.variables[FlowExport]
-            * optimization_model.parameters[WeightRepresentativeHours]
-        ).sum("set_representative_hours")
+    @staticmethod
+    def define(m):
+        return (m.var(FlowExport) * m.param(WeightRepresentativeHours)).sum(
+            "set_representative_hours"
+        )

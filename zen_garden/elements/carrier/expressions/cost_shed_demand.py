@@ -9,21 +9,15 @@ class CostShedDemand(GenericExpression):
     """Hourly cost of demand shedding where a finite price is configured."""
 
     name = "cost_shed_demand"
-    doc = r"""Hourly demand-shedding cost, zero where shedding is disabled.
-
-    .. math::
-
-        \begin{cases}
-        \pi^{\mathrm{shed}}_c F^{\mathrm{shed}}_{c,n,t},
-        &\pi^{\mathrm{shed}}_c<\infty,\\
-        0,&\text{otherwise.}
-        \end{cases}
-    """
+    symbol = r"C^{\mathrm{shed}}"
     unit_category = {"money": 1, "time": -1}
     indices = ("set_carriers", "set_nodes", "set_years", "set_representative_hours")
+    formulation = (
+        r"\sym{price_shed_demand} \, \sym{shed_demand} \quad \text{if } "
+        r"\sym{price_shed_demand} < \infty, \text{ else } 0"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        model = model_constructor.optimization_model
-        price = model.parameters[PriceShedDemand]
-        return (price * model.variables[ShedDemand]).where(price != np.inf, 0)
+    @staticmethod
+    def define(m):
+        price = m.param(PriceShedDemand)
+        return (price * m.var(ShedDemand)).where(price != np.inf, 0)

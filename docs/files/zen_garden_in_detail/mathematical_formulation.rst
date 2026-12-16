@@ -72,20 +72,22 @@ exports; shed demand reduces served demand. Their notation is defined in
 
 .. _mathematical_formulation.nodal_carrier_balance:
 
-.. docstring_method:: zen_garden.elements.carrier.constraints.NodalEnergyBalanceConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.carrier.constraints.NodalEnergyBalanceConstraint
+
+.. component_formulation:: zen_garden.elements.carrier.expressions.NodalNetSupply
 
 Setting an import or export availability to infinity removes the corresponding
 availability limit.
 
-.. docstring_method:: zen_garden.elements.carrier.constraints.AvailabilityImportConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.carrier.constraints.AvailabilityImportConstraint
 
-.. docstring_method:: zen_garden.elements.carrier.constraints.AvailabilityExportConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.carrier.constraints.AvailabilityExportConstraint
 
-.. docstring_method:: zen_garden.elements.carrier.constraints.AvailabilityImportYearlyConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.carrier.constraints.AvailabilityImportYearlyConstraint
 
-.. docstring_method:: zen_garden.elements.carrier.constraints.AvailabilityExportYearlyConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.carrier.constraints.AvailabilityExportYearlyConstraint
 
-.. docstring_method:: zen_garden.elements.carrier.constraints.LimitShedDemandConstraint.get_constraint
+.. component_formulation:: zen_garden.elements.carrier.constraints.LimitShedDemandConstraint
 
 
 .. _model_formulation_docstrings.emissions:

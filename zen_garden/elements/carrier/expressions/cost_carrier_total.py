@@ -8,20 +8,12 @@ class CostCarrierTotal(GenericExpression):
     """Annual carrier trading and demand-shedding cost."""
 
     name = "cost_carrier_total"
-    doc = r"""Annual carrier-trading and demand-shedding cost.
-
-    .. math::
-
-        \sum_{c,n,r} w_r\left(
-        \pi^{\mathrm{imp}}_{c,n,y,r}F^{\mathrm{imp}}_{c,n,y,r}
-        -\pi^{\mathrm{exp}}_{c,n,y,r}F^{\mathrm{exp}}_{c,n,y,r}
-        +\pi^{\mathrm{shed}}_cF^{\mathrm{shed}}_{c,n,y,r}
-        \right)
-    """
+    symbol = r"C^{\mathrm{carrier,tot}}"
     unit_category = {"money": 1}
     indices = ("set_years",)
     dependencies = (AnnualCarrierCost,)
+    formulation = r"\sym{annual_carrier_cost}"
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        return model_constructor.optimization_model.expressions[AnnualCarrierCost]
+    @staticmethod
+    def define(m):
+        return m.expr(AnnualCarrierCost)

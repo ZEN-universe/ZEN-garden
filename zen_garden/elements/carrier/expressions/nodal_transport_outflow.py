@@ -1,5 +1,7 @@
 """Transport outflow by carrier and node."""
 
+from linopy.expressions import LinearExpression
+
 from zen_garden.elements.carrier.variables.flow_import import FlowImport
 from zen_garden.elements.energy_system.sets.relation_edge_node import (
     RelationEdgeStartNode,
@@ -26,49 +28,28 @@ class NodalTransportOutflow(GenericExpression):
         "set_years",
         "set_representative_hours",
     )
+    formulation = (
+        r"\sum_{\idx{set_transport_technologies} \in"
+        r" \set{set_transport_technologies}:\,"
+        r" c^{\mathrm{ref}}_{\idx{set_transport_technologies}} = \idx{set_carriers}}"
+        r" \sum_{\idx{set_edges} \in \set{set_edges}:\, \idx{set_edges}"
+        r" \text{ starts at } \idx{set_nodes}}"
+        r" \sym{flow_transport}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        """Construct aggregate outgoing transport flow.
-
-        Summary:
-            Aggregate outgoing transport flow.
-
-        Formulation:
-
-        .. math::
-
-            \\sum_{h,e\\in\\delta^+(n)}F^{trans}_{h,e,y,r}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Expression over its declared model indices.
-        """
-        optimization_model = model_constructor.optimization_model
-        if optimization_model.variables[FlowTransport].size == 0:
-            return optimization_model.variables[FlowImport].where(False).to_linexpr()
-
-        sets = optimization_model.sets
-        carrier_mask = sets.relation_mask(
+    @staticmethod
+    def define(m):
+        flow = m.var(FlowTransport)
+        if flow.size == 0:
+            # No transport technologies: an expression without terms on the
+            # carrier grid.
+            return LinearExpression(m.template(FlowImport), flow.model)
+        carrier_mask = m.relation(
             RelationTechnologyReferenceCarrier,
             dimensions=("set_transport_technologies", SetCarriers),
-        )
-        carrier_mask = carrier_mask.reindex(
-            {SetCarriers.name: sets[SetCarriers].coordinate_values},
+        ).reindex(
+            {SetCarriers.name: m.sets[SetCarriers].coordinate_values},
             fill_value=False,
         )
-        start_node_mask = sets.relation_mask(RelationEdgeStartNode)
-        valid_flow = carrier_mask & start_node_mask
-        return (
-            optimization_model.variables[FlowTransport]
-            .where(valid_flow)
-            .sum(["set_transport_technologies", "set_edges"])
-        )
+        valid_flow = carrier_mask & m.relation(RelationEdgeStartNode)
+        return flow.where(valid_flow).sum(["set_transport_technologies", "set_edges"])

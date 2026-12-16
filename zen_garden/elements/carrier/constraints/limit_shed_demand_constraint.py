@@ -16,34 +16,12 @@ class LimitShedDemandConstraint(GenericConstraint):
         "set_years",
         "set_representative_hours",
     )
+    formulation = (
+        r"\sym{shed_demand} \le \sym{demand} \quad \text{if } "
+        r"\sym{price_shed_demand} < \infty, \text{ else } \sym{shed_demand} \le 0"
+    )
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        """Construct limit shedding to demand, or to zero when shedding is disabled.
-
-        Summary:
-            Limit shedding to demand, or to zero when shedding is disabled.
-
-        Formulation:
-
-        .. math::
-
-            F^{shed}_{c,n,y,r}\\leq d_{c,n,y,r}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Constraint over its declared model indices.
-        """
-        model = model_constructor.optimization_model
-        allowed = model.parameters[PriceShedDemand] != np.inf
-        return model.variables[ShedDemand] <= model.parameters[Demand].where(
-            allowed, 0.0
-        )
+    @staticmethod
+    def define(m):
+        allowed = m.param(PriceShedDemand) != np.inf
+        return m.var(ShedDemand) <= m.param(Demand).where(allowed, 0.0)

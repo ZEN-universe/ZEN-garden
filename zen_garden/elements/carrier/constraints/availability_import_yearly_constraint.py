@@ -14,35 +14,13 @@ class AvailabilityImportYearlyConstraint(GenericConstraint):
 
     name = "constraint_availability_import_yearly"
     indices = ("set_carriers", "set_nodes", "set_years")
+    formulation = (
+        r"\sym{annual_import_quantity} \le \sym{availability_import_yearly}"
+        r" \quad \text{if } \sym{availability_import_yearly} < \infty"
+    )
 
-    @classmethod
-    def get_constraint(cls, model_constructor):
-        """Construct the model component.
-
-        Summary:
-            Limit annual imports to their carrier- and node-specific availability.
-
-        Formulation:
-
-        .. math::
-
-            \\sum_rw_rF^{imp}_{c,n,y,r}\\leq a^{imp,annual}_{c,n,y}
-
-        The formulation applies over valid combinations of the declared indices.
-        Empty or masked combinations are not constructed.
-
-        Notation:
-            Symbols and indices follow ``sets_params_constraints.rst``.
-
-        Args:
-            model_constructor: Object containing the optimization model.
-
-        Returns:
-            Constraint over its declared model indices.
-        """
-        model = model_constructor.optimization_model
-        available = model.parameters[AvailabilityImportYearly]
+    @staticmethod
+    def define(m):
+        available = m.param(AvailabilityImportYearly)
         mask = available != np.inf
-        return model.expressions[AnnualImportQuantity].where(mask) <= available.where(
-            mask
-        )
+        return m.expr(AnnualImportQuantity).where(mask) <= available.where(mask)

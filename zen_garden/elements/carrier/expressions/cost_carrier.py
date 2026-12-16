@@ -9,20 +9,16 @@ class CostCarrier(GenericExpression):
     """Hourly net cost of importing and exporting carriers."""
 
     name = "cost_carrier"
-    doc = r"""Hourly carrier-trading cost.
-
-    .. math::
-
-        \pi^{\mathrm{imp}}_{c,n,t}F^{\mathrm{imp}}_{c,n,t}
-        -\pi^{\mathrm{exp}}_{c,n,t}F^{\mathrm{exp}}_{c,n,t}
-    """
+    symbol = r"C^{\mathrm{carrier}}"
     unit_category = {"money": 1, "time": -1}
     indices = ("set_carriers", "set_nodes", "set_years", "set_representative_hours")
+    formulation = (
+        r"\sym{price_import} \, \sym{flow_import}"
+        r" - \sym{price_export} \, \sym{flow_export}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        model = model_constructor.optimization_model
-        return (
-            model.parameters[PriceImport] * model.variables[FlowImport]
-            - model.parameters[PriceExport] * model.variables[FlowExport]
-        )
+    @staticmethod
+    def define(m):
+        import_cost = m.param(PriceImport) * m.var(FlowImport)
+        export_revenue = m.param(PriceExport) * m.var(FlowExport)
+        return import_cost - export_revenue

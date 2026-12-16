@@ -13,21 +13,16 @@ class CarbonEmissionsCarrier(GenericExpression):
     """Hourly carrier emissions from imports minus exported emissions."""
 
     name = "carbon_emissions_carrier"
-    doc = r"""Hourly emissions from carrier imports and exports.
-
-    .. math::
-
-        \varepsilon^{\mathrm{imp}}_{c,y}F^{\mathrm{imp}}_{c,n,t}
-        -\varepsilon^{\mathrm{exp}}_{c,y}F^{\mathrm{exp}}_{c,n,t}
-    """
+    symbol = r"M^{\mathrm{carrier}}"
     unit_category = {"emissions": 1, "time": -1}
     indices = ("set_carriers", "set_nodes", "set_years", "set_representative_hours")
+    formulation = (
+        r"\sym{carbon_intensity_carrier_import} \, \sym{flow_import}"
+        r" - \sym{carbon_intensity_carrier_export} \, \sym{flow_export}"
+    )
 
-    @classmethod
-    def get_expression(cls, model_constructor):
-        model = model_constructor.optimization_model
-        return (
-            model.variables[FlowImport] * model.parameters[CarbonIntensityCarrierImport]
-            - model.variables[FlowExport]
-            * model.parameters[CarbonIntensityCarrierExport]
-        )
+    @staticmethod
+    def define(m):
+        imported = m.var(FlowImport) * m.param(CarbonIntensityCarrierImport)
+        exported = m.var(FlowExport) * m.param(CarbonIntensityCarrierExport)
+        return imported - exported
