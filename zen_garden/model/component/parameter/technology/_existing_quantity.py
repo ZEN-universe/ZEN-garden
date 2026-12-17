@@ -12,18 +12,20 @@ from typing import TYPE_CHECKING
 
 import xarray as xr
 
-from zen_garden.elements.energy_system.parameters.interval_between_years import (
+from zen_garden.model.component.parameter.energy_system.interval_between_years import (
     IntervalBetweenYears,
 )
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.parameter.technology.lifetime import Lifetime
+from zen_garden.model.component.parameter.technology.lifetime_existing import (
+    LifetimeExisting,
+)
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetNodes,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.parameters.lifetime import Lifetime
-from zen_garden.elements.technology.parameters.lifetime_existing import LifetimeExisting
-from zen_garden.elements.technology.sets import SetStorageTechnologies
+from zen_garden.model.component.set.technology import SetStorageTechnologies
 
 if TYPE_CHECKING:
     from zen_garden.model.component.parameter.parameter import GenericParameter

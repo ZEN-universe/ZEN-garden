@@ -1,18 +1,20 @@
-from zen_garden.elements.energy_system.sets import SetNodes, SetYears
-from zen_garden.elements.storage_technology.masks.energy_capacity_available_mask import (  # noqa: E501
+from zen_garden.model.component.helper.technology.capacity_bounds import (
+    on_off_capacity_upper_bound,
+)
+from zen_garden.model.component.mask.storage_technology.energy_capacity_available_mask import (  # noqa: E501
     EnergyCapacityAvailableMask,
 )
-from zen_garden.elements.storage_technology.parameters.capacity_addition_max_energy import (  # noqa: E501
+from zen_garden.model.component.parameter.storage_technology.capacity_addition_max_energy import (  # noqa: E501
     CapacityAdditionMaxEnergy,
 )
-from zen_garden.elements.storage_technology.parameters.capacity_existing_energy import (
+from zen_garden.model.component.parameter.storage_technology.capacity_existing_energy import (  # noqa: E501
     CapacityExistingEnergy,
 )
-from zen_garden.elements.storage_technology.parameters.capacity_limit_energy import (
+from zen_garden.model.component.parameter.storage_technology.capacity_limit_energy import (  # noqa: E501
     CapacityLimitEnergy,
 )
-from zen_garden.elements.technology.capacity_bounds import on_off_capacity_upper_bound
-from zen_garden.elements.technology.sets import SetStorageTechnologies
+from zen_garden.model.component.set.energy_system import SetNodes, SetYears
+from zen_garden.model.component.set.technology import SetStorageTechnologies
 from zen_garden.model.component.variable.variable import GenericVariable
 
 

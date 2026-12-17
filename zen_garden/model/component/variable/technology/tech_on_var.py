@@ -1,16 +1,16 @@
 from typing import ClassVar
 
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.mask.technology import (
+    OnOffTechnologyMask,
+    PowerOperationMask,
+)
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetRepresentativeHours,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.masks import (
-    OnOffTechnologyMask,
-    PowerOperationMask,
-)
-from zen_garden.elements.technology.sets.set_on_off_technologies import (
+from zen_garden.model.component.set.technology.set_on_off_technologies import (
     SetOnOffTechnologies,
 )
 from zen_garden.model.component.variable.variable import GenericVariable, VariableType

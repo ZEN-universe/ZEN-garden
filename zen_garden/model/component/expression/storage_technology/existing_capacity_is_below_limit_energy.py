@@ -1,14 +1,14 @@
 """Storage energy-capacity headroom indicator."""
 
-from zen_garden.elements.energy_system.sets import SetNodes, SetYears
-from zen_garden.elements.storage_technology.parameters.capacity_limit_energy import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.storage_technology.capacity_limit_energy import (  # noqa: E501
     CapacityLimitEnergy,
 )
-from zen_garden.elements.storage_technology.parameters.existing_capacities_energy import (  # noqa: E501
+from zen_garden.model.component.parameter.storage_technology.existing_capacities_energy import (  # noqa: E501
     ExistingCapacitiesEnergy,
 )
-from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system import SetNodes, SetYears
+from zen_garden.model.component.set.technology import SetStorageTechnologies
 
 
 class ExistingCapacityIsBelowLimitEnergy(GenericExpression):

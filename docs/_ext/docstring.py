@@ -269,7 +269,7 @@ class DocstringMethod(DocstringDirective):
     Example:
 
     .. docstring_method::
-       zen_garden.elements.conversion_technology.constraints.
+       zen_garden.model.component.constraint.conversion_technology.
        CapacityFactorConversionConstraint.build
 
     To include only selected structured sections:
@@ -349,7 +349,7 @@ class DocstringClass(DocstringDirective):
 
     Example:
 
-    .. docstring_class:: zen_garden.elements.carrier.Carrier
+    .. docstring_class:: zen_garden.model.element.carrier.Carrier
     """
 
     def run(self):
@@ -412,7 +412,7 @@ class ComponentFormulation(SphinxDirective):
     shown as a numbered equation under the component's ``doc``. The argument
     is the import path of the component class::
 
-        .. component_formulation:: zen_garden.elements.carrier.expressions.CostCarrier
+        .. component_formulation:: zen_garden.model.component.expression.carrier.CostCarrier
     """
 
     required_arguments = 1

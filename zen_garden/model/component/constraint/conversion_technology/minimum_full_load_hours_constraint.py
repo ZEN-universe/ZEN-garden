@@ -1,23 +1,23 @@
 import numpy as np
 import xarray as xr
 
-from zen_garden.elements.conversion_technology.expressions.conversion_reference_flow import (  # noqa: E501
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.conversion_technology.conversion_reference_flow import (  # noqa: E501
     ConversionReferenceFlow,
 )
-from zen_garden.elements.conversion_technology.parameters.min_full_load_hours_fraction import (  # noqa: E501
+from zen_garden.model.component.mask.technology import PowerCapacityYearMask
+from zen_garden.model.component.parameter.conversion_technology.min_full_load_hours_fraction import (  # noqa: E501
     MinFullLoadHoursFraction,
 )
-from zen_garden.elements.energy_system.parameters.modeled_year_hours import (
+from zen_garden.model.component.parameter.energy_system.modeled_year_hours import (
     ModeledYearHours,
 )
-from zen_garden.elements.energy_system.parameters.weight_representative_hours import (
+from zen_garden.model.component.parameter.energy_system.weight_representative_hours import (  # noqa: E501
     WeightRepresentativeHours,
 )
-from zen_garden.elements.energy_system.sets import SetNodes, SetYears
-from zen_garden.elements.technology.masks import PowerCapacityYearMask
-from zen_garden.elements.technology.sets import SetConversionTechnologies
-from zen_garden.elements.technology.variables.capacity import Capacity
-from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.set.energy_system import SetNodes, SetYears
+from zen_garden.model.component.set.technology import SetConversionTechnologies
+from zen_garden.model.component.variable.technology.capacity import Capacity
 
 
 class MinimumFullLoadHoursConstraint(GenericConstraint):

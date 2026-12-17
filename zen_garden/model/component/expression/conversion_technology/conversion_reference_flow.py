@@ -1,22 +1,22 @@
 """Reference-carrier flow of conversion technologies."""
 
-from zen_garden.elements.conversion_technology.variables.flow_conversion_input import (
-    FlowConversionInput,
-)
-from zen_garden.elements.conversion_technology.variables.flow_conversion_output import (
-    FlowConversionOutput,
-)
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.algebra import align_to
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system import (
     SetNodes,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.elements.technology.sets import SetConversionTechnologies
-from zen_garden.elements.technology.sets.relation_technology_reference_carrier import (
+from zen_garden.model.component.set.technology import SetConversionTechnologies
+from zen_garden.model.component.set.technology.relation_technology_reference_carrier import (  # noqa: E501
     RelationTechnologyReferenceCarrier,
 )
-from zen_garden.model.algebra import align_to
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.variable.conversion_technology.flow_conversion_input import (  # noqa: E501
+    FlowConversionInput,
+)
+from zen_garden.model.component.variable.conversion_technology.flow_conversion_output import (  # noqa: E501
+    FlowConversionOutput,
+)
 
 
 class ConversionReferenceFlow(GenericExpression):

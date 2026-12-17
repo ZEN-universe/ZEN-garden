@@ -21,32 +21,32 @@ from linopy.expressions import LinearExpression
 from linopy.variables import Variable
 from tables import NaturalNameWarning
 
-from zen_garden.elements.conversion_technology.sets.relation_conversion_technology_dependent_carrier import (  # noqa: E501
+from zen_garden.model.component.set.conversion_technology.relation_conversion_technology_dependent_carrier import (  # noqa: E501
     RelationConversionTechnologyDependentCarrier,
 )
-from zen_garden.elements.conversion_technology.sets.relation_conversion_technology_input_carrier import (  # noqa: E501
+from zen_garden.model.component.set.conversion_technology.relation_conversion_technology_input_carrier import (  # noqa: E501
     RelationConversionTechnologyInputCarrier,
 )
-from zen_garden.elements.conversion_technology.sets.relation_conversion_technology_output_carrier import (  # noqa: E501
+from zen_garden.model.component.set.conversion_technology.relation_conversion_technology_output_carrier import (  # noqa: E501
     RelationConversionTechnologyOutputCarrier,
 )
-from zen_garden.elements.energy_system.sets.relation_edge_node import (
+from zen_garden.model.component.set.energy_system.relation_edge_node import (
     RelationEdgeEndNode,
     RelationEdgeStartNode,
 )
-from zen_garden.elements.energy_system.sets.relation_year_representative_hour_storage import (  # noqa: E501
+from zen_garden.model.component.set.energy_system.relation_year_representative_hour_storage import (  # noqa: E501
     RelationYearRepresentativeHourStorage,
 )
-from zen_garden.elements.energy_system.sets.set_representative_hours import (
+from zen_garden.model.component.set.energy_system.set_representative_hours import (
     SetRepresentativeHours,
 )
-from zen_garden.elements.retrofitting_technology.sets.relation_retrofitting_technology_base_technology import (  # noqa: E501
+from zen_garden.model.component.set.retrofitting_technology.relation_retrofitting_technology_base_technology import (  # noqa: E501
     RelationRetrofittingTechnologyBaseTechnology,
 )
-from zen_garden.elements.technology.sets.relation_technology_existing_capacity import (
+from zen_garden.model.component.set.technology.relation_technology_existing_capacity import (  # noqa: E501
     RelationTechnologyExistingCapacity,
 )
-from zen_garden.elements.technology.sets.relation_technology_reference_carrier import (  # noqa: E501
+from zen_garden.model.component.set.technology.relation_technology_reference_carrier import (  # noqa: E501
     RelationTechnologyReferenceCarrier,
 )
 from zen_garden.model.registries.set import RelationSet

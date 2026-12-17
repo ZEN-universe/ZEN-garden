@@ -1,34 +1,34 @@
-from zen_garden.elements.conversion_technology.expressions.conversion_reference_flow import (  # noqa: E501
+from zen_garden.model.algebra import combine
+from zen_garden.model.component.expression.conversion_technology.conversion_reference_flow import (  # noqa: E501
     ConversionReferenceFlow,
 )
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.storage_technology.storage_throughput import (  # noqa: E501
+    StorageThroughput,
+)
+from zen_garden.model.component.mask.technology import PowerOperationMask
+from zen_garden.model.component.parameter.technology.carbon_intensity_technology import (  # noqa: E501
+    CarbonIntensityTechnology,
+)
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetRepresentativeHours,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.energy_system.sets.set_nodes import SetNodes
-from zen_garden.elements.storage_technology.expressions.storage_throughput import (
-    StorageThroughput,
-)
-from zen_garden.elements.technology.masks import PowerOperationMask
-from zen_garden.elements.technology.parameters.carbon_intensity_technology import (
-    CarbonIntensityTechnology,
-)
-from zen_garden.elements.technology.sets.set_conversion_technologies import (
+from zen_garden.model.component.set.energy_system.set_nodes import SetNodes
+from zen_garden.model.component.set.technology.set_conversion_technologies import (
     SetConversionTechnologies,
 )
-from zen_garden.elements.technology.sets.set_storage_technologies import (
+from zen_garden.model.component.set.technology.set_storage_technologies import (
     SetStorageTechnologies,
 )
-from zen_garden.elements.technology.sets.set_transport_technologies import (
+from zen_garden.model.component.set.technology.set_transport_technologies import (
     SetTransportTechnologies,
 )
-from zen_garden.elements.transport_technology.variables.flow_transport import (
+from zen_garden.model.component.variable.transport_technology.flow_transport import (
     FlowTransport,
 )
-from zen_garden.model.algebra import combine
-from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class CarbonEmissionsTechnology(GenericExpression):

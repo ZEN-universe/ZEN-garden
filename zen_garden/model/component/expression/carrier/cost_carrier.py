@@ -1,14 +1,14 @@
-from zen_garden.elements.carrier.parameters.price_export import PriceExport
-from zen_garden.elements.carrier.parameters.price_import import PriceImport
-from zen_garden.elements.carrier.variables.flow_export import FlowExport
-from zen_garden.elements.carrier.variables.flow_import import FlowImport
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.carrier.price_export import PriceExport
+from zen_garden.model.component.parameter.carrier.price_import import PriceImport
+from zen_garden.model.component.set.energy_system import (
     SetCarriers,
     SetNodes,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.variable.carrier.flow_export import FlowExport
+from zen_garden.model.component.variable.carrier.flow_import import FlowImport
 
 
 class CostCarrier(GenericExpression):

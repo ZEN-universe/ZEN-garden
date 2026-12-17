@@ -1,15 +1,17 @@
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.mask.storage_technology import StorageStateMask
+from zen_garden.model.component.set.energy_system import (
     SetNodes,
     SetRepresentativeHoursStorage,
     SetYears,
 )
-from zen_garden.elements.storage_technology.masks import StorageStateMask
-from zen_garden.elements.storage_technology.variables.capacity_energy import (
+from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.component.variable.storage_technology.capacity_energy import (
     CapacityEnergy,
 )
-from zen_garden.elements.storage_technology.variables.storage_level import StorageLevel
-from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.variable.storage_technology.storage_level import (
+    StorageLevel,
+)
 
 
 class StorageLevelMaxConstraint(GenericConstraint):

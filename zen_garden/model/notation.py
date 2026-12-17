@@ -107,9 +107,9 @@ _PLACEHOLDER = re.compile(
 @cache
 def model_sets() -> dict[str, type]:
     """Return the domain sets of all element types and the structural indices."""
-    from zen_garden.elements import ELEMENT_TYPE_CLASSES, EnergySystem
     from zen_garden.model.component.index import STRUCTURAL_INDICES
     from zen_garden.model.component.set.set import GenericDomainSet
+    from zen_garden.model.element import ELEMENT_TYPE_CLASSES, EnergySystem
 
     found: dict[str, type] = {index.name: index for index in STRUCTURAL_INDICES}
     for element_class in (EnergySystem, *ELEMENT_TYPE_CLASSES.values()):
@@ -122,7 +122,7 @@ def model_sets() -> dict[str, type]:
 @cache
 def model_components() -> dict[str, type]:
     """Return the parameters, variables and expressions of all element types."""
-    from zen_garden.elements import ELEMENT_TYPE_CLASSES, EnergySystem
+    from zen_garden.model.element import ELEMENT_TYPE_CLASSES, EnergySystem
 
     found: dict[str, type] = {}
     for element_class in (EnergySystem, *ELEMENT_TYPE_CLASSES.values()):

@@ -1,12 +1,12 @@
-from zen_garden.elements.energy_system.sets import SetEdges, SetYears
-from zen_garden.elements.technology.sets import SetTransportTechnologies
-from zen_garden.elements.transport_technology.parameters.capex_specific_transport import (  # noqa: E501
-    CapexSpecificTransport,
-)
 from zen_garden.model.component.parameter.parameter import (
     InputParameter,
     ParameterInputData,
 )
+from zen_garden.model.component.parameter.transport_technology.capex_specific_transport import (  # noqa: E501
+    CapexSpecificTransport,
+)
+from zen_garden.model.component.set.energy_system import SetEdges, SetYears
+from zen_garden.model.component.set.technology import SetTransportTechnologies
 
 
 class CapexPerDistanceTransport(InputParameter):

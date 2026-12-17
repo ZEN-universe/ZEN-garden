@@ -2,19 +2,19 @@
 
 import xarray as xr
 
-from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
-from zen_garden.elements.energy_system.sets.set_nodes import SetNodes
-from zen_garden.elements.energy_system.sets.set_representative_hours import (
-    SetRepresentativeHours,
-)
-from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.elements.storage_technology.parameters.flow_storage_inflow import (
+from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.parameter.storage_technology.flow_storage_inflow import (  # noqa: E501
     FlowStorageInflow,
 )
-from zen_garden.elements.technology.sets.set_storage_technologies import (
+from zen_garden.model.component.set.energy_system import SetLocation, SetTechnologies
+from zen_garden.model.component.set.energy_system.set_nodes import SetNodes
+from zen_garden.model.component.set.energy_system.set_representative_hours import (
+    SetRepresentativeHours,
+)
+from zen_garden.model.component.set.energy_system.set_years import SetYears
+from zen_garden.model.component.set.technology.set_storage_technologies import (
     SetStorageTechnologies,
 )
-from zen_garden.model.component.mask.mask import GenericMask
 
 
 class StorageInflowMask(GenericMask):

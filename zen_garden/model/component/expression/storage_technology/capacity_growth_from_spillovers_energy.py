@@ -3,23 +3,25 @@ import itertools
 import pandas as pd
 import xarray as xr
 
-from zen_garden.elements.energy_system.parameters.interval_between_years import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.helper.technology.diffusion import (
+    storage_energy_diffusion_rate,
+)
+from zen_garden.model.component.parameter.energy_system.interval_between_years import (
     IntervalBetweenYears,
 )
-from zen_garden.elements.energy_system.parameters.knowledge_depreciation_rate import (
+from zen_garden.model.component.parameter.energy_system.knowledge_depreciation_rate import (  # noqa: E501
     KnowledgeDepreciationRate,
 )
-from zen_garden.elements.energy_system.parameters.knowledge_spillover_rate import (
+from zen_garden.model.component.parameter.energy_system.knowledge_spillover_rate import (  # noqa: E501
     KnowledgeSpilloverRate,
 )
-from zen_garden.elements.energy_system.sets.set_nodes import SetNodes
-from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.elements.storage_technology.variables.capacity_addition_energy import (
+from zen_garden.model.component.set.energy_system.set_nodes import SetNodes
+from zen_garden.model.component.set.energy_system.set_years import SetYears
+from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.component.variable.storage_technology.capacity_addition_energy import (  # noqa: E501
     CapacityAdditionEnergy,
 )
-from zen_garden.elements.technology.diffusion import storage_energy_diffusion_rate
-from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class CapacityGrowthFromSpilloversEnergy(GenericExpression):

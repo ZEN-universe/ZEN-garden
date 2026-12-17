@@ -1,22 +1,24 @@
 """Storage-level change after standing losses."""
 
-from zen_garden.elements.energy_system.parameters.duration_representative_hours_storage import (  # noqa: E501
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.helper.storage_technology.storage_time import (
+    get_previous_storage_time_step_arrays,
+)
+from zen_garden.model.component.parameter.energy_system.duration_representative_hours_storage import (  # noqa: E501
     DurationRepresentativeHoursStorage,
 )
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.parameter.storage_technology.self_discharge import (
+    SelfDischarge,
+)
+from zen_garden.model.component.set.energy_system import (
     SetNodes,
     SetRepresentativeHoursStorage,
     SetYears,
 )
-from zen_garden.elements.storage_technology.parameters.self_discharge import (
-    SelfDischarge,
+from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.component.variable.storage_technology.storage_level import (
+    StorageLevel,
 )
-from zen_garden.elements.storage_technology.storage_time import (
-    get_previous_storage_time_step_arrays,
-)
-from zen_garden.elements.storage_technology.variables.storage_level import StorageLevel
-from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class StorageLevelChangeAfterSelfDischarge(GenericExpression):

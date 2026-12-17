@@ -1,15 +1,15 @@
 """Beginning-of-year available-capacity constraint."""
 
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.technology.capacity_previous import (
+    CapacityPrevious,
+)
+from zen_garden.model.component.mask.technology import CapacityAvailableMask
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.expressions.capacity_previous import (
-    CapacityPrevious,
-)
-from zen_garden.elements.technology.masks import CapacityAvailableMask
-from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class TechnologyLifetimePreviousConstraint(GenericConstraint):

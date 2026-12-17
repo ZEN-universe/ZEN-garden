@@ -1,12 +1,12 @@
-from zen_garden.elements.energy_system.sets import SetNodes, SetYears
-from zen_garden.elements.storage_technology.expressions.storage_overnight_capex_energy import (  # noqa: E501
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.storage_technology.storage_overnight_capex_energy import (  # noqa: E501
     StorageOvernightCapexEnergy,
 )
-from zen_garden.elements.storage_technology.masks import (
+from zen_garden.model.component.mask.storage_technology import (
     EnergyCapacityAdditionEligibleMask,
 )
-from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system import SetNodes, SetYears
+from zen_garden.model.component.set.technology import SetStorageTechnologies
 
 
 class CostCapexOvernightEnergy(GenericExpression):

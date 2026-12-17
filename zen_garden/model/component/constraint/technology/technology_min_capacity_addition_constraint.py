@@ -1,17 +1,19 @@
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.mask.technology import CapacityAdditionEligibleMask
+from zen_garden.model.component.parameter.technology.capacity_addition_min import (
+    CapacityAdditionMin,
+)
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.masks import CapacityAdditionEligibleMask
-from zen_garden.elements.technology.parameters.capacity_addition_min import (
-    CapacityAdditionMin,
+from zen_garden.model.component.variable.technology.capacity_addition import (
+    CapacityAddition,
 )
-from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.elements.technology.variables.technology_installation import (
+from zen_garden.model.component.variable.technology.technology_installation import (
     TechnologyInstallation,
 )
-from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class TechnologyMinCapacityAdditionConstraint(GenericConstraint):

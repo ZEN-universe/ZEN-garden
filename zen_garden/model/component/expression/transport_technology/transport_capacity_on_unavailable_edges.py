@@ -2,18 +2,20 @@
 
 import numpy as np
 
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.transport_technology.distance import Distance
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.energy_system.sets.set_edges import SetEdges
-from zen_garden.elements.technology.sets.set_transport_technologies import (
+from zen_garden.model.component.set.energy_system.set_edges import SetEdges
+from zen_garden.model.component.set.technology.set_transport_technologies import (
     SetTransportTechnologies,
 )
-from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.elements.transport_technology.parameters.distance import Distance
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.variable.technology.capacity_addition import (
+    CapacityAddition,
+)
 
 
 class TransportCapacityOnUnavailableEdges(GenericExpression):

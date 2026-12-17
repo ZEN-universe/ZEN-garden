@@ -1,21 +1,21 @@
 """Combined charging and discharging activity of storage technologies."""
 
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetRepresentativeHours,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.storage_technology.variables.flow_storage_charge import (
-    FlowStorageCharge,
-)
-from zen_garden.elements.storage_technology.variables.flow_storage_discharge import (
-    FlowStorageDischarge,
-)
-from zen_garden.elements.technology.sets.set_storage_technologies import (
+from zen_garden.model.component.set.technology.set_storage_technologies import (
     SetStorageTechnologies,
 )
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.variable.storage_technology.flow_storage_charge import (
+    FlowStorageCharge,
+)
+from zen_garden.model.component.variable.storage_technology.flow_storage_discharge import (  # noqa: E501
+    FlowStorageDischarge,
+)
 
 
 class StorageThroughput(GenericExpression):

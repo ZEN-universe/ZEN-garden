@@ -1,24 +1,26 @@
 import numpy as np
 
-from zen_garden.elements.energy_system.sets import SetTechnologies, SetYears
-from zen_garden.elements.technology.diffusion import (
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.technology.capacity_growth_from_existing_capacity import (  # noqa: E501
+    CapacityGrowthFromExistingCapacity,
+)
+from zen_garden.model.component.expression.technology.capacity_growth_from_local_learning import (  # noqa: E501
+    CapacityGrowthFromLocalLearning,
+)
+from zen_garden.model.component.expression.technology.capacity_growth_from_unbounded_market import (  # noqa: E501
+    CapacityGrowthFromUnboundedMarket,
+)
+from zen_garden.model.component.helper.technology.diffusion import (
     diffusion_rate,
     technology_location_mask,
 )
-from zen_garden.elements.technology.expressions.capacity_growth_from_existing_capacity import (  # noqa: E501
-    CapacityGrowthFromExistingCapacity,
-)
-from zen_garden.elements.technology.expressions.capacity_growth_from_local_learning import (  # noqa: E501
-    CapacityGrowthFromLocalLearning,
-)
-from zen_garden.elements.technology.expressions.capacity_growth_from_unbounded_market import (  # noqa: E501
-    CapacityGrowthFromUnboundedMarket,
-)
-from zen_garden.elements.technology.parameters.capacity_addition_unbounded import (
+from zen_garden.model.component.parameter.technology.capacity_addition_unbounded import (  # noqa: E501
     CapacityAdditionUnbounded,
 )
-from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.set.energy_system import SetTechnologies, SetYears
+from zen_garden.model.component.variable.technology.capacity_addition import (
+    CapacityAddition,
+)
 from zen_garden.model.linear_expression import align_and_mask
 
 

@@ -2,18 +2,20 @@
 
 import xarray as xr
 
-from zen_garden.elements.energy_system.sets import SetLocation
-from zen_garden.elements.energy_system.sets.set_technologies import SetTechnologies
-from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.elements.technology.masks._utils import year_offset
-from zen_garden.elements.technology.parameters.capacity_investment_existing import (
+from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.mask.technology._utils import year_offset
+from zen_garden.model.component.parameter.technology.capacity_investment_existing import (  # noqa: E501
     CapacityInvestmentExisting,
 )
-from zen_garden.elements.technology.parameters.capacity_limit import CapacityLimit
-from zen_garden.elements.technology.parameters.existing_capacities import (
+from zen_garden.model.component.parameter.technology.capacity_limit import CapacityLimit
+from zen_garden.model.component.parameter.technology.existing_capacities import (
     ExistingCapacities,
 )
-from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.set.energy_system import SetLocation
+from zen_garden.model.component.set.energy_system.set_technologies import (
+    SetTechnologies,
+)
+from zen_garden.model.component.set.energy_system.set_years import SetYears
 
 
 class CapacityAdditionEligibleMask(GenericMask):

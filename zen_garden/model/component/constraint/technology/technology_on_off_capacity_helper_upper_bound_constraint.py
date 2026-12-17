@@ -1,17 +1,17 @@
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetRepresentativeHours,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.sets.set_on_off_technologies import (
+from zen_garden.model.component.set.technology.set_on_off_technologies import (
     SetOnOffTechnologies,
 )
-from zen_garden.elements.technology.variables.capacity import Capacity
-from zen_garden.elements.technology.variables.capacity_on_off_helper_var import (
+from zen_garden.model.component.variable.technology.capacity import Capacity
+from zen_garden.model.component.variable.technology.capacity_on_off_helper_var import (
     CapacityOnOffHelperVar,
 )
-from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.linear_expression import align_and_mask
 
 

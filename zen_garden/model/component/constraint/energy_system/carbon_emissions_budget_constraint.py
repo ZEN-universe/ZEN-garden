@@ -1,11 +1,11 @@
-from zen_garden.elements.energy_system.expressions.emissions_counted_toward_budget import (  # noqa: E501
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.energy_system.emissions_counted_toward_budget import (  # noqa: E501
     EmissionsCountedTowardBudget,
 )
-from zen_garden.elements.energy_system.parameters.carbon_emissions_budget import (
+from zen_garden.model.component.parameter.energy_system.carbon_emissions_budget import (
     CarbonEmissionsBudget,
 )
-from zen_garden.elements.energy_system.sets import SetYears
-from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.set.energy_system import SetYears
 
 
 class CarbonEmissionsBudgetConstraint(GenericConstraint):

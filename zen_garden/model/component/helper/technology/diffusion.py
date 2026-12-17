@@ -4,23 +4,25 @@ The helpers take the model view ``m`` of a hook (``define`` or
 ``should_construct``); the reads are recorded on it.
 """
 
-from zen_garden.elements.energy_system.parameters.interval_between_years import (
+from zen_garden.model.component.parameter.energy_system.interval_between_years import (
     IntervalBetweenYears,
 )
-from zen_garden.elements.energy_system.sets.set_nodes import SetNodes
-from zen_garden.elements.storage_technology.variables.capacity_addition_energy import (
-    CapacityAdditionEnergy,
-)
-from zen_garden.elements.technology.parameters.max_diffusion_rate import (
+from zen_garden.model.component.parameter.technology.max_diffusion_rate import (
     MaxDiffusionRate,
 )
-from zen_garden.elements.technology.sets.relation_technology_location import (
+from zen_garden.model.component.set.energy_system.set_nodes import SetNodes
+from zen_garden.model.component.set.technology.relation_technology_location import (
     RelationTechnologyLocation,
 )
-from zen_garden.elements.technology.sets.set_storage_technologies import (
+from zen_garden.model.component.set.technology.set_storage_technologies import (
     SetStorageTechnologies,
 )
-from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
+from zen_garden.model.component.variable.storage_technology.capacity_addition_energy import (  # noqa: E501
+    CapacityAdditionEnergy,
+)
+from zen_garden.model.component.variable.technology.capacity_addition import (
+    CapacityAddition,
+)
 
 
 def diffusion_rate(m):

@@ -1,13 +1,15 @@
-from zen_garden.elements.energy_system.sets import SetNodes, SetYears
-from zen_garden.elements.storage_technology.masks import EnergyCapacityAvailableMask
-from zen_garden.elements.storage_technology.parameters.capacity_lower_limit_energy import (  # noqa: E501
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.mask.storage_technology import (
+    EnergyCapacityAvailableMask,
+)
+from zen_garden.model.component.parameter.storage_technology.capacity_lower_limit_energy import (  # noqa: E501
     CapacityLowerLimitEnergy,
 )
-from zen_garden.elements.storage_technology.variables.capacity_energy import (
+from zen_garden.model.component.set.energy_system import SetNodes, SetYears
+from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.component.variable.storage_technology.capacity_energy import (
     CapacityEnergy,
 )
-from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class StorageEnergyCapacityLowerLimitConstraint(GenericConstraint):

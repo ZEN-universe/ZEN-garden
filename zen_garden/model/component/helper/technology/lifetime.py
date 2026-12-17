@@ -5,12 +5,14 @@ The helpers take the model view ``m`` of a hook; the reads are recorded on it.
 
 import numpy as np
 
-from zen_garden.elements.energy_system.parameters.interval_between_years import (
+from zen_garden.model.component.parameter.energy_system.interval_between_years import (
     IntervalBetweenYears,
 )
-from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.elements.technology.parameters.depreciation_time import DepreciationTime
-from zen_garden.elements.technology.parameters.lifetime import Lifetime
+from zen_garden.model.component.parameter.technology.depreciation_time import (
+    DepreciationTime,
+)
+from zen_garden.model.component.parameter.technology.lifetime import Lifetime
+from zen_garden.model.component.set.energy_system.set_years import SetYears
 
 
 def get_active_vintage_years(

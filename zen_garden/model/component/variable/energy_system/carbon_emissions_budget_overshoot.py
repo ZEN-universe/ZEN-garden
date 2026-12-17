@@ -1,4 +1,4 @@
-from zen_garden.elements.energy_system.sets import SetYears
+from zen_garden.model.component.set.energy_system import SetYears
 from zen_garden.model.component.variable.variable import GenericVariable
 
 

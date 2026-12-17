@@ -1,10 +1,10 @@
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetRepresentativeHours,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.variables.tech_on_var import TechOnVar
+from zen_garden.model.component.variable.technology.tech_on_var import TechOnVar
 
 
 class CapacityOnOffHelperVar(TechOnVar):

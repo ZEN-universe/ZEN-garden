@@ -1,21 +1,21 @@
-from zen_garden.elements.conversion_technology.expressions.conversion_dependent_flow import (  # noqa: E501
+from zen_garden.model.algebra import align_to, combine, normalize_constant
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.conversion_technology.conversion_dependent_flow import (  # noqa: E501
     ConversionDependentFlow,
 )
-from zen_garden.elements.conversion_technology.expressions.conversion_reference_flow import (  # noqa: E501
+from zen_garden.model.component.expression.conversion_technology.conversion_reference_flow import (  # noqa: E501
     ConversionReferenceFlow,
 )
-from zen_garden.elements.conversion_technology.parameters.conversion_factor import (
+from zen_garden.model.component.parameter.conversion_technology.conversion_factor import (  # noqa: E501
     ConversionFactor,
 )
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.set.energy_system import (
     SetCarriers,
     SetNodes,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.elements.technology.sets import SetConversionTechnologies
-from zen_garden.model.algebra import align_to, combine, normalize_constant
-from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.set.technology import SetConversionTechnologies
 
 
 class CarrierConversionConstraint(GenericConstraint):

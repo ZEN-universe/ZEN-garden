@@ -1,20 +1,20 @@
 import pandas as pd
 
-from zen_garden.elements.energy_system.parameters.market_share_unbounded import (
-    MarketShareUnbounded,
-)
-from zen_garden.elements.energy_system.sets import SetNodes, SetYears
-from zen_garden.elements.energy_system.sets.set_carriers import SetCarriers
-from zen_garden.elements.storage_technology.expressions.capacity_previous_energy import (  # noqa: E501
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.storage_technology.capacity_previous_energy import (  # noqa: E501
     CapacityPreviousEnergy,
 )
-from zen_garden.elements.technology.sets.relation_technology_reference_carrier import (  # noqa: E501
+from zen_garden.model.component.parameter.energy_system.market_share_unbounded import (
+    MarketShareUnbounded,
+)
+from zen_garden.model.component.set.energy_system import SetNodes, SetYears
+from zen_garden.model.component.set.energy_system.set_carriers import SetCarriers
+from zen_garden.model.component.set.technology.relation_technology_reference_carrier import (  # noqa: E501
     RelationTechnologyReferenceCarrier,
 )
-from zen_garden.elements.technology.sets.set_storage_technologies import (
+from zen_garden.model.component.set.technology.set_storage_technologies import (
     SetStorageTechnologies,
 )
-from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class CapacityGrowthFromUnboundedMarketEnergy(GenericExpression):

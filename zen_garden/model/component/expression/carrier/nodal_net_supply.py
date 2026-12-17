@@ -1,34 +1,34 @@
 """Net carrier supply at each model node."""
 
-from zen_garden.elements.carrier.expressions.nodal_conversion_consumption import (
+from zen_garden.model.algebra import combine
+from zen_garden.model.component.expression.carrier.nodal_conversion_consumption import (
     NodalConversionConsumption,
 )
-from zen_garden.elements.carrier.expressions.nodal_conversion_production import (
+from zen_garden.model.component.expression.carrier.nodal_conversion_production import (
     NodalConversionProduction,
 )
-from zen_garden.elements.carrier.expressions.nodal_storage_charging import (
+from zen_garden.model.component.expression.carrier.nodal_storage_charging import (
     NodalStorageCharging,
 )
-from zen_garden.elements.carrier.expressions.nodal_storage_discharging import (
+from zen_garden.model.component.expression.carrier.nodal_storage_discharging import (
     NodalStorageDischarging,
 )
-from zen_garden.elements.carrier.expressions.nodal_transport_inflow import (
+from zen_garden.model.component.expression.carrier.nodal_transport_inflow import (
     NodalTransportInflow,
 )
-from zen_garden.elements.carrier.expressions.nodal_transport_outflow import (
+from zen_garden.model.component.expression.carrier.nodal_transport_outflow import (
     NodalTransportOutflow,
 )
-from zen_garden.elements.carrier.variables.flow_export import FlowExport
-from zen_garden.elements.carrier.variables.flow_import import FlowImport
-from zen_garden.elements.carrier.variables.shed_demand import ShedDemand
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system import (
     SetCarriers,
     SetNodes,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.model.algebra import combine
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.variable.carrier.flow_export import FlowExport
+from zen_garden.model.component.variable.carrier.flow_import import FlowImport
+from zen_garden.model.component.variable.carrier.shed_demand import ShedDemand
 
 
 class NodalNetSupply(GenericExpression):

@@ -1,17 +1,17 @@
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.mask.storage_technology import StorageOperationMask
+from zen_garden.model.component.parameter.storage_technology.flow_storage_inflow import (  # noqa: E501
+    FlowStorageInflow,
+)
+from zen_garden.model.component.set.energy_system import (
     SetNodes,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.elements.storage_technology.masks import StorageOperationMask
-from zen_garden.elements.storage_technology.parameters.flow_storage_inflow import (
-    FlowStorageInflow,
-)
-from zen_garden.elements.storage_technology.variables.flow_storage_spillage import (
+from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.component.variable.storage_technology.flow_storage_spillage import (  # noqa: E501
     FlowStorageSpillage,
 )
-from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class FlowStorageSpillageConstraint(GenericConstraint):

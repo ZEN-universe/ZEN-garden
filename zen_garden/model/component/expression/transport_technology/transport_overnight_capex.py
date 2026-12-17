@@ -2,27 +2,29 @@
 
 import numpy as np
 
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.transport_technology.capex_specific_transport import (  # noqa: E501
+    CapexSpecificTransport,
+)
+from zen_garden.model.component.parameter.transport_technology.distance import Distance
+from zen_garden.model.component.parameter.transport_technology.transport_capex_distance import (  # noqa: E501
+    TransportCapexDistance,
+)
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.energy_system.sets.set_edges import SetEdges
-from zen_garden.elements.technology.sets.set_transport_technologies import (
+from zen_garden.model.component.set.energy_system.set_edges import SetEdges
+from zen_garden.model.component.set.technology.set_transport_technologies import (
     SetTransportTechnologies,
 )
-from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.elements.technology.variables.technology_installation import (
+from zen_garden.model.component.variable.technology.capacity_addition import (
+    CapacityAddition,
+)
+from zen_garden.model.component.variable.technology.technology_installation import (
     TechnologyInstallation,
 )
-from zen_garden.elements.transport_technology.parameters.capex_specific_transport import (  # noqa: E501
-    CapexSpecificTransport,
-)
-from zen_garden.elements.transport_technology.parameters.distance import Distance
-from zen_garden.elements.transport_technology.parameters.transport_capex_distance import (  # noqa: E501
-    TransportCapexDistance,
-)
-from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class TransportOvernightCapex(GenericExpression):

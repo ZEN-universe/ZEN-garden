@@ -1,7 +1,7 @@
 from typing import Literal
 
-from zen_garden.elements.energy_system.sets.set_edges import SetEdges
-from zen_garden.elements.energy_system.sets.set_nodes import SetNodes
+from zen_garden.model.component.set.energy_system.set_edges import SetEdges
+from zen_garden.model.component.set.energy_system.set_nodes import SetNodes
 from zen_garden.model.component.set.set import GenericRelationSet
 
 

@@ -1,23 +1,23 @@
 """Storage energy capacity commissioned from pre-horizon investments."""
 
-from zen_garden.elements.energy_system.sets import SetNodes
-from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.elements.energy_system.sets.set_years_entire_horizon import (
-    SetYearsEntireHorizon,
-)
-from zen_garden.elements.storage_technology.parameters.capacity_investment_existing_energy import (  # noqa: E501
-    CapacityInvestmentExistingEnergy,
-)
-from zen_garden.elements.storage_technology.variables.capacity_addition_energy import (
-    CapacityAdditionEnergy,
-)
-from zen_garden.elements.technology.construction_time import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.helper.technology.construction_time import (
     get_investment_time_mapping,
 )
-from zen_garden.elements.technology.sets.set_storage_technologies import (
+from zen_garden.model.component.parameter.storage_technology.capacity_investment_existing_energy import (  # noqa: E501
+    CapacityInvestmentExistingEnergy,
+)
+from zen_garden.model.component.set.energy_system import SetNodes
+from zen_garden.model.component.set.energy_system.set_years import SetYears
+from zen_garden.model.component.set.energy_system.set_years_entire_horizon import (
+    SetYearsEntireHorizon,
+)
+from zen_garden.model.component.set.technology.set_storage_technologies import (
     SetStorageTechnologies,
 )
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.variable.storage_technology.capacity_addition_energy import (  # noqa: E501
+    CapacityAdditionEnergy,
+)
 
 
 class CapacityAdditionsFromPreHorizonInvestmentsEnergy(GenericExpression):

@@ -410,7 +410,7 @@ are followed by the dotted path of a class or method, respectively.
 
 .. code::
 
-    .. docstring_class:: zen_garden.elements.carrier.Carrier
+    .. docstring_class:: zen_garden.model.element.carrier.Carrier
 
 .. _documentation.component_formulation:
 
@@ -425,7 +425,7 @@ one-sentence ``doc``:
 
 .. code::
 
-    .. component_formulation:: zen_garden.elements.conversion_technology.constraints.CapacityFactorConversionConstraint
+    .. component_formulation:: zen_garden.model.component.constraint.conversion_technology.CapacityFactorConversionConstraint
 
 The placeholders of the formulation are resolved from the component
 declarations, and the domain (``\forall ...``) is generated from ``indices``.

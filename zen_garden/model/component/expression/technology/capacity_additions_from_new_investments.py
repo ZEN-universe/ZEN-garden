@@ -1,15 +1,17 @@
 """Capacity commissioned from decisions inside the modeled horizon."""
 
-from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
-from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.elements.technology.construction_time import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.helper.technology.construction_time import (
     get_investment_time_mapping,
 )
-from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.elements.technology.variables.capacity_investment import (
+from zen_garden.model.component.set.energy_system import SetLocation, SetTechnologies
+from zen_garden.model.component.set.energy_system.set_years import SetYears
+from zen_garden.model.component.variable.technology.capacity_addition import (
+    CapacityAddition,
+)
+from zen_garden.model.component.variable.technology.capacity_investment import (
     CapacityInvestment,
 )
-from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.linear_expression import transpose_linear_expression
 
 

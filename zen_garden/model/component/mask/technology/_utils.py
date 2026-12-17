@@ -2,10 +2,10 @@
 
 import numpy as np
 
-from zen_garden.elements.energy_system.parameters.interval_between_years import (
+from zen_garden.model.component.parameter.energy_system.interval_between_years import (
     IntervalBetweenYears,
 )
-from zen_garden.elements.energy_system.sets.set_years import SetYears
+from zen_garden.model.component.set.energy_system.set_years import SetYears
 
 
 def year_offset(m, technology: str, parameter: str, *, ceil=False):

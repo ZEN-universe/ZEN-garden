@@ -1,15 +1,17 @@
-from zen_garden.elements.carrier.expressions.cost_carrier_total import CostCarrierTotal
-from zen_garden.elements.energy_system.expressions.cost_carbon_emissions_total import (
+from zen_garden.model.component.expression.carrier.cost_carrier_total import (
+    CostCarrierTotal,
+)
+from zen_garden.model.component.expression.energy_system.cost_carbon_emissions_total import (  # noqa: E501
     CostCarbonEmissionsTotal,
 )
-from zen_garden.elements.energy_system.sets import SetYears
-from zen_garden.elements.technology.expressions.cost_capex_yearly_total import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.technology.cost_capex_yearly_total import (
     CostCapexYearlyTotal,
 )
-from zen_garden.elements.technology.expressions.cost_opex_yearly_total import (
+from zen_garden.model.component.expression.technology.cost_opex_yearly_total import (
     CostOpexYearlyTotal,
 )
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system import SetYears
 
 
 class CostTotal(GenericExpression):

@@ -2,26 +2,26 @@
 
 import numpy as np
 
-from zen_garden.elements.energy_system.expressions.carbon_emissions_annual import (
+from zen_garden.model.component.expression.energy_system.carbon_emissions_annual import (  # noqa: E501
     CarbonEmissionsAnnual,
 )
-from zen_garden.elements.energy_system.parameters.price_carbon_emissions import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.energy_system.price_carbon_emissions import (
     PriceCarbonEmissions,
 )
-from zen_garden.elements.energy_system.parameters.price_carbon_emissions_annual_overshoot import (  # noqa: E501
+from zen_garden.model.component.parameter.energy_system.price_carbon_emissions_annual_overshoot import (  # noqa: E501
     PriceCarbonEmissionsAnnualOvershoot,
 )
-from zen_garden.elements.energy_system.parameters.price_carbon_emissions_budget_overshoot import (  # noqa: E501
+from zen_garden.model.component.parameter.energy_system.price_carbon_emissions_budget_overshoot import (  # noqa: E501
     PriceCarbonEmissionsBudgetOvershoot,
 )
-from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.elements.energy_system.variables.carbon_emissions_annual_overshoot import (  # noqa: E501
+from zen_garden.model.component.set.energy_system.set_years import SetYears
+from zen_garden.model.component.variable.energy_system.carbon_emissions_annual_overshoot import (  # noqa: E501
     CarbonEmissionsAnnualOvershoot,
 )
-from zen_garden.elements.energy_system.variables.carbon_emissions_budget_overshoot import (  # noqa: E501
+from zen_garden.model.component.variable.energy_system.carbon_emissions_budget_overshoot import (  # noqa: E501
     CarbonEmissionsBudgetOvershoot,
 )
-from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class AnnualCarbonCost(GenericExpression):

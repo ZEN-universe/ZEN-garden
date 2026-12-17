@@ -1,12 +1,12 @@
 import numpy as np
 
-from zen_garden.elements.energy_system.sets import SetEdges
-from zen_garden.elements.technology.sets import SetTransportTechnologies
-from zen_garden.elements.transport_technology.parameters.distance import Distance
 from zen_garden.model.component.parameter.parameter import (
     InputParameter,
     ParameterInputData,
 )
+from zen_garden.model.component.parameter.transport_technology.distance import Distance
+from zen_garden.model.component.set.energy_system import SetEdges
+from zen_garden.model.component.set.technology import SetTransportTechnologies
 
 
 class TransportLossFactor(InputParameter):

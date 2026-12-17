@@ -1,12 +1,14 @@
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.mask.technology import CapacityAvailableMask
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.masks import CapacityAvailableMask
-from zen_garden.elements.technology.variables.capacity import Capacity
-from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.variable.technology.capacity import Capacity
+from zen_garden.model.component.variable.technology.capacity_addition import (
+    CapacityAddition,
+)
 
 
 class CapacityPrevious(GenericExpression):

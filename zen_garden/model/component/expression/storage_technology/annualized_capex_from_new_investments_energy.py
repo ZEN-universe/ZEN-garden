@@ -4,22 +4,28 @@ import itertools
 
 import pandas as pd
 
-from zen_garden.elements.energy_system.parameters.discount_rate import DiscountRate
-from zen_garden.elements.energy_system.sets import SetNodes
-from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.elements.storage_technology.expressions.cost_capex_overnight_energy import (  # noqa: E501
-    CostCapexOvernightEnergy,
-)
-from zen_garden.elements.storage_technology.variables.capacity_energy import (
-    CapacityEnergy,
-)
-from zen_garden.elements.technology.lifetime import get_active_vintage_years
-from zen_garden.elements.technology.parameters.depreciation_time import DepreciationTime
-from zen_garden.elements.technology.sets.set_storage_technologies import (
-    SetStorageTechnologies,
-)
 from zen_garden.model.algebra import normalize_constant
 from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.storage_technology.cost_capex_overnight_energy import (  # noqa: E501
+    CostCapexOvernightEnergy,
+)
+from zen_garden.model.component.helper.technology.lifetime import (
+    get_active_vintage_years,
+)
+from zen_garden.model.component.parameter.energy_system.discount_rate import (
+    DiscountRate,
+)
+from zen_garden.model.component.parameter.technology.depreciation_time import (
+    DepreciationTime,
+)
+from zen_garden.model.component.set.energy_system import SetNodes
+from zen_garden.model.component.set.energy_system.set_years import SetYears
+from zen_garden.model.component.set.technology.set_storage_technologies import (
+    SetStorageTechnologies,
+)
+from zen_garden.model.component.variable.storage_technology.capacity_energy import (
+    CapacityEnergy,
+)
 from zen_garden.model.linear_expression import transpose_linear_expression
 
 

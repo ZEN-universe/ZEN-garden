@@ -1,9 +1,11 @@
-from zen_garden.elements.energy_system.sets import SetYears
-from zen_garden.elements.storage_technology.expressions.cost_capex_yearly_energy import (  # noqa: E501
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.storage_technology.cost_capex_yearly_energy import (  # noqa: E501
     CostCapexYearlyEnergy,
 )
-from zen_garden.elements.technology.expressions.cost_capex_yearly import CostCapexYearly
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.technology.cost_capex_yearly import (
+    CostCapexYearly,
+)
+from zen_garden.model.component.set.energy_system import SetYears
 
 
 class CostCapexYearlyTotal(GenericExpression):

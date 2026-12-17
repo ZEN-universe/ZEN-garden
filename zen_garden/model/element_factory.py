@@ -4,8 +4,8 @@ import copy
 import logging
 from typing import TYPE_CHECKING
 
-from zen_garden.elements.energy_system import EnergySystem
-from zen_garden.model.element import Element
+from zen_garden.model.element.element import Element
+from zen_garden.model.element.energy_system import EnergySystem
 from zen_garden.utils.workflow_step import workflow_step
 
 if TYPE_CHECKING:

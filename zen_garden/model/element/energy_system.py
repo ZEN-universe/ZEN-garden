@@ -5,17 +5,21 @@ from typing import ClassVar
 
 import pandas as pd
 
-from zen_garden.elements.energy_system.constraints import ENERGY_SYSTEM_CONSTRAINTS
-from zen_garden.elements.energy_system.expressions import ENERGY_SYSTEM_EXPRESSIONS
-from zen_garden.elements.energy_system.parameters import ENERGY_SYSTEM_PARAMETERS
-from zen_garden.elements.energy_system.sets import ENERGY_SYSTEM_SETS
-from zen_garden.elements.energy_system.variables import ENERGY_SYSTEM_VARIABLES
 from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.constraint.energy_system import (
+    ENERGY_SYSTEM_CONSTRAINTS,
+)
+from zen_garden.model.component.expression.energy_system import (
+    ENERGY_SYSTEM_EXPRESSIONS,
+)
 from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.energy_system import ENERGY_SYSTEM_PARAMETERS
 from zen_garden.model.component.parameter.parameter import GenericParameter
+from zen_garden.model.component.set.energy_system import ENERGY_SYSTEM_SETS
 from zen_garden.model.component.set.set import SetDeclaration
+from zen_garden.model.component.variable.energy_system import ENERGY_SYSTEM_VARIABLES
 from zen_garden.model.component.variable.variable import GenericVariable
-from zen_garden.model.element import Element
+from zen_garden.model.element.element import Element
 
 
 class EnergySystem(Element):

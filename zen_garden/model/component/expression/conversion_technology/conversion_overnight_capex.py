@@ -2,20 +2,22 @@
 
 import numpy as np
 
-from zen_garden.elements.conversion_technology.parameters.capex_specific_conversion import (  # noqa: E501
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.conversion_technology.capex_specific_conversion import (  # noqa: E501
     CapexSpecificConversion,
 )
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.energy_system.sets.set_nodes import SetNodes
-from zen_garden.elements.technology.sets.set_conversion_technologies import (
+from zen_garden.model.component.set.energy_system.set_nodes import SetNodes
+from zen_garden.model.component.set.technology.set_conversion_technologies import (
     SetConversionTechnologies,
 )
-from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.variable.technology.capacity_addition import (
+    CapacityAddition,
+)
 
 
 class ConversionOvernightCapex(GenericExpression):

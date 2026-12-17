@@ -1,11 +1,11 @@
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.mask.technology import (
+    CapacityAdditionEligibleMask,
+    InstallationRelevantMask,
+)
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
-)
-from zen_garden.elements.technology.masks import (
-    CapacityAdditionEligibleMask,
-    InstallationRelevantMask,
 )
 from zen_garden.model.component.variable.variable import GenericVariable
 

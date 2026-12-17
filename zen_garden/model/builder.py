@@ -45,7 +45,7 @@ from zen_garden.model.lazy_build import LazyBuilder
 if TYPE_CHECKING:
     from zen_garden.input.network_topology import NetworkTopology
     from zen_garden.model.component.mask.mask import GenericMask
-    from zen_garden.model.element import Element
+    from zen_garden.model.element.element import Element
     from zen_garden.model.element_registry import ElementRegistry
     from zen_garden.model.optimization_model import OptimizationModel
     from zen_garden.model.schema import ModelSchema
@@ -256,7 +256,7 @@ class ModelBuilder:
         """Select the optimization objective from a registered expression.
 
         Objective candidates are built as energy-system expressions (see
-        ``zen_garden.elements.energy_system.expressions``); ``config.analysis``
+        ``zen_garden.model.component.expression.energy_system``); ``config.analysis``
         picks which one to use and with which sense.
         """
         logger.info("Constructing objective")

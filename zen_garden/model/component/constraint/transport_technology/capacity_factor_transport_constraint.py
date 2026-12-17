@@ -1,17 +1,19 @@
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.mask.technology import PowerOperationMask
+from zen_garden.model.component.mask.transport_technology import (
+    FiniteTransportRouteMask,
+)
+from zen_garden.model.component.parameter.technology.max_load import MaxLoad
+from zen_garden.model.component.set.energy_system import (
     SetEdges,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.elements.technology.masks import PowerOperationMask
-from zen_garden.elements.technology.parameters.max_load import MaxLoad
-from zen_garden.elements.technology.sets import SetTransportTechnologies
-from zen_garden.elements.technology.variables.capacity import Capacity
-from zen_garden.elements.transport_technology.masks import FiniteTransportRouteMask
-from zen_garden.elements.transport_technology.variables.flow_transport import (
+from zen_garden.model.component.set.technology import SetTransportTechnologies
+from zen_garden.model.component.variable.technology.capacity import Capacity
+from zen_garden.model.component.variable.transport_technology.flow_transport import (
     FlowTransport,
 )
-from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class CapacityFactorTransportConstraint(GenericConstraint):

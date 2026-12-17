@@ -1,10 +1,10 @@
-from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
-from zen_garden.elements.technology.parameters.lifetime import Lifetime
-from zen_garden.elements.technology.sets import SetExistingCapacityIds
 from zen_garden.model.component.parameter.parameter import (
     InputParameter,
     ParameterInputData,
 )
+from zen_garden.model.component.parameter.technology.lifetime import Lifetime
+from zen_garden.model.component.set.energy_system import SetLocation, SetTechnologies
+from zen_garden.model.component.set.technology import SetExistingCapacityIds
 
 
 class LifetimeExisting(InputParameter):

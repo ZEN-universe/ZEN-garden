@@ -2,16 +2,18 @@
 
 import pandas as pd
 
-from zen_garden.elements.energy_system.expressions.cost_total import CostTotal
-from zen_garden.elements.energy_system.parameters.discount_rate import DiscountRate
-from zen_garden.elements.energy_system.parameters.interval_between_years import (
+from zen_garden.model.component.expression.energy_system.cost_total import CostTotal
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.energy_system.discount_rate import (
+    DiscountRate,
+)
+from zen_garden.model.component.parameter.energy_system.interval_between_years import (
     IntervalBetweenYears,
 )
-from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.elements.energy_system.sets.set_years_entire_horizon import (
+from zen_garden.model.component.set.energy_system.set_years import SetYears
+from zen_garden.model.component.set.energy_system.set_years_entire_horizon import (
     SetYearsEntireHorizon,
 )
-from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class DiscountedAnnualSystemCost(GenericExpression):

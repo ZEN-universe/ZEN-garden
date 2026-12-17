@@ -1,10 +1,12 @@
-from zen_garden.elements.energy_system.sets import SetNodes, SetYears
-from zen_garden.elements.storage_technology.expressions.capacity_previous_energy import (  # noqa: E501
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.storage_technology.capacity_previous_energy import (  # noqa: E501
     CapacityPreviousEnergy,
 )
-from zen_garden.elements.storage_technology.masks import EnergyCapacityAvailableMask
-from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.mask.storage_technology import (
+    EnergyCapacityAvailableMask,
+)
+from zen_garden.model.component.set.energy_system import SetNodes, SetYears
+from zen_garden.model.component.set.technology import SetStorageTechnologies
 
 
 class StorageEnergyLifetimePreviousConstraint(GenericConstraint):

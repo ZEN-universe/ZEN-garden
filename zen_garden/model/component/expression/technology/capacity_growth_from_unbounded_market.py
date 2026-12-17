@@ -1,18 +1,20 @@
 import pandas as pd
 
-from zen_garden.elements.energy_system.parameters.market_share_unbounded import (
-    MarketShareUnbounded,
-)
-from zen_garden.elements.energy_system.sets import SetLocation, SetYears
-from zen_garden.elements.energy_system.sets.set_carriers import SetCarriers
-from zen_garden.elements.energy_system.sets.set_technologies import SetTechnologies
-from zen_garden.elements.technology.expressions.capacity_previous import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.technology.capacity_previous import (
     CapacityPrevious,
 )
-from zen_garden.elements.technology.sets.relation_technology_reference_carrier import (  # noqa: E501
+from zen_garden.model.component.parameter.energy_system.market_share_unbounded import (
+    MarketShareUnbounded,
+)
+from zen_garden.model.component.set.energy_system import SetLocation, SetYears
+from zen_garden.model.component.set.energy_system.set_carriers import SetCarriers
+from zen_garden.model.component.set.energy_system.set_technologies import (
+    SetTechnologies,
+)
+from zen_garden.model.component.set.technology.relation_technology_reference_carrier import (  # noqa: E501
     RelationTechnologyReferenceCarrier,
 )
-from zen_garden.model.component.expression.expression import GenericExpression
 
 
 def _class_technologies(m, technology):

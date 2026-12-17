@@ -1,13 +1,15 @@
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.mask.storage_technology._utils import (
+    canonical_storage_array,
+)
+from zen_garden.model.component.parameter.storage_technology.existing_capex_energy import (  # noqa: E501
+    ExistingCapexEnergy,
+)
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.storage_technology.masks._utils import canonical_storage_array
-from zen_garden.elements.storage_technology.parameters.existing_capex_energy import (
-    ExistingCapexEnergy,
-)
-from zen_garden.model.component.mask.mask import GenericMask
 
 
 class EnergyExistingCapexMask(GenericMask):

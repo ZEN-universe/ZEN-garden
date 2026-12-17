@@ -1,8 +1,8 @@
-from zen_garden.elements.energy_system.expressions.discounted_annual_system_cost import (  # noqa: E501
+from zen_garden.model.component.expression.energy_system.discounted_annual_system_cost import (  # noqa: E501
     DiscountedAnnualSystemCost,
 )
-from zen_garden.elements.energy_system.sets import SetYears
 from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system import SetYears
 
 
 class NetPresentCost(GenericExpression):

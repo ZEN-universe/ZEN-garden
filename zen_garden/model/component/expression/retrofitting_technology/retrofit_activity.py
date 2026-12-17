@@ -2,24 +2,24 @@
 
 import pandas as pd
 
-from zen_garden.elements.conversion_technology.expressions.conversion_reference_flow import (  # noqa: E501
+from zen_garden.model.component.expression.conversion_technology.conversion_reference_flow import (  # noqa: E501
     ConversionReferenceFlow,
 )
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system import (
     SetNodes,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.elements.retrofitting_technology.sets.relation_retrofitting_technology_base_technology import (  # noqa: E501
+from zen_garden.model.component.set.retrofitting_technology.relation_retrofitting_technology_base_technology import (  # noqa: E501
     RelationRetrofittingTechnologyBaseTechnology,
 )
-from zen_garden.elements.technology.sets.set_conversion_technologies import (
+from zen_garden.model.component.set.technology.set_conversion_technologies import (
     SetConversionTechnologies,
 )
-from zen_garden.elements.technology.sets.set_retrofitting_technologies import (
+from zen_garden.model.component.set.technology.set_retrofitting_technologies import (
     SetRetrofittingTechnologies,
 )
-from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.linear_expression import map_and_expand
 
 

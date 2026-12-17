@@ -1,16 +1,16 @@
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.storage_technology.storage_throughput import (  # noqa: E501
+    StorageThroughput,
+)
+from zen_garden.model.component.mask.technology import PowerOperationMask
+from zen_garden.model.component.parameter.technology.max_load import MaxLoad
+from zen_garden.model.component.set.energy_system import (
     SetNodes,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.elements.storage_technology.expressions.storage_throughput import (
-    StorageThroughput,
-)
-from zen_garden.elements.technology.masks import PowerOperationMask
-from zen_garden.elements.technology.parameters.max_load import MaxLoad
-from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.elements.technology.variables.capacity import Capacity
-from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.component.variable.technology.capacity import Capacity
 
 
 class CapacityFactorStorageConstraint(GenericConstraint):

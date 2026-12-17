@@ -1,15 +1,15 @@
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.mask.storage_technology.energy_existing_capacity_mask import (  # noqa: E501
+    EnergyExistingCapacityMask,
+)
+from zen_garden.model.component.mask.storage_technology.energy_potential_new_capacity_mask import (  # noqa: E501
+    EnergyPotentialNewCapacityMask,
+)
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.storage_technology.masks.energy_existing_capacity_mask import (
-    EnergyExistingCapacityMask,
-)
-from zen_garden.elements.storage_technology.masks.energy_potential_new_capacity_mask import (  # noqa: E501
-    EnergyPotentialNewCapacityMask,
-)
-from zen_garden.model.component.mask.mask import GenericMask
 
 
 class EnergyCapacityAvailableMask(GenericMask):

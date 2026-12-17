@@ -1,13 +1,13 @@
-from zen_garden.elements.conversion_technology.parameters.conversion_factor import (
+from zen_garden.model.component.parameter.conversion_technology.conversion_factor import (  # noqa: E501
     ConversionFactor,
 )
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.parameter.parameter import InputParameter
+from zen_garden.model.component.set.energy_system import (
     SetNodes,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.elements.technology.sets import SetRetrofittingTechnologies
-from zen_garden.model.component.parameter.parameter import InputParameter
+from zen_garden.model.component.set.technology import SetRetrofittingTechnologies
 
 
 class RetrofitFlowCouplingFactor(InputParameter):

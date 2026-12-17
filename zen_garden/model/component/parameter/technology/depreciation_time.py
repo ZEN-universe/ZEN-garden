@@ -1,9 +1,9 @@
-from zen_garden.elements.energy_system.sets import SetTechnologies
-from zen_garden.elements.technology.parameters.lifetime import Lifetime
 from zen_garden.model.component.parameter.parameter import (
     InputParameter,
     ParameterInputData,
 )
+from zen_garden.model.component.parameter.technology.lifetime import Lifetime
+from zen_garden.model.component.set.energy_system import SetTechnologies
 
 
 class DepreciationTime(InputParameter):

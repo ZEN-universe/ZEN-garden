@@ -1,22 +1,24 @@
 import xarray as xr
 
-from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
-from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.elements.storage_technology.masks._utils import canonical_storage_array
-from zen_garden.elements.storage_technology.parameters.capacity_investment_existing_energy import (  # noqa: E501
+from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.mask.storage_technology._utils import (
+    canonical_storage_array,
+)
+from zen_garden.model.component.mask.technology._utils import year_offset
+from zen_garden.model.component.parameter.storage_technology.capacity_investment_existing_energy import (  # noqa: E501
     CapacityInvestmentExistingEnergy,
 )
-from zen_garden.elements.storage_technology.parameters.capacity_limit_energy import (
+from zen_garden.model.component.parameter.storage_technology.capacity_limit_energy import (  # noqa: E501
     CapacityLimitEnergy,
 )
-from zen_garden.elements.storage_technology.parameters.existing_capacities_energy import (  # noqa: E501
+from zen_garden.model.component.parameter.storage_technology.existing_capacities_energy import (  # noqa: E501
     ExistingCapacitiesEnergy,
 )
-from zen_garden.elements.technology.masks._utils import year_offset
-from zen_garden.elements.technology.sets.set_storage_technologies import (
+from zen_garden.model.component.set.energy_system import SetLocation, SetTechnologies
+from zen_garden.model.component.set.energy_system.set_years import SetYears
+from zen_garden.model.component.set.technology.set_storage_technologies import (
     SetStorageTechnologies,
 )
-from zen_garden.model.component.mask.mask import GenericMask
 
 
 class EnergyCapacityAdditionEligibleMask(GenericMask):

@@ -1,13 +1,13 @@
 import numpy as np
 
-from zen_garden.elements.carrier.expressions.annual_export_quantity import (
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.carrier.annual_export_quantity import (
     AnnualExportQuantity,
 )
-from zen_garden.elements.carrier.parameters.availability_export_yearly import (
+from zen_garden.model.component.parameter.carrier.availability_export_yearly import (
     AvailabilityExportYearly,
 )
-from zen_garden.elements.energy_system.sets import SetCarriers, SetNodes, SetYears
-from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.set.energy_system import SetCarriers, SetNodes, SetYears
 
 
 class AvailabilityExportYearlyConstraint(GenericConstraint):

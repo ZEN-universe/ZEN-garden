@@ -1,23 +1,23 @@
 """Mask for storage state variables and constraints."""
 
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.mask.storage_technology.energy_capacity_available_mask import (  # noqa: E501
+    EnergyCapacityAvailableMask,
+)
+from zen_garden.model.component.mask.storage_technology.storage_inflow_mask import (
+    StorageInflowMask,
+)
+from zen_garden.model.component.mask.technology import CapacityAvailableMask
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetRepresentativeHoursStorage,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.energy_system.sets.set_nodes import SetNodes
-from zen_garden.elements.storage_technology.masks.energy_capacity_available_mask import (  # noqa: E501
-    EnergyCapacityAvailableMask,
-)
-from zen_garden.elements.storage_technology.masks.storage_inflow_mask import (
-    StorageInflowMask,
-)
-from zen_garden.elements.technology.masks import CapacityAvailableMask
-from zen_garden.elements.technology.sets.set_storage_technologies import (
+from zen_garden.model.component.set.energy_system.set_nodes import SetNodes
+from zen_garden.model.component.set.technology.set_storage_technologies import (
     SetStorageTechnologies,
 )
-from zen_garden.model.component.mask.mask import GenericMask
 
 
 class StorageStateMask(GenericMask):

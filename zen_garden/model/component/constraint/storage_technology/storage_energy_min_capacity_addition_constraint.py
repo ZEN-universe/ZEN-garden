@@ -1,18 +1,18 @@
-from zen_garden.elements.energy_system.sets import SetNodes, SetYears
-from zen_garden.elements.storage_technology.masks import (
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.mask.storage_technology import (
     EnergyCapacityAdditionEligibleMask,
 )
-from zen_garden.elements.storage_technology.parameters.capacity_addition_min_energy import (  # noqa: E501
+from zen_garden.model.component.parameter.storage_technology.capacity_addition_min_energy import (  # noqa: E501
     CapacityAdditionMinEnergy,
 )
-from zen_garden.elements.storage_technology.variables.capacity_addition_energy import (
+from zen_garden.model.component.set.energy_system import SetNodes, SetYears
+from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.component.variable.storage_technology.capacity_addition_energy import (  # noqa: E501
     CapacityAdditionEnergy,
 )
-from zen_garden.elements.storage_technology.variables.technology_installation_energy import (  # noqa: E501
+from zen_garden.model.component.variable.storage_technology.technology_installation_energy import (  # noqa: E501
     TechnologyInstallationEnergy,
 )
-from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class StorageEnergyMinCapacityAdditionConstraint(GenericConstraint):

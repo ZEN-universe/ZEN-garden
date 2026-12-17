@@ -1,12 +1,12 @@
 """Mask for CAPEX associated with committed capacity."""
 
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.parameter.technology.existing_capex import ExistingCapex
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.parameters.existing_capex import ExistingCapex
-from zen_garden.model.component.mask.mask import GenericMask
 
 
 class ExistingCapexMask(GenericMask):

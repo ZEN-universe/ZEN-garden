@@ -1,12 +1,12 @@
-from zen_garden.elements.energy_system.sets import SetNodes, SetYears
-from zen_garden.elements.storage_technology.parameters.capex_capacity_existing_energy import (  # noqa: E501
+from zen_garden.model.component.parameter.parameter import DerivedParameter
+from zen_garden.model.component.parameter.storage_technology.capex_capacity_existing_energy import (  # noqa: E501
     CapexCapacityExistingEnergy,
 )
-from zen_garden.elements.technology.parameters._existing_quantity import (
+from zen_garden.model.component.parameter.technology._existing_quantity import (
     compute_existing_quantity,
 )
-from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component.parameter.parameter import DerivedParameter
+from zen_garden.model.component.set.energy_system import SetNodes, SetYears
+from zen_garden.model.component.set.technology import SetStorageTechnologies
 
 
 class ExistingCapexEnergy(DerivedParameter):

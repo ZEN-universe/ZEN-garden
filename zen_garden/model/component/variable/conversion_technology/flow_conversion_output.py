@@ -1,19 +1,19 @@
 from typing import ClassVar
 
-from zen_garden.elements.conversion_technology.sets.relation_conversion_technology_output_carrier import (  # noqa: E501
+from zen_garden.model.component.set.conversion_technology.relation_conversion_technology_output_carrier import (  # noqa: E501
     RelationConversionTechnologyOutputCarrier,
 )
-from zen_garden.elements.conversion_technology.variables.flow_conversion_input import (
-    FlowConversionInput,
-)
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.set.energy_system import (
     SetCarriers,
     SetNodes,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.elements.technology.sets import SetConversionTechnologies
 from zen_garden.model.component.set.set import GenericRelationSet
+from zen_garden.model.component.set.technology import SetConversionTechnologies
+from zen_garden.model.component.variable.conversion_technology.flow_conversion_input import (  # noqa: E501
+    FlowConversionInput,
+)
 
 
 class FlowConversionOutput(FlowConversionInput):

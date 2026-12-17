@@ -1,8 +1,8 @@
-from zen_garden.elements.carrier.expressions.annual_carrier_cost import (
+from zen_garden.model.component.expression.carrier.annual_carrier_cost import (
     AnnualCarrierCost,
 )
-from zen_garden.elements.energy_system.sets import SetYears
 from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system import SetYears
 
 
 class CostCarrierTotal(GenericExpression):

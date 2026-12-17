@@ -1,20 +1,20 @@
 """End-of-year available-capacity constraint."""
 
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.algebra import align_to, combine
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.technology.surviving_capacity_additions import (  # noqa: E501
+    SurvivingCapacityAdditions,
+)
+from zen_garden.model.component.mask.technology import CapacityAvailableMask
+from zen_garden.model.component.parameter.technology.existing_capacities import (
+    ExistingCapacities,
+)
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.expressions.surviving_capacity_additions import (
-    SurvivingCapacityAdditions,
-)
-from zen_garden.elements.technology.masks import CapacityAvailableMask
-from zen_garden.elements.technology.parameters.existing_capacities import (
-    ExistingCapacities,
-)
-from zen_garden.elements.technology.variables.capacity import Capacity
-from zen_garden.model.algebra import align_to, combine
-from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.variable.technology.capacity import Capacity
 
 
 class TechnologyLifetimeConstraint(GenericConstraint):

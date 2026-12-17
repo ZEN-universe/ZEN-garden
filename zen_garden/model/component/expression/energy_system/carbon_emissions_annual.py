@@ -1,11 +1,11 @@
-from zen_garden.elements.carrier.expressions.carbon_emissions_carrier_total import (
+from zen_garden.model.component.expression.carrier.carbon_emissions_carrier_total import (  # noqa: E501
     CarbonEmissionsCarrierTotal,
 )
-from zen_garden.elements.energy_system.sets import SetYears
-from zen_garden.elements.technology.expressions.carbon_emissions_technology_total import (  # noqa: E501
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.technology.carbon_emissions_technology_total import (  # noqa: E501
     CarbonEmissionsTechnologyTotal,
 )
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system import SetYears
 
 
 class CarbonEmissionsAnnual(GenericExpression):

@@ -8,12 +8,16 @@ import itertools
 import numpy as np
 import pandas as pd
 
-from zen_garden.elements.energy_system.parameters.interval_between_years import (
+from zen_garden.model.component.parameter.energy_system.interval_between_years import (
     IntervalBetweenYears,
 )
-from zen_garden.elements.energy_system.sets.set_technologies import SetTechnologies
-from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.elements.technology.parameters.construction_time import ConstructionTime
+from zen_garden.model.component.parameter.technology.construction_time import (
+    ConstructionTime,
+)
+from zen_garden.model.component.set.energy_system.set_technologies import (
+    SetTechnologies,
+)
+from zen_garden.model.component.set.energy_system.set_years import SetYears
 
 
 def get_investment_time_mapping(m) -> pd.Series:

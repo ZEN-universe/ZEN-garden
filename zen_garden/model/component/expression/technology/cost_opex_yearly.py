@@ -1,14 +1,16 @@
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.technology.annual_fixed_opex import (
+    AnnualFixedOpex,
+)
+from zen_garden.model.component.expression.technology.annual_variable_opex import (
+    AnnualVariableOpex,
+)
+from zen_garden.model.component.mask.technology import CapacityAnyTypeMask
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.expressions.annual_fixed_opex import AnnualFixedOpex
-from zen_garden.elements.technology.expressions.annual_variable_opex import (
-    AnnualVariableOpex,
-)
-from zen_garden.elements.technology.masks import CapacityAnyTypeMask
-from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class CostOpexYearly(GenericExpression):

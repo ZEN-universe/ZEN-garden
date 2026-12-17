@@ -1,22 +1,24 @@
 import numpy as np
 import xarray as xr
 
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.mask.storage_technology._utils import (
+    canonical_storage_array,
+)
+from zen_garden.model.component.parameter.storage_technology.capacity_addition_max_energy import (  # noqa: E501
+    CapacityAdditionMaxEnergy,
+)
+from zen_garden.model.component.parameter.storage_technology.capacity_addition_min_energy import (  # noqa: E501
+    CapacityAdditionMinEnergy,
+)
+from zen_garden.model.component.parameter.storage_technology.capacity_limit_energy import (  # noqa: E501
+    CapacityLimitEnergy,
+)
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.storage_technology.masks._utils import canonical_storage_array
-from zen_garden.elements.storage_technology.parameters.capacity_addition_max_energy import (  # noqa: E501
-    CapacityAdditionMaxEnergy,
-)
-from zen_garden.elements.storage_technology.parameters.capacity_addition_min_energy import (  # noqa: E501
-    CapacityAdditionMinEnergy,
-)
-from zen_garden.elements.storage_technology.parameters.capacity_limit_energy import (
-    CapacityLimitEnergy,
-)
-from zen_garden.model.component.mask.mask import GenericMask
 
 
 class EnergyInstallationRelevantMask(GenericMask):

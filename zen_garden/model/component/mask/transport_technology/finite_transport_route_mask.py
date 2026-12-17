@@ -3,13 +3,13 @@
 import numpy as np
 import xarray as xr
 
-from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
-from zen_garden.elements.energy_system.sets.set_edges import SetEdges
-from zen_garden.elements.technology.sets.set_transport_technologies import (
+from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.parameter.transport_technology.distance import Distance
+from zen_garden.model.component.set.energy_system import SetLocation, SetTechnologies
+from zen_garden.model.component.set.energy_system.set_edges import SetEdges
+from zen_garden.model.component.set.technology.set_transport_technologies import (
     SetTransportTechnologies,
 )
-from zen_garden.elements.transport_technology.parameters.distance import Distance
-from zen_garden.model.component.mask.mask import GenericMask
 
 
 class FiniteTransportRouteMask(GenericMask):

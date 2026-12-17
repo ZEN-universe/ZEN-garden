@@ -2,14 +2,16 @@
 
 import xarray as xr
 
-from zen_garden.elements.energy_system.sets import SetLocation
-from zen_garden.elements.energy_system.sets.set_technologies import SetTechnologies
-from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.elements.technology.masks._utils import active_previous_years
-from zen_garden.elements.technology.masks.capacity_addition_eligible_mask import (
+from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.mask.technology._utils import active_previous_years
+from zen_garden.model.component.mask.technology.capacity_addition_eligible_mask import (
     CapacityAdditionEligibleMask,
 )
-from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.set.energy_system import SetLocation
+from zen_garden.model.component.set.energy_system.set_technologies import (
+    SetTechnologies,
+)
+from zen_garden.model.component.set.energy_system.set_years import SetYears
 
 
 class ModeledCapexMask(GenericMask):

@@ -1,6 +1,8 @@
-from zen_garden.elements.energy_system.sets import SetYears
-from zen_garden.elements.technology.expressions.cost_opex_yearly import CostOpexYearly
 from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.technology.cost_opex_yearly import (
+    CostOpexYearly,
+)
+from zen_garden.model.component.set.energy_system import SetYears
 
 
 class CostOpexYearlyTotal(GenericExpression):

@@ -1,19 +1,19 @@
 import pandas as pd
 
-from zen_garden.elements.conversion_technology.sets.relation_conversion_technology_dependent_carrier import (  # noqa: E501
+from zen_garden.model.component.parameter.parameter import (
+    InputParameter,
+    ParameterInputData,
+)
+from zen_garden.model.component.set.conversion_technology.relation_conversion_technology_dependent_carrier import (  # noqa: E501
     RelationConversionTechnologyDependentCarrier,
 )
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.set.energy_system import (
     SetCarriers,
     SetNodes,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.elements.technology.sets import SetConversionTechnologies
-from zen_garden.model.component.parameter.parameter import (
-    InputParameter,
-    ParameterInputData,
-)
+from zen_garden.model.component.set.technology import SetConversionTechnologies
 
 
 class ConversionFactor(InputParameter):

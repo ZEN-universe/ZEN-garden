@@ -1,8 +1,8 @@
-from zen_garden.elements.energy_system.sets.set_carriers import SetCarriers
-from zen_garden.elements.technology.sets.set_conversion_technologies import (
+from zen_garden.model.component.set.energy_system.set_carriers import SetCarriers
+from zen_garden.model.component.set.set import GenericRelationSet
+from zen_garden.model.component.set.technology.set_conversion_technologies import (
     SetConversionTechnologies,
 )
-from zen_garden.model.component.set.set import GenericRelationSet
 
 
 class RelationConversionTechnologyInputCarrier(GenericRelationSet):

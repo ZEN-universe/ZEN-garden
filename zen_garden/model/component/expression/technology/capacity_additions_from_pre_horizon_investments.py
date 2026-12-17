@@ -1,18 +1,20 @@
 """Capacity commissioned from investments made before the model horizon."""
 
-from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
-from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.elements.energy_system.sets.set_years_entire_horizon import (
-    SetYearsEntireHorizon,
-)
-from zen_garden.elements.technology.construction_time import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.helper.technology.construction_time import (
     get_investment_time_mapping,
 )
-from zen_garden.elements.technology.parameters.capacity_investment_existing import (
+from zen_garden.model.component.parameter.technology.capacity_investment_existing import (  # noqa: E501
     CapacityInvestmentExisting,
 )
-from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system import SetLocation, SetTechnologies
+from zen_garden.model.component.set.energy_system.set_years import SetYears
+from zen_garden.model.component.set.energy_system.set_years_entire_horizon import (
+    SetYearsEntireHorizon,
+)
+from zen_garden.model.component.variable.technology.capacity_addition import (
+    CapacityAddition,
+)
 
 
 class CapacityAdditionsFromPreHorizonInvestments(GenericExpression):

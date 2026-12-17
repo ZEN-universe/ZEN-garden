@@ -32,7 +32,7 @@ Our constraints are always set up in the same way:
 
 1. Each constraint is its own class in its own module, e.g.
    ``NodalEnergyBalanceConstraint`` in
-   ``zen_garden/elements/carrier/constraints/nodal_energy_balance_constraint.py``.
+   ``zen_garden/model/component/constraint/carrier/nodal_energy_balance_constraint.py``.
    The class inherits from
    :py:class:`GenericConstraint <zen_garden.model.component.constraint.constraint.GenericConstraint>`
    and is listed in the element's constraint list, e.g. ``CARRIER_CONSTRAINTS``
@@ -129,7 +129,7 @@ We can now write the constraint as follows:
 Masking
 -------
 If we look at the actual constraint that limits ``shed_demand``
-(:py:class:`LimitShedDemandConstraint <zen_garden.elements.carrier.constraints.limit_shed_demand_constraint.LimitShedDemandConstraint>`),
+(:py:class:`LimitShedDemandConstraint <zen_garden.model.component.constraint.carrier.limit_shed_demand_constraint.LimitShedDemandConstraint>`),
 we see that we actually want to add another condition, which is that
 ``shed_demand = 0`` if the ``price_shed_demand`` is ``np.inf``. We can achieve
 this by masking the ``demand`` parameter for the corresponding carriers:

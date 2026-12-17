@@ -1,8 +1,8 @@
-from zen_garden.elements.energy_system.expressions.carbon_emissions_cumulative import (
+from zen_garden.model.component.expression.energy_system.carbon_emissions_cumulative import (  # noqa: E501
     CarbonEmissionsCumulative,
 )
-from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system.set_years import SetYears
 
 
 class TotalCarbonEmissions(GenericExpression):

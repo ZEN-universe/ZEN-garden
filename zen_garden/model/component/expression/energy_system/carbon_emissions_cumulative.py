@@ -1,16 +1,16 @@
 import xarray as xr
 
-from zen_garden.elements.energy_system.expressions.carbon_emissions_annual import (
+from zen_garden.model.component.expression.energy_system.carbon_emissions_annual import (  # noqa: E501
     CarbonEmissionsAnnual,
 )
-from zen_garden.elements.energy_system.parameters.carbon_emissions_cumulative_existing import (  # noqa: E501
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.energy_system.carbon_emissions_cumulative_existing import (  # noqa: E501
     CarbonEmissionsCumulativeExisting,
 )
-from zen_garden.elements.energy_system.parameters.interval_between_years import (
+from zen_garden.model.component.parameter.energy_system.interval_between_years import (
     IntervalBetweenYears,
 )
-from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system.set_years import SetYears
 
 
 class CarbonEmissionsCumulative(GenericExpression):

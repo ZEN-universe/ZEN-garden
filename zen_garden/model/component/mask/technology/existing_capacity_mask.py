@@ -1,14 +1,14 @@
 """Mask for capacity committed outside the optimization decisions."""
 
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.parameter.technology.existing_capacities import (
+    ExistingCapacities,
+)
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.parameters.existing_capacities import (
-    ExistingCapacities,
-)
-from zen_garden.model.component.mask.mask import GenericMask
 
 
 class ExistingCapacityMask(GenericMask):

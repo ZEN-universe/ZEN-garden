@@ -1,20 +1,20 @@
-from zen_garden.elements.conversion_technology.expressions.conversion_overnight_capex import (  # noqa: E501
+from zen_garden.model.algebra import combine
+from zen_garden.model.component.expression.conversion_technology.conversion_overnight_capex import (  # noqa: E501
     ConversionOvernightCapex,
 )
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.storage_technology.storage_overnight_capex import (  # noqa: E501
+    StorageOvernightCapex,
+)
+from zen_garden.model.component.expression.transport_technology.transport_overnight_capex import (  # noqa: E501
+    TransportOvernightCapex,
+)
+from zen_garden.model.component.mask.technology import CapacityAdditionEligibleMask
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.storage_technology.expressions.storage_overnight_capex import (
-    StorageOvernightCapex,
-)
-from zen_garden.elements.technology.masks import CapacityAdditionEligibleMask
-from zen_garden.elements.transport_technology.expressions.transport_overnight_capex import (  # noqa: E501
-    TransportOvernightCapex,
-)
-from zen_garden.model.algebra import combine
-from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class CostCapexOvernight(GenericExpression):

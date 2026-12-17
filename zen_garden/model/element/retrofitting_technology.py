@@ -3,27 +3,27 @@
 import logging
 from typing import ClassVar
 
-from zen_garden.elements.conversion_technology import ConversionTechnology
-from zen_garden.elements.retrofitting_technology.constraints import (
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.constraint.retrofitting_technology import (
     RETROFITTING_TECHNOLOGY_CONSTRAINTS,
 )
-from zen_garden.elements.retrofitting_technology.expressions import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.retrofitting_technology import (
     RETROFITTING_TECHNOLOGY_EXPRESSIONS,
 )
-from zen_garden.elements.retrofitting_technology.parameters import (
+from zen_garden.model.component.parameter.parameter import GenericParameter
+from zen_garden.model.component.parameter.retrofitting_technology import (
     RETROFITTING_TECHNOLOGY_PARAMETERS,
 )
-from zen_garden.elements.retrofitting_technology.sets import (
+from zen_garden.model.component.set.retrofitting_technology import (
     RETROFITTING_TECHNOLOGY_SETS,
 )
-from zen_garden.elements.retrofitting_technology.variables import (
+from zen_garden.model.component.set.set import SetDeclaration
+from zen_garden.model.component.variable.retrofitting_technology import (
     RETROFITTING_TECHNOLOGY_VARIABLES,
 )
-from zen_garden.model.component.constraint.constraint import GenericConstraint
-from zen_garden.model.component.expression.expression import GenericExpression
-from zen_garden.model.component.parameter.parameter import GenericParameter
-from zen_garden.model.component.set.set import SetDeclaration
 from zen_garden.model.component.variable.variable import GenericVariable
+from zen_garden.model.element.conversion_technology import ConversionTechnology
 
 logger = logging.getLogger(__name__)
 

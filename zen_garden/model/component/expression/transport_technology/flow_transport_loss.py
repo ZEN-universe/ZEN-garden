@@ -1,18 +1,20 @@
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.mask.technology import PowerOperationMask
+from zen_garden.model.component.mask.transport_technology import (
+    FiniteTransportRouteMask,
+)
+from zen_garden.model.component.parameter.transport_technology.transport_loss_factor import (  # noqa: E501
+    TransportLossFactor,
+)
+from zen_garden.model.component.set.energy_system import (
     SetEdges,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.elements.technology.masks import PowerOperationMask
-from zen_garden.elements.technology.sets import SetTransportTechnologies
-from zen_garden.elements.transport_technology.masks import FiniteTransportRouteMask
-from zen_garden.elements.transport_technology.parameters.transport_loss_factor import (
-    TransportLossFactor,
-)
-from zen_garden.elements.transport_technology.variables.flow_transport import (
+from zen_garden.model.component.set.technology import SetTransportTechnologies
+from zen_garden.model.component.variable.transport_technology.flow_transport import (
     FlowTransport,
 )
-from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class FlowTransportLoss(GenericExpression):

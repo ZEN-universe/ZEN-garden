@@ -18,11 +18,11 @@ import xarray as xr
 from linopy.expressions import LinearExpression
 from linopy.variables import Variable
 
-from zen_garden.elements.technology import Technology
-from zen_garden.elements.technology.sets.set_storage_technologies import (
+from zen_garden.model.builder import ModelBuilder
+from zen_garden.model.component.set.technology.set_storage_technologies import (
     SetStorageTechnologies,
 )
-from zen_garden.model.builder import ModelBuilder
+from zen_garden.model.element.technology import Technology
 from zen_garden.model.optimization_model import OptimizationModel
 from zen_garden.postprocess.postprocess import Postprocess
 from zen_garden.utils import IISConstraintParser, StringUtils

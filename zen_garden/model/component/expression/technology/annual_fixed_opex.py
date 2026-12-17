@@ -1,24 +1,24 @@
 """Annual fixed operating expenditure."""
 
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.storage_technology.opex_specific_fixed_energy import (  # noqa: E501
+    OpexSpecificFixedEnergy,
+)
+from zen_garden.model.component.parameter.technology.opex_specific_fixed import (
+    OpexSpecificFixed,
+)
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.storage_technology.parameters.opex_specific_fixed_energy import (  # noqa: E501
-    OpexSpecificFixedEnergy,
-)
-from zen_garden.elements.storage_technology.variables.capacity_energy import (
-    CapacityEnergy,
-)
-from zen_garden.elements.technology.parameters.opex_specific_fixed import (
-    OpexSpecificFixed,
-)
-from zen_garden.elements.technology.sets.set_storage_technologies import (
+from zen_garden.model.component.set.technology.set_storage_technologies import (
     SetStorageTechnologies,
 )
-from zen_garden.elements.technology.variables.capacity import Capacity
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.variable.storage_technology.capacity_energy import (
+    CapacityEnergy,
+)
+from zen_garden.model.component.variable.technology.capacity import Capacity
 
 
 class AnnualFixedOpex(GenericExpression):

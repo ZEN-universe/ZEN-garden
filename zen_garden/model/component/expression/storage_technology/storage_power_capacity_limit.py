@@ -1,9 +1,9 @@
 """Power-capacity limit for storage operation."""
 
-from zen_garden.elements.energy_system.sets import SetNodes, SetYears
-from zen_garden.elements.technology.parameters.capacity_limit import CapacityLimit
-from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.technology.capacity_limit import CapacityLimit
+from zen_garden.model.component.set.energy_system import SetNodes, SetYears
+from zen_garden.model.component.set.technology import SetStorageTechnologies
 
 
 class StoragePowerCapacityLimit(GenericExpression):

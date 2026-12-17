@@ -1,4 +1,4 @@
-from zen_garden.elements.energy_system.expressions.net_present_cost import (
+from zen_garden.model.component.expression.energy_system.net_present_cost import (
     NetPresentCost,
 )
 from zen_garden.model.component.expression.expression import GenericExpression

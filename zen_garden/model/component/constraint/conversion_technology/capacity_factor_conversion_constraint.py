@@ -1,16 +1,16 @@
-from zen_garden.elements.conversion_technology.expressions.conversion_reference_flow import (  # noqa: E501
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.conversion_technology.conversion_reference_flow import (  # noqa: E501
     ConversionReferenceFlow,
 )
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.mask.technology import PowerOperationMask
+from zen_garden.model.component.parameter.technology.max_load import MaxLoad
+from zen_garden.model.component.set.energy_system import (
     SetNodes,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.elements.technology.masks import PowerOperationMask
-from zen_garden.elements.technology.parameters.max_load import MaxLoad
-from zen_garden.elements.technology.sets import SetConversionTechnologies
-from zen_garden.elements.technology.variables.capacity import Capacity
-from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.set.technology import SetConversionTechnologies
+from zen_garden.model.component.variable.technology.capacity import Capacity
 
 
 class CapacityFactorConversionConstraint(GenericConstraint):

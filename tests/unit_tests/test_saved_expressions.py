@@ -10,44 +10,48 @@ from linopy import Model
 from pint import UnitRegistry
 
 from zen_garden.config import Analysis, Solver, System
-from zen_garden.elements.carrier.expressions import CARRIER_EXPRESSIONS
-from zen_garden.elements.carrier.variables import CARRIER_VARIABLES
-from zen_garden.elements.energy_system.expressions import ENERGY_SYSTEM_EXPRESSIONS
-from zen_garden.elements.energy_system.variables import ENERGY_SYSTEM_VARIABLES
-from zen_garden.elements.storage_technology.expressions import (
+from zen_garden.model.builder import ModelBuilder
+from zen_garden.model.component.expression.carrier import CARRIER_EXPRESSIONS
+from zen_garden.model.component.expression.energy_system import (
+    ENERGY_SYSTEM_EXPRESSIONS,
+)
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.storage_technology import (
     STORAGE_TECHNOLOGY_EXPRESSIONS,
 )
-from zen_garden.elements.storage_technology.expressions.capacity_previous_energy import (  # noqa: E501
+from zen_garden.model.component.expression.storage_technology.capacity_previous_energy import (  # noqa: E501
     CapacityPreviousEnergy,
 )
-from zen_garden.elements.storage_technology.masks import (
-    EnergyCapacityAvailableMask,
-)
-from zen_garden.elements.storage_technology.variables import (
-    STORAGE_TECHNOLOGY_VARIABLES,
-)
-from zen_garden.elements.storage_technology.variables.capacity_addition_energy import (  # noqa: E501
-    CapacityAdditionEnergy,
-)
-from zen_garden.elements.storage_technology.variables.capacity_energy import (
-    CapacityEnergy,
-)
-from zen_garden.elements.technology.expressions import TECHNOLOGY_EXPRESSIONS
-from zen_garden.elements.technology.expressions.capacity_previous import (
+from zen_garden.model.component.expression.technology import TECHNOLOGY_EXPRESSIONS
+from zen_garden.model.component.expression.technology.capacity_previous import (
     CapacityPrevious,
 )
-from zen_garden.elements.technology.masks import CapacityAvailableMask
-from zen_garden.elements.technology.variables import TECHNOLOGY_VARIABLES
-from zen_garden.elements.technology.variables.capacity import Capacity
-from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.elements.transport_technology.expressions import (
+from zen_garden.model.component.expression.transport_technology import (
     TRANSPORT_TECHNOLOGY_EXPRESSIONS,
 )
-from zen_garden.elements.transport_technology.variables import (
+from zen_garden.model.component.mask.storage_technology import (
+    EnergyCapacityAvailableMask,
+)
+from zen_garden.model.component.mask.technology import CapacityAvailableMask
+from zen_garden.model.component.variable.carrier import CARRIER_VARIABLES
+from zen_garden.model.component.variable.energy_system import ENERGY_SYSTEM_VARIABLES
+from zen_garden.model.component.variable.storage_technology import (
+    STORAGE_TECHNOLOGY_VARIABLES,
+)
+from zen_garden.model.component.variable.storage_technology.capacity_addition_energy import (  # noqa: E501
+    CapacityAdditionEnergy,
+)
+from zen_garden.model.component.variable.storage_technology.capacity_energy import (
+    CapacityEnergy,
+)
+from zen_garden.model.component.variable.technology import TECHNOLOGY_VARIABLES
+from zen_garden.model.component.variable.technology.capacity import Capacity
+from zen_garden.model.component.variable.technology.capacity_addition import (
+    CapacityAddition,
+)
+from zen_garden.model.component.variable.transport_technology import (
     TRANSPORT_TECHNOLOGY_VARIABLES,
 )
-from zen_garden.model.builder import ModelBuilder
-from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.model_view import call_hook
 from zen_garden.model.registries.expression import ExpressionRegistry
 from zen_garden.postprocess.postprocess import Postprocess

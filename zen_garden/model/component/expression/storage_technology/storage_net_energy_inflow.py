@@ -1,39 +1,39 @@
 """Net energy entering storage during a storage time step."""
 
-from zen_garden.elements.energy_system.parameters.duration_representative_hours_storage import (  # noqa: E501
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.helper.storage_technology.storage_time import (
+    get_previous_storage_time_step_arrays,
+)
+from zen_garden.model.component.parameter.energy_system.duration_representative_hours_storage import (  # noqa: E501
     DurationRepresentativeHoursStorage,
 )
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.parameter.storage_technology.efficiency_charge import (
+    EfficiencyCharge,
+)
+from zen_garden.model.component.parameter.storage_technology.efficiency_discharge import (  # noqa: E501
+    EfficiencyDischarge,
+)
+from zen_garden.model.component.parameter.storage_technology.flow_storage_inflow import (  # noqa: E501
+    FlowStorageInflow,
+)
+from zen_garden.model.component.parameter.storage_technology.self_discharge import (
+    SelfDischarge,
+)
+from zen_garden.model.component.set.energy_system import (
     SetNodes,
     SetRepresentativeHoursStorage,
 )
-from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.elements.storage_technology.parameters.efficiency_charge import (
-    EfficiencyCharge,
-)
-from zen_garden.elements.storage_technology.parameters.efficiency_discharge import (
-    EfficiencyDischarge,
-)
-from zen_garden.elements.storage_technology.parameters.flow_storage_inflow import (
-    FlowStorageInflow,
-)
-from zen_garden.elements.storage_technology.parameters.self_discharge import (
-    SelfDischarge,
-)
-from zen_garden.elements.storage_technology.storage_time import (
-    get_previous_storage_time_step_arrays,
-)
-from zen_garden.elements.storage_technology.variables.flow_storage_charge import (
+from zen_garden.model.component.set.energy_system.set_years import SetYears
+from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.component.variable.storage_technology.flow_storage_charge import (
     FlowStorageCharge,
 )
-from zen_garden.elements.storage_technology.variables.flow_storage_discharge import (
+from zen_garden.model.component.variable.storage_technology.flow_storage_discharge import (  # noqa: E501
     FlowStorageDischarge,
 )
-from zen_garden.elements.storage_technology.variables.flow_storage_spillage import (
+from zen_garden.model.component.variable.storage_technology.flow_storage_spillage import (  # noqa: E501
     FlowStorageSpillage,
 )
-from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.linear_expression import map_and_expand
 
 

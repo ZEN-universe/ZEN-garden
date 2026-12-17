@@ -15,10 +15,10 @@ import yaml
 from pint import UnitRegistry
 from pint.util import column_echelon_form
 
-from zen_garden.elements.carrier import Carrier
-from zen_garden.elements.energy_system import EnergySystem
-from zen_garden.elements.retrofitting_technology import RetrofittingTechnology
-from zen_garden.elements.technology import Technology
+from zen_garden.model.element.carrier import Carrier
+from zen_garden.model.element.energy_system import EnergySystem
+from zen_garden.model.element.retrofitting_technology import RetrofittingTechnology
+from zen_garden.model.element.technology import Technology
 
 if TYPE_CHECKING:
     from zen_garden.config import Config

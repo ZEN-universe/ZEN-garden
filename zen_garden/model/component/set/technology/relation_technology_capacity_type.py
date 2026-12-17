@@ -1,9 +1,13 @@
-from zen_garden.elements.energy_system.sets.set_capacity_types import SetCapacityTypes
-from zen_garden.elements.energy_system.sets.set_technologies import SetTechnologies
-from zen_garden.elements.technology.sets.set_storage_technologies import (
-    SetStorageTechnologies,
+from zen_garden.model.component.set.energy_system.set_capacity_types import (
+    SetCapacityTypes,
+)
+from zen_garden.model.component.set.energy_system.set_technologies import (
+    SetTechnologies,
 )
 from zen_garden.model.component.set.set import GenericRelationSet
+from zen_garden.model.component.set.technology.set_storage_technologies import (
+    SetStorageTechnologies,
+)
 
 
 class RelationTechnologyCapacityType(GenericRelationSet):

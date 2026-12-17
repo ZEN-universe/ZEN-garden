@@ -1,11 +1,11 @@
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.mask.technology import PowerOperationMask
+from zen_garden.model.component.set.energy_system import (
     SetNodes,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.elements.technology.masks import PowerOperationMask
-from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.elements.technology.variables.capacity import Capacity
+from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.component.variable.technology.capacity import Capacity
 from zen_garden.model.component.variable.variable import GenericVariable
 
 

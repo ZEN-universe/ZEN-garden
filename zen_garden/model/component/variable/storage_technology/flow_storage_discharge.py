@@ -1,12 +1,12 @@
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.set.energy_system import (
     SetNodes,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.elements.storage_technology.variables.flow_storage_charge import (
+from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.component.variable.storage_technology.flow_storage_charge import (
     FlowStorageCharge,
 )
-from zen_garden.elements.technology.sets import SetStorageTechnologies
 
 
 class FlowStorageDischarge(FlowStorageCharge):

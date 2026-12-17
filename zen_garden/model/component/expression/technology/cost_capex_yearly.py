@@ -1,19 +1,19 @@
 import xarray as xr
 from linopy.expressions import LinearExpression
 
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.technology.annualized_capex_from_existing_capacity import (  # noqa: E501
+    AnnualizedCapexFromExistingCapacity,
+)
+from zen_garden.model.component.expression.technology.annualized_capex_from_new_investments import (  # noqa: E501
+    AnnualizedCapexFromNewInvestments,
+)
+from zen_garden.model.component.mask.technology import CapexActiveMask
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.expressions.annualized_capex_from_existing_capacity import (  # noqa: E501
-    AnnualizedCapexFromExistingCapacity,
-)
-from zen_garden.elements.technology.expressions.annualized_capex_from_new_investments import (  # noqa: E501
-    AnnualizedCapexFromNewInvestments,
-)
-from zen_garden.elements.technology.masks import CapexActiveMask
-from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class CostCapexYearly(GenericExpression):

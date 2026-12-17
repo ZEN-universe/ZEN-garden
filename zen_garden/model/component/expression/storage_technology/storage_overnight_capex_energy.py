@@ -1,14 +1,14 @@
 """Overnight CAPEX of storage energy-capacity additions."""
 
-from zen_garden.elements.energy_system.sets import SetNodes, SetYears
-from zen_garden.elements.storage_technology.parameters.capex_specific_storage_energy import (  # noqa: E501
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.storage_technology.capex_specific_storage_energy import (  # noqa: E501
     CapexSpecificStorageEnergy,
 )
-from zen_garden.elements.storage_technology.variables.capacity_addition_energy import (
+from zen_garden.model.component.set.energy_system import SetNodes, SetYears
+from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.component.variable.storage_technology.capacity_addition_energy import (  # noqa: E501
     CapacityAdditionEnergy,
 )
-from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class StorageOvernightCapexEnergy(GenericExpression):

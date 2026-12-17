@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 import pandas as pd
 
-from zen_garden.model.element import Element
+from zen_garden.model.element.element import Element
 
 if TYPE_CHECKING:
     from zen_garden.input.unit_converter import UnitConverter

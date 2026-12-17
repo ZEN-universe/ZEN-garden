@@ -1,15 +1,15 @@
 """Mask for technologies configured for on/off operation."""
 
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetRepresentativeHours,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.sets.set_on_off_technologies import (
+from zen_garden.model.component.set.technology.set_on_off_technologies import (
     SetOnOffTechnologies,
 )
-from zen_garden.model.component.mask.mask import GenericMask
 
 
 class OnOffTechnologyMask(GenericMask):

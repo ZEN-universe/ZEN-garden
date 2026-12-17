@@ -1,18 +1,20 @@
-from zen_garden.elements.energy_system.sets.set_location import SetLocation
-from zen_garden.elements.energy_system.sets.set_technologies import SetTechnologies
-from zen_garden.elements.technology.sets.set_conversion_technologies import (
-    SetConversionTechnologies,
-)
-from zen_garden.elements.technology.sets.set_retrofitting_technologies import (
-    SetRetrofittingTechnologies,
-)
-from zen_garden.elements.technology.sets.set_storage_technologies import (
-    SetStorageTechnologies,
-)
-from zen_garden.elements.technology.sets.set_transport_technologies import (
-    SetTransportTechnologies,
+from zen_garden.model.component.set.energy_system.set_location import SetLocation
+from zen_garden.model.component.set.energy_system.set_technologies import (
+    SetTechnologies,
 )
 from zen_garden.model.component.set.set import GenericRelationSet
+from zen_garden.model.component.set.technology.set_conversion_technologies import (
+    SetConversionTechnologies,
+)
+from zen_garden.model.component.set.technology.set_retrofitting_technologies import (
+    SetRetrofittingTechnologies,
+)
+from zen_garden.model.component.set.technology.set_storage_technologies import (
+    SetStorageTechnologies,
+)
+from zen_garden.model.component.set.technology.set_transport_technologies import (
+    SetTransportTechnologies,
+)
 
 
 class RelationTechnologyLocation(GenericRelationSet):

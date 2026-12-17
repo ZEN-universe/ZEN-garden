@@ -18,7 +18,10 @@ Each component type is added the same way: as its own small,
 declarative class in its own file, added to a list that the owning element
 class (``Carrier``, ``Technology``, ``ConversionTechnology``, etc.) exposes as
 a class attribute (``own_sets``, ``own_parameters``, ``variables``,
-``expressions``, ``constraints``). A single
+``expressions``, ``constraints``). Component files are grouped first by kind
+and then by element, in ``zen_garden/model/component/<kind>/<element>/``
+(e.g. ``component/constraint/carrier/``), where the folder's ``__init__.py``
+holds the list. The element classes are in ``zen_garden/model/element/``. A single
 :py:class:`ModelBuilder <zen_garden.model.builder.ModelBuilder>` reads these
 lists off every element class and builds whatever they declare; you never
 subclass it. Each component's ``build`` receives the builder. Set hooks
@@ -103,8 +106,8 @@ A relation set declares ``name``, ``doc``, ``dimensions``, and
 components by default (see :ref:`adding_elements.restricting`).
 
 The class is added to the element's set list, e.g.
-:py:data:`CONVERSION_TECHNOLOGY_SETS <zen_garden.elements.conversion_technology.sets.CONVERSION_TECHNOLOGY_SETS>`
-in ``zen_garden/elements/conversion_technology/sets/__init__.py``, which the
+:py:data:`CONVERSION_TECHNOLOGY_SETS <zen_garden.model.component.set.conversion_technology.CONVERSION_TECHNOLOGY_SETS>`
+in ``zen_garden/model/component/set/conversion_technology/__init__.py``, which the
 ``ConversionTechnology`` element class exposes through its ``own_sets``
 attribute.
 
@@ -114,7 +117,7 @@ execution. For example:
 
 .. code-block:: python
 
-    # zen_garden/elements/energy_system/sets/set_technologies.py
+    # zen_garden/model/component/set/energy_system/set_technologies.py
     class SetTechnologies(GenericDomainSet):
         name = "set_technologies"
         index_symbol = r"h"
@@ -127,7 +130,7 @@ execution. For example:
 
 .. code-block:: python
 
-    # zen_garden/elements/technology/sets/relation_technology_reference_carrier.py
+    # zen_garden/model/component/set/technology/relation_technology_reference_carrier.py
     class RelationTechnologyReferenceCarrier(GenericRelationSet):
         name = "relation_technology_reference_carrier"
         doc = "Reference carrier used by each technology."
@@ -176,8 +179,8 @@ and declare:
   subscripts (see :ref:`adding_elements.notation`).
 - ``indices``: the set classes that the parameter is indexed by in the
   optimization model, e.g. ``(SetCarriers, SetNodes)``. The classes are
-  imported from the ``sets`` package of their element, such as
-  ``zen_garden.elements.energy_system.sets``; the structural indices (e.g.
+  imported from the set package of their element, such as
+  ``zen_garden.model.component.set.energy_system``; the structural indices (e.g.
   ``SetConstructionTimeSteps``) come from
   ``zen_garden.model.component.index``. When the class is created,
   ``indices`` becomes the tuple of set names. Set names given as strings
@@ -205,8 +208,8 @@ entire class:
 
 .. code-block:: python
 
-    # zen_garden/elements/carrier/parameters/demand.py
-    from zen_garden.elements.energy_system.sets import (
+    # zen_garden/model/component/parameter/carrier/demand.py
+    from zen_garden.model.component.set.energy_system import (
         SetCarriers,
         SetNodes,
         SetRepresentativeHours,
@@ -240,8 +243,8 @@ with ``set_location`` read as the element's location type (``set_nodes`` or
 ``input_indices`` overrides this.
 
 The class is added to the element's parameter list, e.g.
-:py:data:`CARRIER_PARAMETERS <zen_garden.elements.carrier.parameters.CARRIER_PARAMETERS>`
-in ``zen_garden/elements/carrier/parameters/__init__.py``, which the
+:py:data:`CARRIER_PARAMETERS <zen_garden.model.component.parameter.carrier.CARRIER_PARAMETERS>`
+in ``zen_garden/model/component/parameter/carrier/__init__.py``, which the
 ``Carrier`` element class exposes through its ``own_parameters`` attribute.
 
 Every scalar or array used as a mathematical coefficient must have a registered
@@ -271,7 +274,7 @@ parameter has no input data.
 
 .. code-block:: python
 
-    # zen_garden/elements/technology/parameters/existing_capex.py
+    # zen_garden/model/component/parameter/technology/existing_capex.py
     class ExistingCapex(DerivedParameter):
         """Outstanding capex of existing capacity still available at each year."""
 
@@ -354,7 +357,7 @@ and declares:
 
 .. code-block:: python
 
-    # zen_garden/elements/carrier/variables/flow_import.py
+    # zen_garden/model/component/variable/carrier/flow_import.py
     class FlowImport(GenericVariable):
         """Variable for import flow."""
 
@@ -371,8 +374,8 @@ and declares:
         lower = 0.0
 
 The class is added to the element's variable list, e.g.
-:py:data:`CARRIER_VARIABLES <zen_garden.elements.carrier.variables.CARRIER_VARIABLES>`
-in ``zen_garden/elements/carrier/variables/__init__.py``, which the ``Carrier``
+:py:data:`CARRIER_VARIABLES <zen_garden.model.component.variable.carrier.CARRIER_VARIABLES>`
+in ``zen_garden/model/component/variable/carrier/__init__.py``, which the ``Carrier``
 element class exposes through its ``variables`` attribute.
 
 The base class's ``build`` classmethod resolves ``indices`` into canonical
@@ -386,7 +389,7 @@ registers the variable in the variable registry
     Binary and integer variables use ``variable_type = "binary"`` or
     ``variable_type = "integer"``, respectively.
     Compare for example the ``TechnologyInstallation`` variable in
-    ``zen_garden/elements/technology/variables/technology_installation.py``.
+    ``zen_garden/model/component/variable/technology/technology_installation.py``.
 
 The notation page uses ``.. model-component-table::`` with ``sets``,
 ``parameters``, ``variables`` or ``expressions`` as its argument. The directive
@@ -405,13 +408,13 @@ It declares a unique ``name`` (starting with ``constraint_``), its ``indices``,
 optional ``masks``, its mathematical ``formulation``, and a ``define(m)`` hook
 that returns the constraint. The class is added to the element's constraint
 list, e.g. :py:data:`CARRIER_CONSTRAINTS
-<zen_garden.elements.carrier.constraints.CARRIER_CONSTRAINTS>` in
-``zen_garden/elements/carrier/constraints/__init__.py``, which the ``Carrier``
+<zen_garden.model.component.constraint.carrier.CARRIER_CONSTRAINTS>` in
+``zen_garden/model/component/constraint/carrier/__init__.py``, which the ``Carrier``
 element class exposes through its ``constraints`` attribute.
 
 .. code-block:: python
 
-    # zen_garden/elements/storage_technology/constraints/storage_level_max_constraint.py
+    # zen_garden/model/component/constraint/storage_technology/storage_level_max_constraint.py
     class StorageLevelMaxConstraint(GenericConstraint):
         """Limit the storage level to the installed energy capacity."""
 
@@ -494,7 +497,7 @@ messages when a component is not available:
      - Zeros on the coordinates of variable ``X``, for broadcasting only.
 
 Shared helper functions, such as ``diffusion_rate(m)`` in
-``zen_garden/elements/technology/diffusion.py``, take ``m`` as well, so the
+``zen_garden/model/component/helper/technology/diffusion.py``, take ``m`` as well, so the
 components they read are recorded for the formulation check. Because
 ``should_construct`` also receives ``m``, the same helpers serve both hooks.
 
@@ -656,7 +659,7 @@ constraint, with a ``symbol`` and a ``unit_category`` in addition:
 
 .. code-block:: python
 
-    # zen_garden/elements/transport_technology/expressions/flow_transport_loss.py
+    # zen_garden/model/component/expression/transport_technology/flow_transport_loss.py
     class FlowTransportLoss(GenericExpression):
         """Hourly carrier flow lost along a transport edge."""
 

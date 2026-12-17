@@ -6,17 +6,17 @@ from typing import ClassVar, cast
 import numpy as np
 import pandas as pd
 
-from zen_garden.elements.technology.constraints import TECHNOLOGY_CONSTRAINTS
-from zen_garden.elements.technology.expressions import TECHNOLOGY_EXPRESSIONS
-from zen_garden.elements.technology.parameters import TECHNOLOGY_PARAMETERS
-from zen_garden.elements.technology.sets import TECHNOLOGY_SETS
-from zen_garden.elements.technology.variables import TECHNOLOGY_VARIABLES
 from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.constraint.technology import TECHNOLOGY_CONSTRAINTS
 from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.technology import TECHNOLOGY_EXPRESSIONS
 from zen_garden.model.component.parameter.parameter import GenericParameter
+from zen_garden.model.component.parameter.technology import TECHNOLOGY_PARAMETERS
 from zen_garden.model.component.set.set import SetDeclaration
+from zen_garden.model.component.set.technology import TECHNOLOGY_SETS
+from zen_garden.model.component.variable.technology import TECHNOLOGY_VARIABLES
 from zen_garden.model.component.variable.variable import GenericVariable
-from zen_garden.model.element import Element
+from zen_garden.model.element.element import Element
 
 logger = logging.getLogger(__name__)
 

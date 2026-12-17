@@ -1,7 +1,7 @@
-from zen_garden.elements.technology.sets.set_conversion_technologies import (
+from zen_garden.model.component.set.set import GenericDomainSet
+from zen_garden.model.component.set.technology.set_conversion_technologies import (
     SetConversionTechnologies,
 )
-from zen_garden.model.component.set.set import GenericDomainSet
 
 
 class SetRetrofittingTechnologies(GenericDomainSet):

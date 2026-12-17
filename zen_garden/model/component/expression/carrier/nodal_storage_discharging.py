@@ -2,20 +2,20 @@
 
 from linopy.expressions import LinearExpression
 
-from zen_garden.elements.carrier.variables.flow_import import FlowImport
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system import (
     SetNodes,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.elements.energy_system.sets.set_carriers import SetCarriers
-from zen_garden.elements.storage_technology.variables.flow_storage_discharge import (
-    FlowStorageDischarge,
-)
-from zen_garden.elements.technology.sets.relation_technology_reference_carrier import (  # noqa: E501
+from zen_garden.model.component.set.energy_system.set_carriers import SetCarriers
+from zen_garden.model.component.set.technology.relation_technology_reference_carrier import (  # noqa: E501
     RelationTechnologyReferenceCarrier,
 )
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.variable.carrier.flow_import import FlowImport
+from zen_garden.model.component.variable.storage_technology.flow_storage_discharge import (  # noqa: E501
+    FlowStorageDischarge,
+)
 
 
 class NodalStorageDischarging(GenericExpression):

@@ -3,16 +3,18 @@
 import numpy as np
 import xarray as xr
 
-from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.elements.technology.parameters.lifetime import Lifetime
-from zen_garden.elements.technology.parameters.lifetime_existing import LifetimeExisting
-from zen_garden.elements.technology.sets.relation_technology_existing_capacity import (
+from zen_garden.model.component.parameter.technology.lifetime import Lifetime
+from zen_garden.model.component.parameter.technology.lifetime_existing import (
+    LifetimeExisting,
+)
+from zen_garden.model.component.set.energy_system.set_years import SetYears
+from zen_garden.model.component.set.technology.relation_technology_existing_capacity import (  # noqa: E501
     RelationTechnologyExistingCapacity,
 )
-from zen_garden.elements.technology.sets.set_existing_capacity_ids import (
+from zen_garden.model.component.set.technology.set_existing_capacity_ids import (
     SetExistingCapacityIds,
 )
-from zen_garden.elements.technology.sets.set_on_off_technologies import (
+from zen_garden.model.component.set.technology.set_on_off_technologies import (
     SetOnOffTechnologies,
 )
 

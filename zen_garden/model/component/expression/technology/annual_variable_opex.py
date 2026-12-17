@@ -1,17 +1,17 @@
 """Annual variable operating expenditure."""
 
-from zen_garden.elements.energy_system.parameters.weight_representative_hours import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.technology.cost_opex_variable import (
+    CostOpexVariable,
+)
+from zen_garden.model.component.parameter.energy_system.weight_representative_hours import (  # noqa: E501
     WeightRepresentativeHours,
 )
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.expressions.cost_opex_variable import (
-    CostOpexVariable,
-)
-from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class AnnualVariableOpex(GenericExpression):

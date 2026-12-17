@@ -6,23 +6,23 @@ from typing import ClassVar
 import pandas as pd
 from typing_extensions import override
 
-from zen_garden.elements.storage_technology.constraints import (
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.constraint.storage_technology import (
     STORAGE_TECHNOLOGY_CONSTRAINTS,
 )
-from zen_garden.elements.storage_technology.expressions import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.storage_technology import (
     STORAGE_TECHNOLOGY_EXPRESSIONS,
 )
-from zen_garden.elements.storage_technology.parameters import (
+from zen_garden.model.component.parameter.parameter import GenericParameter
+from zen_garden.model.component.parameter.storage_technology import (
     STORAGE_TECHNOLOGY_PARAMETERS,
 )
-from zen_garden.elements.storage_technology.variables import (
+from zen_garden.model.component.variable.storage_technology import (
     STORAGE_TECHNOLOGY_VARIABLES,
 )
-from zen_garden.elements.technology import Technology
-from zen_garden.model.component.constraint.constraint import GenericConstraint
-from zen_garden.model.component.expression.expression import GenericExpression
-from zen_garden.model.component.parameter.parameter import GenericParameter
 from zen_garden.model.component.variable.variable import GenericVariable
+from zen_garden.model.element.technology import Technology
 
 logger = logging.getLogger(__name__)
 

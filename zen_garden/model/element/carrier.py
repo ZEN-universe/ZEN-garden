@@ -3,15 +3,15 @@
 import logging
 from typing import ClassVar
 
-from zen_garden.elements.carrier.constraints import CARRIER_CONSTRAINTS
-from zen_garden.elements.carrier.expressions import CARRIER_EXPRESSIONS
-from zen_garden.elements.carrier.parameters import CARRIER_PARAMETERS
-from zen_garden.elements.carrier.variables import CARRIER_VARIABLES
+from zen_garden.model.component.constraint.carrier import CARRIER_CONSTRAINTS
 from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.carrier import CARRIER_EXPRESSIONS
 from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.carrier import CARRIER_PARAMETERS
 from zen_garden.model.component.parameter.parameter import GenericParameter
+from zen_garden.model.component.variable.carrier import CARRIER_VARIABLES
 from zen_garden.model.component.variable.variable import GenericVariable
-from zen_garden.model.element import Element
+from zen_garden.model.element.element import Element
 
 logger = logging.getLogger(__name__)
 

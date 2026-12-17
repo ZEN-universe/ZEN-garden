@@ -1,14 +1,16 @@
 import numpy as np
 
-from zen_garden.elements.carrier.parameters.price_shed_demand import PriceShedDemand
-from zen_garden.elements.carrier.variables.shed_demand import ShedDemand
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.carrier.price_shed_demand import (
+    PriceShedDemand,
+)
+from zen_garden.model.component.set.energy_system import (
     SetCarriers,
     SetNodes,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.variable.carrier.shed_demand import ShedDemand
 
 
 class CostShedDemand(GenericExpression):

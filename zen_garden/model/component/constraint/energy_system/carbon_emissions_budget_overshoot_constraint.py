@@ -1,13 +1,13 @@
 import numpy as np
 
-from zen_garden.elements.energy_system.parameters.price_carbon_emissions_budget_overshoot import (  # noqa: E501
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.parameter.energy_system.price_carbon_emissions_budget_overshoot import (  # noqa: E501
     PriceCarbonEmissionsBudgetOvershoot,
 )
-from zen_garden.elements.energy_system.sets import SetYears
-from zen_garden.elements.energy_system.variables.carbon_emissions_budget_overshoot import (  # noqa: E501
+from zen_garden.model.component.set.energy_system import SetYears
+from zen_garden.model.component.variable.energy_system.carbon_emissions_budget_overshoot import (  # noqa: E501
     CarbonEmissionsBudgetOvershoot,
 )
-from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class CarbonEmissionsBudgetOvershootConstraint(GenericConstraint):

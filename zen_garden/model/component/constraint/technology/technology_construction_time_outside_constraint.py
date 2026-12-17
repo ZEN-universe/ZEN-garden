@@ -1,11 +1,11 @@
 """Beyond-horizon investment constraint."""
 
-from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
-from zen_garden.elements.technology.expressions.investments_beyond_horizon import (
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.technology.investments_beyond_horizon import (  # noqa: E501
     InvestmentsBeyondHorizon,
 )
-from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.component.index import SetConstructionTimeSteps
+from zen_garden.model.component.set.energy_system import SetLocation, SetTechnologies
 
 
 class TechnologyConstructionTimeOutsideConstraint(GenericConstraint):

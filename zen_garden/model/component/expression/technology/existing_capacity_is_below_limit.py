@@ -1,15 +1,15 @@
 """Capacity-limit headroom indicator."""
 
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.technology.capacity_limit import CapacityLimit
+from zen_garden.model.component.parameter.technology.existing_capacities import (
+    ExistingCapacities,
+)
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.parameters.capacity_limit import CapacityLimit
-from zen_garden.elements.technology.parameters.existing_capacities import (
-    ExistingCapacities,
-)
-from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class ExistingCapacityIsBelowLimit(GenericExpression):

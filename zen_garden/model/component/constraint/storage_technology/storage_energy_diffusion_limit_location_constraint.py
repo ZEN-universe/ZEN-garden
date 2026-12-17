@@ -1,27 +1,29 @@
 import numpy as np
 
-from zen_garden.elements.energy_system.parameters.knowledge_spillover_rate import (
-    KnowledgeSpilloverRate,
-)
-from zen_garden.elements.energy_system.sets import SetNodes, SetYears
-from zen_garden.elements.storage_technology.expressions.capacity_growth_from_existing_capacity_with_spillovers_energy import (  # noqa: E501
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.storage_technology.capacity_growth_from_existing_capacity_with_spillovers_energy import (  # noqa: E501
     CapacityGrowthFromExistingCapacityWithSpilloversEnergy,
 )
-from zen_garden.elements.storage_technology.expressions.capacity_growth_from_spillovers_energy import (  # noqa: E501
+from zen_garden.model.component.expression.storage_technology.capacity_growth_from_spillovers_energy import (  # noqa: E501
     CapacityGrowthFromSpilloversEnergy,
 )
-from zen_garden.elements.storage_technology.expressions.capacity_growth_from_unbounded_market_energy import (  # noqa: E501
+from zen_garden.model.component.expression.storage_technology.capacity_growth_from_unbounded_market_energy import (  # noqa: E501
     CapacityGrowthFromUnboundedMarketEnergy,
 )
-from zen_garden.elements.storage_technology.parameters.capacity_addition_unbounded_energy import (  # noqa: E501
+from zen_garden.model.component.helper.technology.diffusion import (
+    storage_energy_diffusion_rate,
+)
+from zen_garden.model.component.parameter.energy_system.knowledge_spillover_rate import (  # noqa: E501
+    KnowledgeSpilloverRate,
+)
+from zen_garden.model.component.parameter.storage_technology.capacity_addition_unbounded_energy import (  # noqa: E501
     CapacityAdditionUnboundedEnergy,
 )
-from zen_garden.elements.storage_technology.variables.capacity_addition_energy import (
+from zen_garden.model.component.set.energy_system import SetNodes, SetYears
+from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.component.variable.storage_technology.capacity_addition_energy import (  # noqa: E501
     CapacityAdditionEnergy,
 )
-from zen_garden.elements.technology.diffusion import storage_energy_diffusion_rate
-from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.linear_expression import align_and_mask
 
 

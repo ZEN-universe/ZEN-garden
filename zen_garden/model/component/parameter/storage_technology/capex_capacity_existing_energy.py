@@ -1,9 +1,9 @@
-from zen_garden.elements.energy_system.sets import SetNodes
-from zen_garden.elements.technology.sets import (
+from zen_garden.model.component.parameter.parameter import InputParameter
+from zen_garden.model.component.set.energy_system import SetNodes
+from zen_garden.model.component.set.technology import (
     SetExistingCapacityIds,
     SetStorageTechnologies,
 )
-from zen_garden.model.component.parameter.parameter import InputParameter
 
 
 class CapexCapacityExistingEnergy(InputParameter):

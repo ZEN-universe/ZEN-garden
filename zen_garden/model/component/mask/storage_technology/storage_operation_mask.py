@@ -1,16 +1,16 @@
 """Mask for storage operation."""
 
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.mask.storage_technology.storage_inflow_mask import (
+    StorageInflowMask,
+)
+from zen_garden.model.component.mask.technology import PowerOperationMask
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetRepresentativeHours,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.storage_technology.masks.storage_inflow_mask import (
-    StorageInflowMask,
-)
-from zen_garden.elements.technology.masks import PowerOperationMask
-from zen_garden.model.component.mask.mask import GenericMask
 
 
 class StorageOperationMask(GenericMask):

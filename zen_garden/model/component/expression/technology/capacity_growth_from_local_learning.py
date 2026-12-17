@@ -3,17 +3,19 @@ import itertools
 import pandas as pd
 import xarray as xr
 
-from zen_garden.elements.energy_system.parameters.interval_between_years import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.helper.technology.diffusion import diffusion_rate
+from zen_garden.model.component.parameter.energy_system.interval_between_years import (
     IntervalBetweenYears,
 )
-from zen_garden.elements.energy_system.parameters.knowledge_depreciation_rate import (
+from zen_garden.model.component.parameter.energy_system.knowledge_depreciation_rate import (  # noqa: E501
     KnowledgeDepreciationRate,
 )
-from zen_garden.elements.energy_system.sets import SetLocation, SetTechnologies
-from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.elements.technology.diffusion import diffusion_rate
-from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system import SetLocation, SetTechnologies
+from zen_garden.model.component.set.energy_system.set_years import SetYears
+from zen_garden.model.component.variable.technology.capacity_addition import (
+    CapacityAddition,
+)
 
 
 class CapacityGrowthFromLocalLearning(GenericExpression):

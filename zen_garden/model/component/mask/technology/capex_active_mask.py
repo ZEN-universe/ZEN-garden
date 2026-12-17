@@ -1,13 +1,17 @@
 """Mask for active annual CAPEX."""
 
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.mask.technology.existing_capex_mask import (
+    ExistingCapexMask,
+)
+from zen_garden.model.component.mask.technology.modeled_capex_mask import (
+    ModeledCapexMask,
+)
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.masks.existing_capex_mask import ExistingCapexMask
-from zen_garden.elements.technology.masks.modeled_capex_mask import ModeledCapexMask
-from zen_garden.model.component.mask.mask import GenericMask
 
 
 class CapexActiveMask(GenericMask):

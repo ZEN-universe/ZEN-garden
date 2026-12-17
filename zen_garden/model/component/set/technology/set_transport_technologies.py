@@ -1,4 +1,6 @@
-from zen_garden.elements.energy_system.sets.set_technologies import SetTechnologies
+from zen_garden.model.component.set.energy_system.set_technologies import (
+    SetTechnologies,
+)
 from zen_garden.model.component.set.set import GenericDomainSet
 
 

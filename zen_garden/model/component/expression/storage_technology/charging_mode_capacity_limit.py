@@ -1,18 +1,18 @@
 """Storage capacity available while the charging binary is active."""
 
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.storage_technology.storage_power_capacity_limit import (  # noqa: E501
+    StoragePowerCapacityLimit,
+)
+from zen_garden.model.component.set.energy_system import (
     SetNodes,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.elements.storage_technology.expressions.storage_power_capacity_limit import (  # noqa: E501
-    StoragePowerCapacityLimit,
-)
-from zen_garden.elements.storage_technology.variables.charge_storage_binary import (
+from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.component.variable.storage_technology.charge_storage_binary import (  # noqa: E501
     ChargeStorageBinary,
 )
-from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class ChargingModeCapacityLimit(GenericExpression):

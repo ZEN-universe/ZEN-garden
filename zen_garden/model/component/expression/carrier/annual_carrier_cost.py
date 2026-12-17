@@ -1,12 +1,14 @@
 """Annual cost of carrier trading and demand shedding."""
 
-from zen_garden.elements.carrier.expressions.cost_carrier import CostCarrier
-from zen_garden.elements.carrier.expressions.cost_shed_demand import CostShedDemand
-from zen_garden.elements.energy_system.parameters.weight_representative_hours import (
+from zen_garden.model.component.expression.carrier.cost_carrier import CostCarrier
+from zen_garden.model.component.expression.carrier.cost_shed_demand import (
+    CostShedDemand,
+)
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.energy_system.weight_representative_hours import (  # noqa: E501
     WeightRepresentativeHours,
 )
-from zen_garden.elements.energy_system.sets import SetYears
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system import SetYears
 
 
 class AnnualCarrierCost(GenericExpression):

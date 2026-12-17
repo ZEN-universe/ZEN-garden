@@ -1,8 +1,8 @@
-from zen_garden.elements.energy_system.sets import SetYears
-from zen_garden.elements.technology.expressions.annual_technology_emissions import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.technology.annual_technology_emissions import (  # noqa: E501
     AnnualTechnologyEmissions,
 )
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system import SetYears
 
 
 class CarbonEmissionsTechnologyTotal(GenericExpression):

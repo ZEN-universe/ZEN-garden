@@ -1,14 +1,14 @@
-from zen_garden.elements.energy_system.expressions.carbon_emissions_annual import (
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.energy_system.carbon_emissions_annual import (  # noqa: E501
     CarbonEmissionsAnnual,
 )
-from zen_garden.elements.energy_system.parameters.carbon_emissions_annual_limit import (
+from zen_garden.model.component.parameter.energy_system.carbon_emissions_annual_limit import (  # noqa: E501
     CarbonEmissionsAnnualLimit,
 )
-from zen_garden.elements.energy_system.sets import SetYears
-from zen_garden.elements.energy_system.variables.carbon_emissions_annual_overshoot import (  # noqa: E501
+from zen_garden.model.component.set.energy_system import SetYears
+from zen_garden.model.component.variable.energy_system.carbon_emissions_annual_overshoot import (  # noqa: E501
     CarbonEmissionsAnnualOvershoot,
 )
-from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class CarbonEmissionsAnnualLimitConstraint(GenericConstraint):

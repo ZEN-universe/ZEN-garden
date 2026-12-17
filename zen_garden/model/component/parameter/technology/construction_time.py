@@ -1,5 +1,5 @@
-from zen_garden.elements.energy_system.sets import SetTechnologies
 from zen_garden.model.component.parameter.parameter import InputParameter
+from zen_garden.model.component.set.energy_system import SetTechnologies
 
 
 class ConstructionTime(InputParameter):

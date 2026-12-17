@@ -1,14 +1,14 @@
 """Capacity-addition mask reduced across capacity types."""
 
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.mask.technology.capacity_addition_eligible_mask import (
+    CapacityAdditionEligibleMask,
+)
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.masks.capacity_addition_eligible_mask import (
-    CapacityAdditionEligibleMask,
-)
-from zen_garden.model.component.mask.mask import GenericMask
 
 
 class CapacityAdditionAnyTypeMask(GenericMask):

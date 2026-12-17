@@ -1,14 +1,14 @@
-from zen_garden.elements.carrier.parameters.availability_import import (
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.parameter.carrier.availability_import import (
     AvailabilityImport,
 )
-from zen_garden.elements.carrier.variables.flow_import import FlowImport
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.set.energy_system import (
     SetCarriers,
     SetNodes,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.variable.carrier.flow_import import FlowImport
 
 
 class AvailabilityImportConstraint(GenericConstraint):

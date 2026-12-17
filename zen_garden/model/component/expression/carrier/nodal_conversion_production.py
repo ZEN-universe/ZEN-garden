@@ -1,15 +1,15 @@
 """Nodal carrier production by conversion technologies."""
 
-from zen_garden.elements.conversion_technology.variables.flow_conversion_output import (
-    FlowConversionOutput,
-)
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system import (
     SetCarriers,
     SetNodes,
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.variable.conversion_technology.flow_conversion_output import (  # noqa: E501
+    FlowConversionOutput,
+)
 
 
 class NodalConversionProduction(GenericExpression):

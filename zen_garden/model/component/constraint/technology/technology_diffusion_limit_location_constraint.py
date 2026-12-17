@@ -1,31 +1,33 @@
 import numpy as np
 
-from zen_garden.elements.energy_system.parameters.knowledge_spillover_rate import (
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.technology.capacity_growth_from_existing_capacity_with_spillovers import (  # noqa: E501
+    CapacityGrowthFromExistingCapacityWithSpillovers,
+)
+from zen_garden.model.component.expression.technology.capacity_growth_from_spillovers import (  # noqa: E501
+    CapacityGrowthFromSpillovers,
+)
+from zen_garden.model.component.expression.technology.capacity_growth_from_unbounded_market import (  # noqa: E501
+    CapacityGrowthFromUnboundedMarket,
+)
+from zen_garden.model.component.helper.technology.diffusion import (
+    diffusion_rate,
+    technology_location_mask,
+)
+from zen_garden.model.component.parameter.energy_system.knowledge_spillover_rate import (  # noqa: E501
     KnowledgeSpilloverRate,
 )
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.parameter.technology.capacity_addition_unbounded import (  # noqa: E501
+    CapacityAdditionUnbounded,
+)
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.diffusion import (
-    diffusion_rate,
-    technology_location_mask,
+from zen_garden.model.component.variable.technology.capacity_addition import (
+    CapacityAddition,
 )
-from zen_garden.elements.technology.expressions.capacity_growth_from_existing_capacity_with_spillovers import (  # noqa: E501
-    CapacityGrowthFromExistingCapacityWithSpillovers,
-)
-from zen_garden.elements.technology.expressions.capacity_growth_from_spillovers import (
-    CapacityGrowthFromSpillovers,
-)
-from zen_garden.elements.technology.expressions.capacity_growth_from_unbounded_market import (  # noqa: E501
-    CapacityGrowthFromUnboundedMarket,
-)
-from zen_garden.elements.technology.parameters.capacity_addition_unbounded import (
-    CapacityAdditionUnbounded,
-)
-from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.linear_expression import align_and_mask
 
 

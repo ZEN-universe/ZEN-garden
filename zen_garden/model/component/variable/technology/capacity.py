@@ -1,15 +1,19 @@
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.helper.technology.capacity_bounds import (
+    on_off_capacity_upper_bound,
+)
+from zen_garden.model.component.mask.technology import CapacityAvailableMask
+from zen_garden.model.component.parameter.technology.capacity_addition_max import (
+    CapacityAdditionMax,
+)
+from zen_garden.model.component.parameter.technology.capacity_existing import (
+    CapacityExisting,
+)
+from zen_garden.model.component.parameter.technology.capacity_limit import CapacityLimit
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.capacity_bounds import on_off_capacity_upper_bound
-from zen_garden.elements.technology.masks import CapacityAvailableMask
-from zen_garden.elements.technology.parameters.capacity_addition_max import (
-    CapacityAdditionMax,
-)
-from zen_garden.elements.technology.parameters.capacity_existing import CapacityExisting
-from zen_garden.elements.technology.parameters.capacity_limit import CapacityLimit
 from zen_garden.model.component.variable.variable import GenericVariable
 
 

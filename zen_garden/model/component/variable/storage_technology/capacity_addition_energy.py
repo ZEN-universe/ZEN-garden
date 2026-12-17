@@ -1,8 +1,8 @@
-from zen_garden.elements.energy_system.sets import SetNodes, SetYears
-from zen_garden.elements.storage_technology.masks.energy_capacity_addition_eligible_mask import (  # noqa: E501
+from zen_garden.model.component.mask.storage_technology.energy_capacity_addition_eligible_mask import (  # noqa: E501
     EnergyCapacityAdditionEligibleMask,
 )
-from zen_garden.elements.technology.sets import SetStorageTechnologies
+from zen_garden.model.component.set.energy_system import SetNodes, SetYears
+from zen_garden.model.component.set.technology import SetStorageTechnologies
 from zen_garden.model.component.variable.variable import GenericVariable
 
 

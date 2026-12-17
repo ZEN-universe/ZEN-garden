@@ -1,14 +1,14 @@
-from zen_garden.elements.energy_system.sets import (
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.mask.technology import CapacityAvailableMask
+from zen_garden.model.component.parameter.technology.capacity_lower_limit import (
+    CapacityLowerLimit,
+)
+from zen_garden.model.component.set.energy_system import (
     SetLocation,
     SetTechnologies,
     SetYears,
 )
-from zen_garden.elements.technology.masks import CapacityAvailableMask
-from zen_garden.elements.technology.parameters.capacity_lower_limit import (
-    CapacityLowerLimit,
-)
-from zen_garden.elements.technology.variables.capacity import Capacity
-from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.variable.technology.capacity import Capacity
 
 
 class TechnologyCapacityLowerLimitConstraint(GenericConstraint):

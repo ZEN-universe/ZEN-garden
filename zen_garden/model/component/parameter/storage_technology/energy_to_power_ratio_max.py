@@ -1,5 +1,5 @@
-from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.component.parameter.parameter import InputParameter
+from zen_garden.model.component.set.technology import SetStorageTechnologies
 
 
 class EnergyToPowerRatioMax(InputParameter):

@@ -1,9 +1,11 @@
 """Power-capacity additions for storage technologies."""
 
-from zen_garden.elements.energy_system.sets import SetNodes, SetYears
-from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
 from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.energy_system import SetNodes, SetYears
+from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.component.variable.technology.capacity_addition import (
+    CapacityAddition,
+)
 
 
 class StoragePowerCapacityAddition(GenericExpression):

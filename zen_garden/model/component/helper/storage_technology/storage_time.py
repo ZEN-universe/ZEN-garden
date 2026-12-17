@@ -7,10 +7,10 @@ from typing import cast
 
 import xarray as xr
 
-from zen_garden.elements.energy_system.sets.set_representative_hours_storage import (
+from zen_garden.model.component.set.energy_system.set_representative_hours_storage import (  # noqa: E501
     SetRepresentativeHoursStorage,
 )
-from zen_garden.elements.energy_system.sets.set_years import SetYears
+from zen_garden.model.component.set.energy_system.set_years import SetYears
 
 
 def get_previous_storage_time_step_arrays(m):
