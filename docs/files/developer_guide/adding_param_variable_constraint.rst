@@ -18,10 +18,14 @@ Each component type is added the same way: as its own small,
 declarative class in its own file, added to a list that the owning element
 class (``Carrier``, ``Technology``, ``ConversionTechnology``, etc.) exposes as
 a class attribute (``own_sets``, ``own_parameters``, ``variables``,
-``expressions``, ``constraints``). There is a single generic
-:py:class:`ModelConstructor <zen_garden.model.constructor.ModelConstructor>`
-that reads these lists off the element class and builds whatever they
-declare; you never subclass the constructor itself.
+``expressions``, ``constraints``). A single
+:py:class:`ModelBuilder <zen_garden.model.builder.ModelBuilder>` reads these
+lists off every element class and builds whatever they declare; you never
+subclass it. Each component's ``build`` receives the builder. Set hooks
+(``get_data``, ``get_combinations``) read the model schema, the network
+topology and the element registry from it; formulation hooks (``define``,
+``compute``, ``get_mask``, ``get_bounds``, ``should_construct``) receive the
+model view ``m`` (see :ref:`adding_elements.model_view`).
 
 All component classes share ``name`` and ``doc``. ``doc`` is one sentence; if
 a class does not set it, the class docstring is used. The public ``build``
@@ -87,8 +91,11 @@ A domain set declares:
   parent set.
 - ``doc``: one sentence describing the set.
 - ``subset_of``: an optional parent domain whose relations can be reused.
-- ``get_data(cls, model_constructor)``: a classmethod that returns the members of
-  the set as a one-dimensional iterable.
+- ``get_data(cls, builder)``: a classmethod that returns the members of the set
+  as a one-dimensional iterable. ``builder`` gives ``model_schema``,
+  ``network_topology``, ``element_registry``, ``time_steps``, the set registry
+  ``optimization_model.sets`` and ``element_class_of(cls)``, the element class
+  that declares the set.
 
 A relation set declares ``name``, ``doc``, ``dimensions``, and
 ``get_combinations()``. The ``dimensions`` are domain-set classes.
@@ -115,8 +122,8 @@ execution. For example:
         doc = "Set of technologies."
 
         @classmethod
-        def get_data(cls, model_constructor):
-            return model_constructor.model_schema.set_technologies
+        def get_data(cls, builder):
+            return builder.model_schema.set_technologies
 
 .. code-block:: python
 
@@ -128,11 +135,9 @@ execution. For example:
         apply_by_default = False
 
         @classmethod
-        def get_combinations(cls, model_constructor):
-            references = (
-                model_constructor.element_registry.get_attribute_of_all_elements(
-                    model_constructor.element_class, "reference_carrier"
-                )
+        def get_combinations(cls, builder):
+            references = builder.element_registry.get_attribute_of_all_elements(
+                builder.element_class_of(cls), "reference_carrier"
             )
             return references.items()
 
@@ -373,8 +378,8 @@ element class exposes through its ``variables`` attribute.
 The base class's ``build`` classmethod resolves ``indices`` into canonical
 domain combinations and a structural mask through the model's set registry (for
 a single set, use a one-item tuple such as ``indices = (SetYears,)``), then
-registers the variable through
-``model_constructor.optimization_model.add_variable()``.
+registers the variable in the variable registry
+(``optimization_model.variables.add_variable()``).
 
 .. tip::
 
@@ -440,9 +445,11 @@ final ``build`` method then
 How to write the algebra itself (selecting, aligning, summing, combining) is
 described in the constraint guide :ref:`linopy.linopy`.
 
-``should_construct(cls, model_constructor)`` is an optional classmethod for a
+``should_construct(cls, m)`` is an optional classmethod for a
 side-effect-free applicability check that depends on the configuration or the
-data, e.g. "only if a carbon budget is given". An empty index set does not need
+data, e.g. "only if a carbon budget is given". It receives the model view
+``m`` too (``m.param(X)``, ``m.config``, …); its reads are not compared with
+the formulation. An empty index set does not need
 it: it already skips the constraint. Conditions that select different
 mathematical branches belong in ``define``, not in a mask.
 
@@ -480,14 +487,16 @@ messages when a component is not available:
      - The members of a set; ``m.sets`` is the set registry.
    * - ``m.config``, ``m.time_steps``
      - The configuration and the time-step mappings.
+   * - ``m.elements``
+     - The element registry, for the rare hook that needs an element's
+       attributes; not recorded as a read.
    * - ``m.template(X)``
      - Zeros on the coordinates of variable ``X``, for broadcasting only.
 
 Shared helper functions, such as ``diffusion_rate(m)`` in
 ``zen_garden/elements/technology/diffusion.py``, take ``m`` as well, so the
-components they read are recorded for the formulation check. They call
-:py:func:`as_view <zen_garden.model.model_view.as_view>` on their argument and
-therefore also accept a ``ModelConstructor``, e.g. from ``should_construct``.
+components they read are recorded for the formulation check. Because
+``should_construct`` also receives ``m``, the same helpers serve both hooks.
 
 .. _adding_elements.formulation:
 
