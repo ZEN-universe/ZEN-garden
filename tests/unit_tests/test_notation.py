@@ -8,6 +8,7 @@ from zen_garden.model import notation
 from zen_garden.model.component.building_blocks import HasSetNotation
 from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.component.index import STRUCTURAL_INDICES
+from zen_garden.model.notation import Notation
 
 SETS = {
     "set_technologies": SimpleNamespace(index_symbol="h", set_symbol=r"\mathcal{H}"),
@@ -34,6 +35,7 @@ LEVEL = _component(
 )
 RATE = _component("discount_rate", r"r^{\mathrm{disc}}", ())
 COMPONENTS = {c.name: c for c in (CAPACITY, LEVEL, RATE)}
+NOTATION = Notation(SETS, COMPONENTS)
 
 
 # Symbols ---------------------------------------------------------------------
@@ -66,30 +68,27 @@ def test_superscript_words():
 
 
 def test_full_symbol_generates_subscripts_from_indices():
-    assert notation.full_symbol(CAPACITY, sets=SETS) == "K_{h,n,y}"
-    assert (
-        notation.full_symbol(LEVEL, sets=SETS)
-        == r"S^{\mathrm{level}}_{h,n,y,\tilde{r}}"
-    )
-    assert notation.full_symbol(RATE, sets=SETS) == r"r^{\mathrm{disc}}"
+    assert NOTATION.full_symbol(CAPACITY) == "K_{h,n,y}"
+    assert NOTATION.full_symbol(LEVEL) == r"S^{\mathrm{level}}_{h,n,y,\tilde{r}}"
+    assert NOTATION.full_symbol(RATE) == r"r^{\mathrm{disc}}"
 
 
 def test_full_symbol_with_explicit_subscripts():
-    assert notation.full_symbol(CAPACITY, ["h", "n", "y-1"], SETS) == "K_{h,n,y-1}"
+    assert NOTATION.full_symbol(CAPACITY, ["h", "n", "y-1"]) == "K_{h,n,y-1}"
     with pytest.raises(ValueError, match="has 3 indices"):
-        notation.full_symbol(CAPACITY, ["h", "n"], SETS)
+        NOTATION.full_symbol(CAPACITY, ["h", "n"])
 
 
 def test_domain_clause():
-    assert notation.domain_clause(("set_nodes", "set_years"), SETS) == (
+    assert NOTATION.domain_clause(("set_nodes", "set_years")) == (
         r"\forall n \in \mathcal{N},\ y \in \mathcal{Y}"
     )
-    assert notation.domain_clause((), SETS) == ""
+    assert NOTATION.domain_clause(()) == ""
 
 
 def test_unknown_sets_raise():
     with pytest.raises(KeyError, match="Unknown set 'set_unknown'"):
-        notation.index_symbol("set_unknown", SETS)
+        NOTATION.index_symbol("set_unknown")
 
 
 # Placeholders ----------------------------------------------------------------
@@ -102,7 +101,7 @@ def test_resolve_replaces_all_placeholders():
     )
     references = []
 
-    resolved = notation.resolve(text, COMPONENTS, SETS, on_reference=references.append)
+    resolved = NOTATION.resolve(text, on_reference=references.append)
 
     assert resolved == (
         r"S^{\mathrm{level}}_{h,n,y,\tilde{r}} \le K_{h,n,y}"
@@ -114,21 +113,19 @@ def test_resolve_replaces_all_placeholders():
 def test_resolve_splits_explicit_subscripts_at_top_level_commas():
     text = r"\sym[h,n,y,\tilde{r}-1]{storage_level}"
 
-    assert notation.resolve(text, COMPONENTS, SETS) == (
-        r"S^{\mathrm{level}}_{h,n,y,\tilde{r}-1}"
-    )
+    assert NOTATION.resolve(text) == (r"S^{\mathrm{level}}_{h,n,y,\tilde{r}-1}")
 
 
 def test_resolve_rejects_unknown_names_and_wrong_subscript_counts():
     with pytest.raises(KeyError, match="Unknown component 'missing'"):
-        notation.resolve(r"\sym{missing}", COMPONENTS, SETS)
+        NOTATION.resolve(r"\sym{missing}")
     with pytest.raises(ValueError, match="has 3 indices"):
-        notation.resolve(r"\sym[h]{capacity}", COMPONENTS, SETS)
+        NOTATION.resolve(r"\sym[h]{capacity}")
 
 
 def test_resolve_leaves_other_latex_alone():
     text = r"\setminus \symbol \sum_{v} x"
-    assert notation.resolve(text, COMPONENTS, SETS) == text
+    assert NOTATION.resolve(text) == text
 
 
 def test_referenced_components_are_unique_and_ordered():
@@ -148,7 +145,7 @@ class _LevelMax(GenericConstraint):
 
 
 def test_render_formulation_of_a_constraint_appends_the_domain():
-    rendered = notation.render_formulation(_LevelMax, COMPONENTS, SETS)
+    rendered = NOTATION.render_formulation(_LevelMax)
 
     assert rendered == (
         r"S^{\mathrm{level}}_{h,n,y,\tilde{r}} \le K_{h,n,y} \quad \forall "
@@ -165,7 +162,7 @@ def test_render_formulation_of_an_expression_defines_its_symbol():
         formulation=r"\sum_{\idx{set_nodes}} \sym[h,n,y]{capacity}",
     )
 
-    rendered = notation.render_formulation(expression, COMPONENTS, SETS)
+    rendered = NOTATION.render_formulation(expression)
 
     assert rendered == (
         r"C^{\mathrm{tot}}_{y} := \sum_{n} K_{h,n,y} \quad \forall y \in \mathcal{Y}"
@@ -175,8 +172,8 @@ def test_render_formulation_of_an_expression_defines_its_symbol():
 # Model lookups ---------------------------------------------------------------
 
 
-def test_model_sets_include_domain_sets_and_structural_indices():
-    sets = notation.model_sets()
+def test_for_model_includes_domain_sets_and_structural_indices():
+    sets = Notation.for_model().sets
 
     assert sets["set_nodes"].index_symbol == "n"
     assert sets["set_capacity_types"].index_symbol == "q"
@@ -184,8 +181,22 @@ def test_model_sets_include_domain_sets_and_structural_indices():
         assert sets[index.name] is index
 
 
-def test_model_components_resolve_real_symbols():
-    assert notation.resolve(r"\sym{capacity}") == "K_{h,p,y}"
+def test_for_model_resolves_real_symbols():
+    assert Notation.for_model().resolve(r"\sym{capacity}") == "K_{h,p,y}"
+
+
+def test_for_model_collects_only_the_given_element_classes():
+    class _Element:
+        own_parameters = (CAPACITY,)
+
+    class _Child(_Element):
+        variables = (LEVEL,)
+
+    notation_ = Notation.for_model([_Child])
+
+    assert set(notation_.sets) == {index.name for index in STRUCTURAL_INDICES}
+    # Only what a class declares itself counts, not what it inherits.
+    assert notation_.components == {"storage_level": LEVEL}
 
 
 # HasSetNotation --------------------------------------------------------------

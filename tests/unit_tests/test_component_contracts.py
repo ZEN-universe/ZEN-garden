@@ -28,6 +28,7 @@ from zen_garden.model.component.parameter.parameter import GenericParameter
 from zen_garden.model.component.set.set import GenericDomainSet, GenericRelationSet
 from zen_garden.model.component.variable.variable import GenericVariable
 from zen_garden.model.element import ELEMENT_TYPE_CLASSES, EnergySystem
+from zen_garden.model.notation import Notation
 
 ELEMENT_CLASSES = (EnergySystem, *ELEMENT_TYPE_CLASSES.values())
 KINDS = {
@@ -219,6 +220,8 @@ def test_symbol_mixin_covers_parameters_and_variables():
 
 # Notation (plan 2.5) ---------------------------------------------------------
 
+NOTATION = Notation.for_model(ELEMENT_CLASSES)
+
 SYMBOLIC = [
     component
     for kind in ("parameters", "variables", "expressions")
@@ -253,7 +256,7 @@ def test_index_letters_are_unique_among_unrelated_domain_sets():
     ids=_id,
 )
 def test_indices_of_a_component_have_distinct_letters(component):
-    letters = notation.subscripts(component.indices)
+    letters = NOTATION.subscripts(component.indices)
     assert len(set(letters)) == len(
         letters
     ), f"{_id(component)} would render the subscripts {letters}"
@@ -272,7 +275,7 @@ def test_symbols_of_indexed_components_have_no_subscript(component):
 def test_full_symbols_are_unique():
     owners: dict[str, list[str]] = {}
     for component in SYMBOLIC:
-        owners.setdefault(notation.full_symbol(component), []).append(component.name)
+        owners.setdefault(NOTATION.full_symbol(component), []).append(component.name)
     duplicates = {symbol: names for symbol, names in owners.items() if len(names) > 1}
     assert not duplicates, f"components share a symbol: {duplicates}"
 
@@ -287,7 +290,7 @@ FORMULATED = [
 @pytest.mark.parametrize("component", FORMULATED, ids=_id)
 def test_formulations_resolve(component):
     """Every placeholder resolves and subscript counts match the indices."""
-    assert notation.render_formulation(component)
+    assert NOTATION.render_formulation(component)
 
 
 @pytest.mark.parametrize("component", SYMBOLIC, ids=_id)

@@ -546,8 +546,8 @@ Check the rendering with:
 
 .. code-block:: python
 
-    from zen_garden.model.notation import render_formulation
-    print(render_formulation(StorageLevelMaxConstraint))
+    from zen_garden.model.notation import Notation
+    print(Notation.for_model().render_formulation(StorageLevelMaxConstraint))
 
 .. _adding_elements.notation:
 

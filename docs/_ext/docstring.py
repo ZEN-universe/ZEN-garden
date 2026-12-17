@@ -420,7 +420,7 @@ class ComponentFormulation(SphinxDirective):
     def run(self) -> list[nodes.Node]:
         """Import the component and render its formulation."""
         from zen_garden.model.component.constraint.constraint import GenericConstraint
-        from zen_garden.model.notation import render_formulation
+        from zen_garden.model.notation import Notation
 
         full_name = self.arguments[0]
         module_name, _, obj_name = full_name.rpartition(".")
@@ -428,7 +428,7 @@ class ComponentFormulation(SphinxDirective):
             component = getattr(importlib.import_module(module_name), obj_name)
             if not getattr(component, "formulation", None):
                 raise ValueError("the selected component has no formulation")
-            latex = render_formulation(component)
+            latex = Notation.for_model().render_formulation(component)
             source = inspect.getsourcefile(component)
             if source is not None:
                 self.env.note_dependency(source)
