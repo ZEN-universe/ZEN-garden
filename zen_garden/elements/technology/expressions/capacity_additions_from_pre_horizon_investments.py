@@ -12,7 +12,7 @@ from zen_garden.elements.technology.parameters.capacity_investment_existing impo
     CapacityInvestmentExisting,
 )
 from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class CapacityAdditionsFromPreHorizonInvestments(GenericExpression):

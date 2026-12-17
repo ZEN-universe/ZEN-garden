@@ -7,7 +7,7 @@ from zen_garden.elements.energy_system.sets import (
     SetYears,
 )
 from zen_garden.model.algebra import align_to
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class NodalEnergyBalanceConstraint(GenericConstraint):

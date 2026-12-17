@@ -9,7 +9,7 @@ from zen_garden.elements.storage_technology.masks.energy_existing_capacity_mask 
 from zen_garden.elements.storage_technology.masks.energy_potential_new_capacity_mask import (  # noqa: E501
     EnergyPotentialNewCapacityMask,
 )
-from zen_garden.model.component_types.mask import GenericMask
+from zen_garden.model.component.mask.mask import GenericMask
 
 
 class EnergyCapacityAvailableMask(GenericMask):

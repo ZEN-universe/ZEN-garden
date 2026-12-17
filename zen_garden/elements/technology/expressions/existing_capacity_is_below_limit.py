@@ -9,7 +9,7 @@ from zen_garden.elements.technology.parameters.capacity_limit import CapacityLim
 from zen_garden.elements.technology.parameters.existing_capacities import (
     ExistingCapacities,
 )
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class ExistingCapacityIsBelowLimit(GenericExpression):

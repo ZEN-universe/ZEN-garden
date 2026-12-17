@@ -10,7 +10,7 @@ from zen_garden.elements.energy_system.parameters.interval_between_years import 
     IntervalBetweenYears,
 )
 from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class CarbonEmissionsCumulative(GenericExpression):

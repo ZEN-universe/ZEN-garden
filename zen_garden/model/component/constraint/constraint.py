@@ -2,7 +2,7 @@
 
 from typing import TYPE_CHECKING, final
 
-from zen_garden.model.component_types.building_blocks import (
+from zen_garden.model.component.building_blocks import (
     HasDefine,
     HasFormulation,
     HasIndexRelations,
@@ -10,7 +10,7 @@ from zen_garden.model.component_types.building_blocks import (
     HasMasks,
     is_abstract_component,
 )
-from zen_garden.model.component_types.component import GenericComponent
+from zen_garden.model.component.component import GenericComponent
 from zen_garden.model.linear_expression import (
     transpose_constraint,
     validate_component_indices,

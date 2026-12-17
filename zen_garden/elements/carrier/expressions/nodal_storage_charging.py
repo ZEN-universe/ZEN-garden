@@ -15,7 +15,7 @@ from zen_garden.elements.storage_technology.variables.flow_storage_charge import
 from zen_garden.elements.technology.sets.relation_technology_reference_carrier import (  # noqa: E501
     RelationTechnologyReferenceCarrier,
 )
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class NodalStorageCharging(GenericExpression):

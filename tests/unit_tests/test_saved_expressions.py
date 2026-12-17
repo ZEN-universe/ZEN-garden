@@ -47,7 +47,7 @@ from zen_garden.elements.transport_technology.variables import (
     TRANSPORT_TECHNOLOGY_VARIABLES,
 )
 from zen_garden.model.builder import ModelBuilder
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.model_view import call_hook
 from zen_garden.model.registries.expression import ExpressionRegistry
 from zen_garden.postprocess.postprocess import Postprocess

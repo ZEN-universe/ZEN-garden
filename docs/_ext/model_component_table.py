@@ -12,11 +12,11 @@ from sphinx.util.typing import ExtensionMetadata
 
 from zen_garden.elements import ELEMENT_TYPE_CLASSES, EnergySystem
 from zen_garden.model import notation
-from zen_garden.model.component_types.expression import GenericExpression
-from zen_garden.model.component_types.index import STRUCTURAL_INDICES, GenericIndex
-from zen_garden.model.component_types.parameter import GenericParameter
-from zen_garden.model.component_types.set import GenericDomainSet, GenericRelationSet
-from zen_garden.model.component_types.variable import GenericVariable
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.index import STRUCTURAL_INDICES, GenericIndex
+from zen_garden.model.component.parameter.parameter import GenericParameter
+from zen_garden.model.component.set.set import GenericDomainSet, GenericRelationSet
+from zen_garden.model.component.variable.variable import GenericVariable
 
 ModelComponent = (
     type[GenericIndex]

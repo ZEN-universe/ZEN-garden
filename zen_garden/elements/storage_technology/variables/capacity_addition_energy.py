@@ -3,7 +3,7 @@ from zen_garden.elements.storage_technology.masks.energy_capacity_addition_eligi
     EnergyCapacityAdditionEligibleMask,
 )
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.variable import GenericVariable
+from zen_garden.model.component.variable.variable import GenericVariable
 
 
 class CapacityAdditionEnergy(GenericVariable):

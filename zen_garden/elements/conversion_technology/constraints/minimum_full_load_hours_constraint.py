@@ -17,7 +17,7 @@ from zen_garden.elements.energy_system.sets import SetNodes, SetYears
 from zen_garden.elements.technology.masks import PowerCapacityYearMask
 from zen_garden.elements.technology.sets import SetConversionTechnologies
 from zen_garden.elements.technology.variables.capacity import Capacity
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class MinimumFullLoadHoursConstraint(GenericConstraint):

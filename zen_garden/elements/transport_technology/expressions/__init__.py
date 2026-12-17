@@ -1,6 +1,6 @@
 """Transport technology expressions."""
 
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 from .flow_transport_loss import FlowTransportLoss
 from .transport_capacity_on_unavailable_edges import (

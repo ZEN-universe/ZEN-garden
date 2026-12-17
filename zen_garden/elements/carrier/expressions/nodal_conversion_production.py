@@ -9,7 +9,7 @@ from zen_garden.elements.energy_system.sets import (
     SetRepresentativeHours,
     SetYears,
 )
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class NodalConversionProduction(GenericExpression):

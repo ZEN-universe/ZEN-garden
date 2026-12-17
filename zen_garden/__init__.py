@@ -1,12 +1,12 @@
 from .config import ConfigBase
-from .model.component_types.constraint import GenericConstraint
-from .model.component_types.parameter import (
+from .model.component.constraint.constraint import GenericConstraint
+from .model.component.parameter.parameter import (
     DerivedParameter,
     GenericParameter,
     InputParameter,
 )
-from .model.component_types.set import GenericDomainSet, GenericRelationSet
-from .model.component_types.variable import GenericVariable
+from .model.component.set.set import GenericDomainSet, GenericRelationSet
+from .model.component.variable.variable import GenericVariable
 from .model.schema import ModelSchema
 from .plugin_system.events import Event, EventPublisher
 from .postprocess.comparisons import (

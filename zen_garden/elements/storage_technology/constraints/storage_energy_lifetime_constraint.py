@@ -11,7 +11,7 @@ from zen_garden.elements.storage_technology.variables.capacity_energy import (
 )
 from zen_garden.elements.technology.sets import SetStorageTechnologies
 from zen_garden.model.algebra import align_to, combine
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class StorageEnergyLifetimeConstraint(GenericConstraint):

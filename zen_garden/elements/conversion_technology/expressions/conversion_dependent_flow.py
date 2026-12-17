@@ -17,7 +17,7 @@ from zen_garden.elements.energy_system.sets import (
 )
 from zen_garden.elements.technology.sets import SetConversionTechnologies
 from zen_garden.model.algebra import align_to, combine
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class ConversionDependentFlow(GenericExpression):

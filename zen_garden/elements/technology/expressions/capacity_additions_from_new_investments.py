@@ -9,7 +9,7 @@ from zen_garden.elements.technology.variables.capacity_addition import CapacityA
 from zen_garden.elements.technology.variables.capacity_investment import (
     CapacityInvestment,
 )
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.linear_expression import transpose_linear_expression
 
 

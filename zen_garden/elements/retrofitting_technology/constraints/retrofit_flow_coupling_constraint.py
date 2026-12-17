@@ -13,7 +13,7 @@ from zen_garden.elements.retrofitting_technology.parameters.retrofit_flow_coupli
     RetrofitFlowCouplingFactor,
 )
 from zen_garden.elements.technology.sets import SetConversionTechnologies
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class RetrofitFlowCouplingConstraint(GenericConstraint):

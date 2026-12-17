@@ -1,6 +1,6 @@
 """Technology constraints."""
 
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 from .technology_capacity_limit_not_reached_constraint import (
     TechnologyCapacityLimitNotReachedConstraint,

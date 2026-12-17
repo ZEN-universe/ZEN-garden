@@ -18,7 +18,7 @@ from zen_garden.elements.technology.parameters.capacity_addition_unbounded impor
     CapacityAdditionUnbounded,
 )
 from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.linear_expression import align_and_mask
 
 

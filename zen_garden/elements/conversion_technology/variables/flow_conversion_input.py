@@ -20,8 +20,8 @@ from zen_garden.elements.technology.sets.relation_technology_reference_carrier i
     RelationTechnologyReferenceCarrier,
 )
 from zen_garden.elements.technology.variables.capacity import Capacity
-from zen_garden.model.component_types.set import GenericRelationSet
-from zen_garden.model.component_types.variable import GenericVariable
+from zen_garden.model.component.set.set import GenericRelationSet
+from zen_garden.model.component.variable.variable import GenericVariable
 
 
 class FlowConversionInput(GenericVariable):

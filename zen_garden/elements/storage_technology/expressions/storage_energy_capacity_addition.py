@@ -5,7 +5,7 @@ from zen_garden.elements.storage_technology.variables.capacity_addition_energy i
     CapacityAdditionEnergy,
 )
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class StorageEnergyCapacityAddition(GenericExpression):

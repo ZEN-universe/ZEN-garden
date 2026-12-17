@@ -6,9 +6,9 @@ from unittest.mock import MagicMock
 import pytest
 import xarray as xr
 
-from zen_garden.model.component_types.component import GenericComponent
-from zen_garden.model.component_types.expression import GenericExpression
-from zen_garden.model.component_types.set import GenericDomainSet
+from zen_garden.model.component.component import GenericComponent
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.set.set import GenericDomainSet
 from zen_garden.model.registries.expression import ExpressionRegistry
 from zen_garden.model.registries.set import DomainSet
 from zen_garden.model.registries.set_registry import SetRegistry

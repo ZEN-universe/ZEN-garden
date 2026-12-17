@@ -7,7 +7,7 @@ from zen_garden.elements.technology.masks import PowerOperationMask
 from zen_garden.elements.technology.sets import SetTransportTechnologies
 from zen_garden.elements.technology.variables.capacity import Capacity
 from zen_garden.elements.transport_technology.masks import FiniteTransportRouteMask
-from zen_garden.model.component_types.variable import GenericVariable
+from zen_garden.model.component.variable.variable import GenericVariable
 
 
 class FlowTransport(GenericVariable):

@@ -11,7 +11,7 @@ from zen_garden.elements.technology.parameters.capacity_existing import Capacity
 from zen_garden.elements.technology.parameters.lifetime import Lifetime
 from zen_garden.elements.technology.parameters.lifetime_existing import LifetimeExisting
 from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class CapacityGrowthFromExistingCapacity(GenericExpression):

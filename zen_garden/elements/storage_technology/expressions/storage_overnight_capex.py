@@ -13,7 +13,7 @@ from zen_garden.elements.technology.sets.set_storage_technologies import (
     SetStorageTechnologies,
 )
 from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class StorageOvernightCapex(GenericExpression):

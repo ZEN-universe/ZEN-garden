@@ -8,8 +8,8 @@ from zen_garden.elements.technology.construction_time import (
 from zen_garden.elements.technology.variables.capacity_investment import (
     CapacityInvestment,
 )
-from zen_garden.model.component_types.expression import GenericExpression
-from zen_garden.model.component_types.index import SetConstructionTimeSteps
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.index import SetConstructionTimeSteps
 from zen_garden.model.linear_expression import align_and_mask
 
 

@@ -2,7 +2,7 @@ from zen_garden.elements.energy_system.sets.set_representative_hours_storage imp
     SetRepresentativeHoursStorage,
 )
 from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.model.component_types.set import GenericRelationSet
+from zen_garden.model.component.set.set import GenericRelationSet
 
 
 class RelationYearRepresentativeHourStorage(GenericRelationSet):

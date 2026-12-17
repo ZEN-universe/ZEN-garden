@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component.parameter.parameter import GenericParameter
 from zen_garden.model.registries.base import Registry, component_name
 from zen_garden.model.registries.set import DomainSet
 from zen_garden.model.registries.set_registry import SetRegistry

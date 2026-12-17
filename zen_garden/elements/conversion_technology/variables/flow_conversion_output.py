@@ -13,7 +13,7 @@ from zen_garden.elements.energy_system.sets import (
     SetYears,
 )
 from zen_garden.elements.technology.sets import SetConversionTechnologies
-from zen_garden.model.component_types.set import GenericRelationSet
+from zen_garden.model.component.set.set import GenericRelationSet
 
 
 class FlowConversionOutput(FlowConversionInput):

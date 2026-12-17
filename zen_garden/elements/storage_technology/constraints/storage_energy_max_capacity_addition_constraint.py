@@ -14,7 +14,7 @@ from zen_garden.elements.storage_technology.variables.technology_installation_en
     TechnologyInstallationEnergy,
 )
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class StorageEnergyMaxCapacityAdditionConstraint(GenericConstraint):

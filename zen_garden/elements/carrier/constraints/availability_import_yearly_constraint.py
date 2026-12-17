@@ -7,7 +7,7 @@ from zen_garden.elements.carrier.parameters.availability_import_yearly import (
     AvailabilityImportYearly,
 )
 from zen_garden.elements.energy_system.sets import SetCarriers, SetNodes, SetYears
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class AvailabilityImportYearlyConstraint(GenericConstraint):

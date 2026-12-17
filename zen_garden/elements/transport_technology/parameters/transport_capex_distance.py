@@ -4,7 +4,7 @@ from zen_garden.elements.transport_technology.parameters.capex_per_distance_tran
     CapexPerDistanceTransport,
 )
 from zen_garden.elements.transport_technology.parameters.distance import Distance
-from zen_garden.model.component_types.parameter import (
+from zen_garden.model.component.parameter.parameter import (
     InputParameter,
     ParameterInputData,
 )

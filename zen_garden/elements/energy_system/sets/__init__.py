@@ -1,6 +1,6 @@
 """Energy-system set specifications."""
 
-from zen_garden.model.component_types.set import SetDeclaration
+from zen_garden.model.component.set.set import SetDeclaration
 
 from .relation_edge_node import RelationEdgeEndNode, RelationEdgeStartNode
 from .relation_year_representative_hour_storage import (

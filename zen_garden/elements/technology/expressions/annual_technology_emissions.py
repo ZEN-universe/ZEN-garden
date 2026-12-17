@@ -7,7 +7,7 @@ from zen_garden.elements.energy_system.sets import SetYears
 from zen_garden.elements.technology.expressions.carbon_emissions_technology import (
     CarbonEmissionsTechnology,
 )
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class AnnualTechnologyEmissions(GenericExpression):

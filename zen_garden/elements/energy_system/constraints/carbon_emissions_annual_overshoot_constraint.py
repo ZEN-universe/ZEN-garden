@@ -10,7 +10,7 @@ from zen_garden.elements.energy_system.sets import SetYears
 from zen_garden.elements.energy_system.variables.carbon_emissions_annual_overshoot import (  # noqa: E501
     CarbonEmissionsAnnualOvershoot,
 )
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class CarbonEmissionsAnnualOvershootConstraint(GenericConstraint):

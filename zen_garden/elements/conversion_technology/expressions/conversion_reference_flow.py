@@ -16,7 +16,7 @@ from zen_garden.elements.technology.sets.relation_technology_reference_carrier i
     RelationTechnologyReferenceCarrier,
 )
 from zen_garden.model.algebra import align_to
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class ConversionReferenceFlow(GenericExpression):

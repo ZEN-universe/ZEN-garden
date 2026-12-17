@@ -16,7 +16,7 @@ from zen_garden.elements.storage_technology.variables.capacity_addition_energy i
 )
 from zen_garden.elements.technology.diffusion import storage_energy_diffusion_rate
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class CapacityGrowthFromLocalLearningEnergy(GenericExpression):

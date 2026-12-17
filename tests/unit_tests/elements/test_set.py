@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from zen_garden.model.builder import ModelBuilder
-from zen_garden.model.component_types.set import GenericDomainSet, GenericRelationSet
+from zen_garden.model.component.set.set import GenericDomainSet, GenericRelationSet
 from zen_garden.model.registries.set import DomainSet, RelationSet
 from zen_garden.model.registries.set_registry import SetRegistry
 

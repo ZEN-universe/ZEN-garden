@@ -8,7 +8,7 @@ from zen_garden.elements.technology.parameters.capacity_lower_limit import (
     CapacityLowerLimit,
 )
 from zen_garden.elements.technology.variables.capacity import Capacity
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class TechnologyCapacityLowerLimitConstraint(GenericConstraint):

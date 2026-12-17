@@ -7,7 +7,7 @@ import pytest
 import xarray as xr
 
 from zen_garden.model.builder import ModelBuilder
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.model_view import (
     ModelView,
     ModelViewProtocol,

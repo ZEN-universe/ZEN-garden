@@ -14,7 +14,7 @@ from zen_garden.elements.technology.construction_time import (
 from zen_garden.elements.technology.sets.set_storage_technologies import (
     SetStorageTechnologies,
 )
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.linear_expression import transpose_linear_expression
 
 

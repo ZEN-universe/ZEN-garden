@@ -1,6 +1,6 @@
 """Structural masks shared by technology model components."""
 
-from zen_garden.model.component_types.mask import GenericMask
+from zen_garden.model.component.mask.mask import GenericMask
 
 from .capacity_addition_any_type_mask import CapacityAdditionAnyTypeMask
 from .capacity_addition_eligible_mask import CapacityAdditionEligibleMask

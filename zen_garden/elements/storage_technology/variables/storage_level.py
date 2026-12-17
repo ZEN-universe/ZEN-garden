@@ -5,7 +5,7 @@ from zen_garden.elements.energy_system.sets import (
 )
 from zen_garden.elements.storage_technology.masks import StorageStateMask
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.variable import GenericVariable
+from zen_garden.model.component.variable.variable import GenericVariable
 
 
 class StorageLevel(GenericVariable):

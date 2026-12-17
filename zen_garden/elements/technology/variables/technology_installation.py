@@ -7,7 +7,7 @@ from zen_garden.elements.technology.masks import (
     CapacityAdditionEligibleMask,
     InstallationRelevantMask,
 )
-from zen_garden.model.component_types.variable import GenericVariable
+from zen_garden.model.component.variable.variable import GenericVariable
 
 
 class TechnologyInstallation(GenericVariable):

@@ -34,7 +34,7 @@ Our constraints are always set up in the same way:
    ``NodalEnergyBalanceConstraint`` in
    ``zen_garden/elements/carrier/constraints/nodal_energy_balance_constraint.py``.
    The class inherits from
-   :py:class:`GenericConstraint <zen_garden.model.component_types.constraint.GenericConstraint>`
+   :py:class:`GenericConstraint <zen_garden.model.component.constraint.constraint.GenericConstraint>`
    and is listed in the element's constraint list, e.g. ``CARRIER_CONSTRAINTS``
    (see :ref:`adding_elements.adding_constraints`).
 2. The class name is descriptive and ends in ``Constraint``. Its docstring is

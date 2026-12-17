@@ -1,4 +1,4 @@
-from zen_garden.model.component_types.parameter import DerivedParameter
+from zen_garden.model.component.parameter.parameter import DerivedParameter
 
 
 class IntervalBetweenYears(DerivedParameter):

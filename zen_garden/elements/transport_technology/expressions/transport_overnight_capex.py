@@ -22,7 +22,7 @@ from zen_garden.elements.transport_technology.parameters.distance import Distanc
 from zen_garden.elements.transport_technology.parameters.transport_capex_distance import (  # noqa: E501
     TransportCapexDistance,
 )
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class TransportOvernightCapex(GenericExpression):

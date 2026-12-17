@@ -1,7 +1,7 @@
 from zen_garden.elements.energy_system.expressions.net_present_cost import (
     NetPresentCost,
 )
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class TotalCost(GenericExpression):

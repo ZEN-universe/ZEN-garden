@@ -10,7 +10,7 @@ from zen_garden.elements.storage_technology.masks.storage_inflow_mask import (
     StorageInflowMask,
 )
 from zen_garden.elements.technology.masks import PowerOperationMask
-from zen_garden.model.component_types.mask import GenericMask
+from zen_garden.model.component.mask.mask import GenericMask
 
 
 class StorageOperationMask(GenericMask):

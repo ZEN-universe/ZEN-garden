@@ -18,7 +18,7 @@ from zen_garden.elements.storage_technology.variables.capacity_addition_energy i
 )
 from zen_garden.elements.technology.diffusion import storage_energy_diffusion_rate
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.linear_expression import align_and_mask
 
 

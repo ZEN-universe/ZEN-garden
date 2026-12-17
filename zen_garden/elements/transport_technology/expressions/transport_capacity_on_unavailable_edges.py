@@ -13,7 +13,7 @@ from zen_garden.elements.technology.sets.set_transport_technologies import (
 )
 from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
 from zen_garden.elements.transport_technology.parameters.distance import Distance
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class TransportCapacityOnUnavailableEdges(GenericExpression):

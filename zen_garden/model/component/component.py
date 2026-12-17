@@ -18,7 +18,7 @@ class GenericComponent(ABC):
     (the class docstring is used when ``doc`` is not set). Its ``build`` is
     provided by the ``Generic*`` base class and must not be overridden.
     Field-specific declarations (``indices``, ``masks`` ...) are validated by
-    the mixins in :mod:`zen_garden.model.component_types.building_blocks`.
+    the mixins in :mod:`zen_garden.model.component.building_blocks`.
     """
 
     name: ClassVar[str]
@@ -42,8 +42,8 @@ class GenericComponent(ABC):
           registered member list; they are accepted.
         * Any other name is an error (usually a typo in ``indices``).
         """
-        from zen_garden.model.component_types.index import STRUCTURAL_INDICES
-        from zen_garden.model.component_types.set import declared_domain_set_names
+        from zen_garden.model.component.index import STRUCTURAL_INDICES
+        from zen_garden.model.component.set.set import declared_domain_set_names
 
         structural = {index.name for index in STRUCTURAL_INDICES}
         for index in indices:

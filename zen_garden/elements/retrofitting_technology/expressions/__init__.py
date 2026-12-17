@@ -1,6 +1,6 @@
 """Retrofitting technology expressions."""
 
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 from .retrofit_activity import RetrofitActivity
 from .retrofit_base_activity import RetrofitBaseActivity

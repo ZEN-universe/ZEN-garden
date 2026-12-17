@@ -14,7 +14,7 @@ from zen_garden.elements.transport_technology.expressions.transport_overnight_ca
     TransportOvernightCapex,
 )
 from zen_garden.model.algebra import combine
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class CostCapexOvernight(GenericExpression):

@@ -1,6 +1,6 @@
 """Storage-technology parameters."""
 
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component.parameter.parameter import GenericParameter
 
 from .capacity_addition_max_energy import CapacityAdditionMaxEnergy
 from .capacity_addition_min_energy import CapacityAdditionMinEnergy

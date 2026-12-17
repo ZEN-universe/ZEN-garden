@@ -10,7 +10,7 @@ from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.technology.lifetime import get_active_vintage_years
 from zen_garden.elements.technology.variables.capacity import Capacity
 from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.linear_expression import transpose_linear_expression
 
 

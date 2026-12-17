@@ -7,7 +7,7 @@ lifetime), so the data loading service loads parameters in this order.
 
 import pytest
 
-from zen_garden.model.component_types.parameter import (
+from zen_garden.model.component.parameter.parameter import (
     GenericParameter,
     InputParameter,
 )

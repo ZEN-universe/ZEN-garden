@@ -3,8 +3,8 @@ from zen_garden.elements.storage_technology.expressions.investments_beyond_horiz
     InvestmentsBeyondHorizonEnergy,
 )
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.constraint import GenericConstraint
-from zen_garden.model.component_types.index import SetConstructionTimeSteps
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.index import SetConstructionTimeSteps
 
 
 class StorageEnergyConstructionTimeOutsideConstraint(GenericConstraint):

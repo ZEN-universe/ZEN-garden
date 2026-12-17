@@ -14,7 +14,7 @@ from zen_garden.elements.technology.parameters.existing_capacities import (
 )
 from zen_garden.elements.technology.variables.capacity import Capacity
 from zen_garden.model.algebra import align_to, combine
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class TechnologyLifetimeConstraint(GenericConstraint):

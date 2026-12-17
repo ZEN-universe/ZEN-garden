@@ -1,6 +1,6 @@
 """Conversion-technology set specifications."""
 
-from zen_garden.model.component_types.set import SetDeclaration
+from zen_garden.model.component.set.set import SetDeclaration
 
 from .relation_conversion_technology_dependent_carrier import (
     RelationConversionTechnologyDependentCarrier,

@@ -9,7 +9,7 @@ from zen_garden.elements.technology.masks._utils import year_offset
 from zen_garden.elements.technology.masks.capacity_addition_eligible_mask import (
     CapacityAdditionEligibleMask,
 )
-from zen_garden.model.component_types.mask import GenericMask
+from zen_garden.model.component.mask.mask import GenericMask
 
 
 class InvestmentEligibleMask(GenericMask):

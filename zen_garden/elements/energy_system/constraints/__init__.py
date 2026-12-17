@@ -1,6 +1,6 @@
 """Energy system constraints."""
 
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 from .carbon_emissions_annual_limit_constraint import (
     CarbonEmissionsAnnualLimitConstraint,

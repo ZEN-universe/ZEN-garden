@@ -1,6 +1,6 @@
 """Technology expressions."""
 
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 from .annual_fixed_opex import AnnualFixedOpex
 from .annual_technology_emissions import AnnualTechnologyEmissions

@@ -34,17 +34,17 @@ from typing import TYPE_CHECKING, Any
 
 import psutil
 
-from zen_garden.model.component_types.building_blocks import HasMasks
-from zen_garden.model.component_types.constraint import GenericConstraint
-from zen_garden.model.component_types.expression import GenericExpression
-from zen_garden.model.component_types.parameter import GenericParameter
-from zen_garden.model.component_types.set import GenericDomainSet, GenericRelationSet
-from zen_garden.model.component_types.variable import GenericVariable
+from zen_garden.model.component.building_blocks import HasMasks
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.parameter import GenericParameter
+from zen_garden.model.component.set.set import GenericDomainSet, GenericRelationSet
+from zen_garden.model.component.variable.variable import GenericVariable
 from zen_garden.model.lazy_build import LazyBuilder
 
 if TYPE_CHECKING:
     from zen_garden.input.network_topology import NetworkTopology
-    from zen_garden.model.component_types.mask import GenericMask
+    from zen_garden.model.component.mask.mask import GenericMask
     from zen_garden.model.element import Element
     from zen_garden.model.element_registry import ElementRegistry
     from zen_garden.model.optimization_model import OptimizationModel

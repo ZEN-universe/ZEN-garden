@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import xarray as xr
 
-from zen_garden.model.component_types.variable import GenericVariable
+from zen_garden.model.component.variable.variable import GenericVariable
 from zen_garden.model.registries.set_registry import SetRegistry
 from zen_garden.model.registries.variable import _domain
 

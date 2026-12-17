@@ -49,12 +49,12 @@ Component types
 .. autosummary::
     :toctree: generated
 
-    zen_garden.model.component_types.set
-    zen_garden.model.component_types.parameter
-    zen_garden.model.component_types.mask
-    zen_garden.model.component_types.variable
-    zen_garden.model.component_types.expression
-    zen_garden.model.component_types.constraint
+    zen_garden.model.component.set.set
+    zen_garden.model.component.parameter.parameter
+    zen_garden.model.component.mask.mask
+    zen_garden.model.component.variable.variable
+    zen_garden.model.component.expression.expression
+    zen_garden.model.component.constraint.constraint
 
 
 Constraints

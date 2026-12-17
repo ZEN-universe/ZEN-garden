@@ -7,7 +7,7 @@ from zen_garden.elements.storage_technology.masks._utils import canonical_storag
 from zen_garden.elements.storage_technology.parameters.existing_capex_energy import (
     ExistingCapexEnergy,
 )
-from zen_garden.model.component_types.mask import GenericMask
+from zen_garden.model.component.mask.mask import GenericMask
 
 
 class EnergyExistingCapexMask(GenericMask):

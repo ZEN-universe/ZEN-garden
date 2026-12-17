@@ -1,6 +1,6 @@
 """Contract test: every model component follows the declaration rules.
 
-The mixins in ``component_types/building_blocks.py`` check each class on its
+The mixins in ``component/building_blocks.py`` check each class on its
 own when it is defined. This test checks the rules that need the whole model:
 unique names, known indices and masks that fit the components using them.
 """
@@ -15,19 +15,19 @@ import pytest
 import zen_garden
 from zen_garden.elements import ELEMENT_TYPE_CLASSES, EnergySystem
 from zen_garden.model import notation
-from zen_garden.model.component_types.building_blocks import (
+from zen_garden.model.component.building_blocks import (
     HasMasks,
     HasSymbol,
     is_abstract_component,
 )
-from zen_garden.model.component_types.component import GenericComponent
-from zen_garden.model.component_types.constraint import GenericConstraint
-from zen_garden.model.component_types.expression import GenericExpression
-from zen_garden.model.component_types.index import STRUCTURAL_INDICES
-from zen_garden.model.component_types.mask import GenericMask
-from zen_garden.model.component_types.parameter import GenericParameter
-from zen_garden.model.component_types.set import GenericDomainSet, GenericRelationSet
-from zen_garden.model.component_types.variable import GenericVariable
+from zen_garden.model.component.component import GenericComponent
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.index import STRUCTURAL_INDICES
+from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.parameter.parameter import GenericParameter
+from zen_garden.model.component.set.set import GenericDomainSet, GenericRelationSet
+from zen_garden.model.component.variable.variable import GenericVariable
 
 ELEMENT_CLASSES = (EnergySystem, *ELEMENT_TYPE_CLASSES.values())
 KINDS = {

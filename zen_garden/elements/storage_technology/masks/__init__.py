@@ -1,6 +1,6 @@
 """Structural masks for storage technology model components."""
 
-from zen_garden.model.component_types.mask import GenericMask
+from zen_garden.model.component.mask.mask import GenericMask
 
 from .energy_capacity_addition_eligible_mask import EnergyCapacityAdditionEligibleMask
 from .energy_capacity_available_mask import EnergyCapacityAvailableMask

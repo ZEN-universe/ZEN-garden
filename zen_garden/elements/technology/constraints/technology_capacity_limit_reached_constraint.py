@@ -13,7 +13,7 @@ from zen_garden.elements.technology.expressions.existing_capacity_is_below_limit
 from zen_garden.elements.technology.masks import CapacityAdditionEligibleMask
 from zen_garden.elements.technology.parameters.capacity_limit import CapacityLimit
 from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class TechnologyCapacityLimitReachedConstraint(GenericConstraint):

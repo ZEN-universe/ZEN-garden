@@ -7,7 +7,7 @@ from zen_garden.elements.technology.parameters._existing_quantity import (
     compute_existing_quantity,
 )
 from zen_garden.elements.technology.parameters.capacity_existing import CapacityExisting
-from zen_garden.model.component_types.parameter import DerivedParameter
+from zen_garden.model.component.parameter.parameter import DerivedParameter
 
 
 class ExistingCapacities(DerivedParameter):

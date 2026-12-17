@@ -3,7 +3,7 @@ from zen_garden.elements.technology.sets import SetTransportTechnologies
 from zen_garden.elements.transport_technology.parameters.capex_specific_transport import (  # noqa: E501
     CapexSpecificTransport,
 )
-from zen_garden.model.component_types.parameter import (
+from zen_garden.model.component.parameter.parameter import (
     InputParameter,
     ParameterInputData,
 )

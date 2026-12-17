@@ -9,7 +9,7 @@ from zen_garden.elements.technology.expressions.capacity_previous import (
     CapacityPrevious,
 )
 from zen_garden.elements.technology.masks import CapacityAvailableMask
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class TechnologyLifetimePreviousConstraint(GenericConstraint):

@@ -7,10 +7,10 @@ from typing import TYPE_CHECKING, final
 
 import xarray as xr
 
-from zen_garden.model.component_types.building_blocks import (
+from zen_garden.model.component.building_blocks import (
     HasIndices,
 )
-from zen_garden.model.component_types.component import GenericComponent
+from zen_garden.model.component.component import GenericComponent
 from zen_garden.model.linear_expression import validate_component_indices
 
 if TYPE_CHECKING:

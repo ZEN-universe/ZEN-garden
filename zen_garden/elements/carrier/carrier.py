@@ -7,10 +7,10 @@ from zen_garden.elements.carrier.constraints import CARRIER_CONSTRAINTS
 from zen_garden.elements.carrier.expressions import CARRIER_EXPRESSIONS
 from zen_garden.elements.carrier.parameters import CARRIER_PARAMETERS
 from zen_garden.elements.carrier.variables import CARRIER_VARIABLES
-from zen_garden.model.component_types.constraint import GenericConstraint
-from zen_garden.model.component_types.expression import GenericExpression
-from zen_garden.model.component_types.parameter import GenericParameter
-from zen_garden.model.component_types.variable import GenericVariable
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.parameter import GenericParameter
+from zen_garden.model.component.variable.variable import GenericVariable
 from zen_garden.model.element import Element
 
 logger = logging.getLogger(__name__)

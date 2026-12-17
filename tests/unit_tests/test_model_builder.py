@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from zen_garden.model.builder import ModelBuilder
-from zen_garden.model.component_types.parameter import InputParameter
+from zen_garden.model.component.parameter.parameter import InputParameter
 
 
 def _parameter(name: str) -> type[InputParameter]:

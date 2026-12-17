@@ -5,7 +5,7 @@ from zen_garden.elements.energy_system.parameters.weight_representative_hours im
     WeightRepresentativeHours,
 )
 from zen_garden.elements.energy_system.sets import SetCarriers, SetNodes, SetYears
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class AnnualImportQuantity(GenericExpression):

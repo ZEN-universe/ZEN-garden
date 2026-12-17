@@ -12,7 +12,7 @@ from zen_garden.elements.technology.sets import SetConversionTechnologies
 from zen_garden.elements.technology.sets.set_retrofitting_technologies import (
     SetRetrofittingTechnologies,
 )
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class RetrofitBaseActivity(GenericExpression):

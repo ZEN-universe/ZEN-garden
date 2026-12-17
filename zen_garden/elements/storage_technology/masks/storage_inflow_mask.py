@@ -14,7 +14,7 @@ from zen_garden.elements.storage_technology.parameters.flow_storage_inflow impor
 from zen_garden.elements.technology.sets.set_storage_technologies import (
     SetStorageTechnologies,
 )
-from zen_garden.model.component_types.mask import GenericMask
+from zen_garden.model.component.mask.mask import GenericMask
 
 
 class StorageInflowMask(GenericMask):

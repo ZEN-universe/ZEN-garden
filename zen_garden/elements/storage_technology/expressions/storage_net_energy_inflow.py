@@ -33,7 +33,7 @@ from zen_garden.elements.storage_technology.variables.flow_storage_spillage impo
     FlowStorageSpillage,
 )
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.linear_expression import map_and_expand
 
 

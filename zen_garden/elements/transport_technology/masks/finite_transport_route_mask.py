@@ -9,7 +9,7 @@ from zen_garden.elements.technology.sets.set_transport_technologies import (
     SetTransportTechnologies,
 )
 from zen_garden.elements.transport_technology.parameters.distance import Distance
-from zen_garden.model.component_types.mask import GenericMask
+from zen_garden.model.component.mask.mask import GenericMask
 
 
 class FiniteTransportRouteMask(GenericMask):

@@ -6,7 +6,7 @@ from zen_garden.elements.storage_technology.masks import (
     EnergyCapacityAdditionEligibleMask,
 )
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class CostCapexOvernightEnergy(GenericExpression):

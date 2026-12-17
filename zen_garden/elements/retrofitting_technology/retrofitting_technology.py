@@ -19,11 +19,11 @@ from zen_garden.elements.retrofitting_technology.sets import (
 from zen_garden.elements.retrofitting_technology.variables import (
     RETROFITTING_TECHNOLOGY_VARIABLES,
 )
-from zen_garden.model.component_types.constraint import GenericConstraint
-from zen_garden.model.component_types.expression import GenericExpression
-from zen_garden.model.component_types.parameter import GenericParameter
-from zen_garden.model.component_types.set import SetDeclaration
-from zen_garden.model.component_types.variable import GenericVariable
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.parameter.parameter import GenericParameter
+from zen_garden.model.component.set.set import SetDeclaration
+from zen_garden.model.component.variable.variable import GenericVariable
 
 logger = logging.getLogger(__name__)
 

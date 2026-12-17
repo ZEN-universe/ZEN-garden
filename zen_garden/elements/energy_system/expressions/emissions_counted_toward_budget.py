@@ -18,7 +18,7 @@ from zen_garden.elements.energy_system.sets.set_years_entire_horizon import (
 from zen_garden.elements.energy_system.variables.carbon_emissions_budget_overshoot import (  # noqa: E501
     CarbonEmissionsBudgetOvershoot,
 )
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class EmissionsCountedTowardBudget(GenericExpression):

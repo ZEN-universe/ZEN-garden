@@ -16,7 +16,7 @@ from zen_garden.elements.storage_technology.parameters.capacity_addition_min_ene
 from zen_garden.elements.storage_technology.parameters.capacity_limit_energy import (
     CapacityLimitEnergy,
 )
-from zen_garden.model.component_types.mask import GenericMask
+from zen_garden.model.component.mask.mask import GenericMask
 
 
 class EnergyInstallationRelevantMask(GenericMask):

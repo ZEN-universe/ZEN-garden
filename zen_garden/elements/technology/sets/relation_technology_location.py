@@ -12,7 +12,7 @@ from zen_garden.elements.technology.sets.set_storage_technologies import (
 from zen_garden.elements.technology.sets.set_transport_technologies import (
     SetTransportTechnologies,
 )
-from zen_garden.model.component_types.set import GenericRelationSet
+from zen_garden.model.component.set.set import GenericRelationSet
 
 
 class RelationTechnologyLocation(GenericRelationSet):

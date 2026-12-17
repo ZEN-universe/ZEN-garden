@@ -28,7 +28,7 @@ from zen_garden.elements.energy_system.sets import (
     SetYears,
 )
 from zen_garden.model.algebra import combine
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class NodalNetSupply(GenericExpression):

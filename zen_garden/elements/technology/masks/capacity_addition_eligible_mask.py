@@ -13,7 +13,7 @@ from zen_garden.elements.technology.parameters.capacity_limit import CapacityLim
 from zen_garden.elements.technology.parameters.existing_capacities import (
     ExistingCapacities,
 )
-from zen_garden.model.component_types.mask import GenericMask
+from zen_garden.model.component.mask.mask import GenericMask
 
 
 class CapacityAdditionEligibleMask(GenericMask):

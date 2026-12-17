@@ -1,7 +1,7 @@
 from zen_garden.elements.energy_system.sets.set_years_entire_horizon import (
     SetYearsEntireHorizon,
 )
-from zen_garden.model.component_types.set import GenericDomainSet
+from zen_garden.model.component.set.set import GenericDomainSet
 
 
 class SetYears(GenericDomainSet):

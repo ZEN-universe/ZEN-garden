@@ -11,7 +11,7 @@ from zen_garden.elements.energy_system.sets import (
     SetYears,
 )
 from zen_garden.elements.technology.sets import SetExistingCapacityIds
-from zen_garden.model.component_types.parameter import (
+from zen_garden.model.component.parameter.parameter import (
     DerivedParameter,
     GenericParameter,
     InputParameter,

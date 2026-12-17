@@ -9,7 +9,7 @@ from zen_garden.elements.technology.masks._utils import active_previous_years
 from zen_garden.elements.technology.sets.set_storage_technologies import (
     SetStorageTechnologies,
 )
-from zen_garden.model.component_types.mask import GenericMask
+from zen_garden.model.component.mask.mask import GenericMask
 
 
 class EnergyPotentialNewCapacityMask(GenericMask):

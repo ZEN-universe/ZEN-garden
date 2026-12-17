@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 import xarray as xr
 
 if TYPE_CHECKING:
-    from zen_garden.model.component_types.mask import GenericMask
+    from zen_garden.model.component.mask.mask import GenericMask
 
 logger = logging.getLogger(__name__)
 

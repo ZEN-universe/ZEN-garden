@@ -6,7 +6,7 @@ import xarray as xr
 from linopy.expressions import LinearExpression
 from linopy.variables import Variable
 
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.registries.base import component_name
 
 ExpressionValue = LinearExpression | Variable | xr.DataArray

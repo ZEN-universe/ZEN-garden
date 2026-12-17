@@ -6,8 +6,8 @@ from abc import abstractmethod
 from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING, Any, ClassVar, TypeAlias, final
 
-from zen_garden.model.component_types.building_blocks import HasSetNotation
-from zen_garden.model.component_types.component import GenericComponent
+from zen_garden.model.component.building_blocks import HasSetNotation
+from zen_garden.model.component.component import GenericComponent
 from zen_garden.model.registries.set import DomainSet, RelationSet
 
 if TYPE_CHECKING:

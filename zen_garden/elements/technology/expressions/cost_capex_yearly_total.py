@@ -3,7 +3,7 @@ from zen_garden.elements.storage_technology.expressions.cost_capex_yearly_energy
     CostCapexYearlyEnergy,
 )
 from zen_garden.elements.technology.expressions.cost_capex_yearly import CostCapexYearly
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class CostCapexYearlyTotal(GenericExpression):

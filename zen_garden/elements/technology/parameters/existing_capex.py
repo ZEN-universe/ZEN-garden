@@ -9,7 +9,7 @@ from zen_garden.elements.technology.parameters._existing_quantity import (
 from zen_garden.elements.technology.parameters.capex_capacity_existing import (
     CapexCapacityExisting,
 )
-from zen_garden.model.component_types.parameter import DerivedParameter
+from zen_garden.model.component.parameter.parameter import DerivedParameter
 
 
 class ExistingCapex(DerivedParameter):

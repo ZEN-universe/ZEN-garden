@@ -11,7 +11,7 @@ from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.energy_system.sets.set_years_entire_horizon import (
     SetYearsEntireHorizon,
 )
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class DiscountedAnnualSystemCost(GenericExpression):

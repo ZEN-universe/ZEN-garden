@@ -11,7 +11,7 @@ from zen_garden.elements.transport_technology.masks import FiniteTransportRouteM
 from zen_garden.elements.transport_technology.variables.flow_transport import (
     FlowTransport,
 )
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class CapacityFactorTransportConstraint(GenericConstraint):

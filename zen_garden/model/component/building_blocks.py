@@ -34,8 +34,8 @@ import warnings
 from typing import TYPE_CHECKING, Any, ClassVar
 
 if TYPE_CHECKING:
-    from zen_garden.model.component_types.mask import GenericMask
-    from zen_garden.model.component_types.set import GenericRelationSet
+    from zen_garden.model.component.mask.mask import GenericMask
+    from zen_garden.model.component.set.set import GenericRelationSet
 
 
 def is_abstract_component(cls: type) -> bool:
@@ -51,7 +51,7 @@ def _require_own(cls: type, attribute: str) -> Any:
 
 
 def _is_relation_class(value: object) -> bool:
-    from zen_garden.model.component_types.set import GenericRelationSet
+    from zen_garden.model.component.set.set import GenericRelationSet
 
     return isinstance(value, type) and issubclass(value, GenericRelationSet)
 
@@ -89,20 +89,34 @@ class HasIndices:
 def _stacklevel_outside_this_package() -> int:
     """Return the ``warnings`` stacklevel of the class definition.
 
-    Counted from the caller of this function: the first frame outside
-    ``component_types`` (whose ``__init_subclass__`` chain varies in depth)
-    and outside frozen modules (``abc.ABCMeta.__new__``).
+    Counted from the caller of this function: the first frame outside the
+    component framework modules (whose ``__init_subclass__`` chain varies in
+    depth) and outside frozen modules (``abc.ABCMeta.__new__``).
     """
-    package = os.path.dirname(os.path.abspath(__file__))
     frame = sys._getframe(1)
     level = 1
     while frame is not None:
         filename = frame.f_code.co_filename
-        if not (filename.startswith("<frozen") or filename.startswith(package)):
+        if not (filename.startswith("<frozen") or _is_framework_file(filename)):
             break
         frame = frame.f_back
         level += 1
     return level
+
+
+def _is_framework_file(filename: str) -> bool:
+    """Return whether ``filename`` defines the component framework.
+
+    These are the modules directly in ``model/component`` and the base modules
+    ``model/component/<kind>/<kind>.py``. The model components in
+    ``model/component/<kind>/<element>/`` are not part of the framework.
+    """
+    package = os.path.dirname(os.path.abspath(__file__))
+    directory, name = os.path.split(os.path.abspath(filename))
+    if directory == package:
+        return True
+    parent, kind = os.path.split(directory)
+    return parent == package and name == f"{kind}.py"
 
 
 def _index_name(cls: type, index: object) -> str:
@@ -185,7 +199,7 @@ class HasMasks:
         super().__init_subclass__(**kwargs)
         if is_abstract_component(cls):
             return
-        from zen_garden.model.component_types.mask import GenericMask
+        from zen_garden.model.component.mask.mask import GenericMask
 
         own = cls.__dict__.get("masks", ())
         if not isinstance(own, tuple):

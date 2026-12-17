@@ -14,7 +14,7 @@ from zen_garden.elements.storage_technology.variables.flow_storage_discharge imp
 )
 from zen_garden.elements.technology.masks import PowerOperationMask
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class DischargeStorageBinaryConstraint(GenericConstraint):

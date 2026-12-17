@@ -14,7 +14,7 @@ from zen_garden.elements.technology.expressions.capacity_additions_from_pre_hori
 from zen_garden.elements.technology.masks import CapacityAdditionEligibleMask
 from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
 from zen_garden.model.algebra import align_to, combine
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class TechnologyConstructionTimeConstraint(GenericConstraint):

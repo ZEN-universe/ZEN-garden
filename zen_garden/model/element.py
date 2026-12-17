@@ -8,7 +8,7 @@ import pandas as pd
 
 from zen_garden.input.attribute_data_loader import AttributeDataLoader
 from zen_garden.input.element_data_loader import ElementDataLoader
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component.parameter.parameter import GenericParameter
 
 if TYPE_CHECKING:
     from zen_garden.input.dataset_path_resolver import DatasetPathResolver
@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     from zen_garden.input.network_topology import NetworkTopology
     from zen_garden.input.scenario_dict import ScenarioDict
     from zen_garden.input.unit_converter import UnitConverter
-    from zen_garden.model.component_types.set import SetDeclaration
+    from zen_garden.model.component.set.set import SetDeclaration
     from zen_garden.model.element_registry import ElementRegistry
     from zen_garden.model.schema import ModelSchema
     from zen_garden.utils.types import YearSpecificTs

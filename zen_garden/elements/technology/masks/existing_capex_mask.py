@@ -6,7 +6,7 @@ from zen_garden.elements.energy_system.sets import (
     SetYears,
 )
 from zen_garden.elements.technology.parameters.existing_capex import ExistingCapex
-from zen_garden.model.component_types.mask import GenericMask
+from zen_garden.model.component.mask.mask import GenericMask
 
 
 class ExistingCapexMask(GenericMask):

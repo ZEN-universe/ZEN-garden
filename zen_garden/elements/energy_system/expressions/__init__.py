@@ -1,6 +1,6 @@
 """Energy system expressions."""
 
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 from .annual_carbon_cost import AnnualCarbonCost
 from .carbon_emissions_annual import CarbonEmissionsAnnual

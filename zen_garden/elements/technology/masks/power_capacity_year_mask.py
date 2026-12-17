@@ -8,7 +8,7 @@ from zen_garden.elements.energy_system.sets import (
 from zen_garden.elements.technology.masks.capacity_available_mask import (
     CapacityAvailableMask,
 )
-from zen_garden.model.component_types.mask import GenericMask
+from zen_garden.model.component.mask.mask import GenericMask
 
 
 class PowerCapacityYearMask(GenericMask):

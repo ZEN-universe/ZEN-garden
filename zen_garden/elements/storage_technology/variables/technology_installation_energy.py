@@ -6,7 +6,7 @@ from zen_garden.elements.storage_technology.masks.energy_installation_relevant_m
     EnergyInstallationRelevantMask,
 )
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.variable import GenericVariable
+from zen_garden.model.component.variable.variable import GenericVariable
 
 
 class TechnologyInstallationEnergy(GenericVariable):

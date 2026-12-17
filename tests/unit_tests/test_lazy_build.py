@@ -2,9 +2,9 @@
 
 import pytest
 
-from zen_garden.model.component_types.expression import GenericExpression
-from zen_garden.model.component_types.mask import GenericMask
-from zen_garden.model.component_types.parameter import (
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.parameter.parameter import (
     DerivedParameter,
     InputParameter,
 )

@@ -11,7 +11,7 @@ from zen_garden.elements.technology.masks.existing_capacity_mask import (
 from zen_garden.elements.technology.masks.potential_new_capacity_mask import (
     PotentialNewCapacityMask,
 )
-from zen_garden.model.component_types.mask import GenericMask
+from zen_garden.model.component.mask.mask import GenericMask
 
 
 class CapacityAvailableMask(GenericMask):

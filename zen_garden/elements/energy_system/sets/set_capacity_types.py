@@ -1,4 +1,4 @@
-from zen_garden.model.component_types.set import GenericDomainSet
+from zen_garden.model.component.set.set import GenericDomainSet
 
 
 class SetCapacityTypes(GenericDomainSet):

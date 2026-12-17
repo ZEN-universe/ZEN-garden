@@ -13,7 +13,7 @@ from zen_garden.elements.technology.masks import (
 from zen_garden.elements.technology.sets.set_on_off_technologies import (
     SetOnOffTechnologies,
 )
-from zen_garden.model.component_types.variable import GenericVariable, VariableType
+from zen_garden.model.component.variable.variable import GenericVariable, VariableType
 
 
 class TechOnVar(GenericVariable):

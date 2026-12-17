@@ -5,7 +5,7 @@ from zen_garden.elements.energy_system.parameters.carbon_emissions_budget import
     CarbonEmissionsBudget,
 )
 from zen_garden.elements.energy_system.sets import SetYears
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class CarbonEmissionsBudgetConstraint(GenericConstraint):

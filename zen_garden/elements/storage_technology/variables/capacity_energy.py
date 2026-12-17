@@ -13,7 +13,7 @@ from zen_garden.elements.storage_technology.parameters.capacity_limit_energy imp
 )
 from zen_garden.elements.technology.capacity_bounds import on_off_capacity_upper_bound
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.variable import GenericVariable
+from zen_garden.model.component.variable.variable import GenericVariable
 
 
 class CapacityEnergy(GenericVariable):

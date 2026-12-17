@@ -21,7 +21,7 @@ from zen_garden.elements.transport_technology.expressions.flow_transport_loss im
 from zen_garden.elements.transport_technology.variables.flow_transport import (
     FlowTransport,
 )
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class NodalTransportInflow(GenericExpression):

@@ -4,7 +4,7 @@ from zen_garden.elements.technology.sets.set_conversion_technologies import (
 from zen_garden.elements.technology.sets.set_retrofitting_technologies import (
     SetRetrofittingTechnologies,
 )
-from zen_garden.model.component_types.set import GenericRelationSet
+from zen_garden.model.component.set.set import GenericRelationSet
 
 
 class RelationRetrofittingTechnologyBaseTechnology(GenericRelationSet):

@@ -7,7 +7,7 @@ from zen_garden.elements.storage_technology.parameters.existing_capex_energy imp
 )
 from zen_garden.elements.technology.parameters.depreciation_time import DepreciationTime
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class AnnualizedCapexFromExistingCapacityEnergy(GenericExpression):

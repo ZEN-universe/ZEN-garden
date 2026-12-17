@@ -2,7 +2,7 @@ from typing import Literal
 
 from zen_garden.elements.energy_system.sets.set_edges import SetEdges
 from zen_garden.elements.energy_system.sets.set_nodes import SetNodes
-from zen_garden.model.component_types.set import GenericRelationSet
+from zen_garden.model.component.set.set import GenericRelationSet
 
 
 def _edge_endpoint_combinations(builder, endpoint: Literal[0, 1]):

@@ -6,7 +6,7 @@ import xarray as xr
 from linopy.expressions import LinearExpression
 
 from zen_garden.model.algebra import normalize_constant
-from zen_garden.model.component_types.building_blocks import (
+from zen_garden.model.component.building_blocks import (
     HasDefine,
     HasFormulation,
     HasIndexRelations,
@@ -15,7 +15,7 @@ from zen_garden.model.component_types.building_blocks import (
     HasSymbol,
     HasUnit,
 )
-from zen_garden.model.component_types.component import GenericComponent
+from zen_garden.model.component.component import GenericComponent
 from zen_garden.model.linear_expression import (
     transpose_linear_expression,
     validate_component_indices,

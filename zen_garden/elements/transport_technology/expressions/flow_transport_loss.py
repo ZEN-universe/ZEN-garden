@@ -12,7 +12,7 @@ from zen_garden.elements.transport_technology.parameters.transport_loss_factor i
 from zen_garden.elements.transport_technology.variables.flow_transport import (
     FlowTransport,
 )
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class FlowTransportLoss(GenericExpression):

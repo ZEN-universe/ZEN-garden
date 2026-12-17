@@ -15,7 +15,7 @@ from zen_garden.elements.technology.sets.set_conversion_technologies import (
     SetConversionTechnologies,
 )
 from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class ConversionOvernightCapex(GenericExpression):

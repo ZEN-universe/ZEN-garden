@@ -108,8 +108,8 @@ _PLACEHOLDER = re.compile(
 def model_sets() -> dict[str, type]:
     """Return the domain sets of all element types and the structural indices."""
     from zen_garden.elements import ELEMENT_TYPE_CLASSES, EnergySystem
-    from zen_garden.model.component_types.index import STRUCTURAL_INDICES
-    from zen_garden.model.component_types.set import GenericDomainSet
+    from zen_garden.model.component.index import STRUCTURAL_INDICES
+    from zen_garden.model.component.set.set import GenericDomainSet
 
     found: dict[str, type] = {index.name: index for index in STRUCTURAL_INDICES}
     for element_class in (EnergySystem, *ELEMENT_TYPE_CLASSES.values()):
@@ -324,6 +324,6 @@ def render_formulation(
 
 
 def _is_constraint(component: Any) -> bool:
-    from zen_garden.model.component_types.constraint import GenericConstraint
+    from zen_garden.model.component.constraint.constraint import GenericConstraint
 
     return isinstance(component, type) and issubclass(component, GenericConstraint)

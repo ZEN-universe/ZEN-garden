@@ -5,9 +5,9 @@ from types import SimpleNamespace
 import pytest
 
 from zen_garden.model import notation
-from zen_garden.model.component_types.building_blocks import HasSetNotation
-from zen_garden.model.component_types.constraint import GenericConstraint
-from zen_garden.model.component_types.index import STRUCTURAL_INDICES
+from zen_garden.model.component.building_blocks import HasSetNotation
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.index import STRUCTURAL_INDICES
 
 SETS = {
     "set_technologies": SimpleNamespace(index_symbol="h", set_symbol=r"\mathcal{H}"),

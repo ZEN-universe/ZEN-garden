@@ -1,6 +1,6 @@
 """Carrier constraints."""
 
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 from .availability_export_constraint import AvailabilityExportConstraint
 from .availability_export_yearly_constraint import AvailabilityExportYearlyConstraint

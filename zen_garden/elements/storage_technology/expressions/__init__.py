@@ -1,6 +1,6 @@
 """Storage technology expressions."""
 
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 from .annualized_capex_from_existing_capacity_energy import (
     AnnualizedCapexFromExistingCapacityEnergy,

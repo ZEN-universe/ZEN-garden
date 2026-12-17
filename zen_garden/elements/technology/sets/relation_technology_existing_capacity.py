@@ -2,7 +2,7 @@ from zen_garden.elements.energy_system.sets.set_technologies import SetTechnolog
 from zen_garden.elements.technology.sets.set_existing_capacity_ids import (
     SetExistingCapacityIds,
 )
-from zen_garden.model.component_types.set import GenericRelationSet
+from zen_garden.model.component.set.set import GenericRelationSet
 
 
 class RelationTechnologyExistingCapacity(GenericRelationSet):

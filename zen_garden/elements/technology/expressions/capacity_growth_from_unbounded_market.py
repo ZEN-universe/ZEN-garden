@@ -12,7 +12,7 @@ from zen_garden.elements.technology.expressions.capacity_previous import (
 from zen_garden.elements.technology.sets.relation_technology_reference_carrier import (  # noqa: E501
     RelationTechnologyReferenceCarrier,
 )
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 def _class_technologies(m, technology):

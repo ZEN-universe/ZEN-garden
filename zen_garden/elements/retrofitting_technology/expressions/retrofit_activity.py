@@ -19,7 +19,7 @@ from zen_garden.elements.technology.sets.set_conversion_technologies import (
 from zen_garden.elements.technology.sets.set_retrofitting_technologies import (
     SetRetrofittingTechnologies,
 )
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.linear_expression import map_and_expand
 
 

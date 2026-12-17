@@ -1,6 +1,6 @@
 """Conversion technology expressions."""
 
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 from .conversion_dependent_flow import ConversionDependentFlow
 from .conversion_overnight_capex import ConversionOvernightCapex

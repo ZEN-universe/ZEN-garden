@@ -26,7 +26,7 @@ from zen_garden.elements.technology.parameters.lifetime_existing import Lifetime
 from zen_garden.elements.technology.sets import SetStorageTechnologies
 
 if TYPE_CHECKING:
-    from zen_garden.model.component_types.parameter import GenericParameter
+    from zen_garden.model.component.parameter.parameter import GenericParameter
     from zen_garden.model.model_view import ModelView
 
 _QUANTITY_INDEX = [SetTechnologies.name, SetLocation.name, SetYears.name]

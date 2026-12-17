@@ -13,7 +13,7 @@ from zen_garden.elements.technology.variables.capacity_addition import CapacityA
 from zen_garden.elements.technology.variables.technology_installation import (
     TechnologyInstallation,
 )
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class TechnologyMaxCapacityAdditionConstraint(GenericConstraint):

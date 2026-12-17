@@ -2,7 +2,7 @@
 
 from typing import ClassVar
 
-from zen_garden.model.component_types.building_blocks import HasSetNotation
+from zen_garden.model.component.building_blocks import HasSetNotation
 
 
 class GenericIndex(HasSetNotation):

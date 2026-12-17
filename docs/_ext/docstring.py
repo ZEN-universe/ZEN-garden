@@ -419,7 +419,7 @@ class ComponentFormulation(SphinxDirective):
 
     def run(self) -> list[nodes.Node]:
         """Import the component and render its formulation."""
-        from zen_garden.model.component_types.constraint import GenericConstraint
+        from zen_garden.model.component.constraint.constraint import GenericConstraint
         from zen_garden.model.notation import render_formulation
 
         full_name = self.arguments[0]

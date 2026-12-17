@@ -9,7 +9,7 @@ from zen_garden.elements.storage_technology.masks.energy_existing_capex_mask imp
 from zen_garden.elements.storage_technology.masks.energy_modeled_capex_mask import (
     EnergyModeledCapexMask,
 )
-from zen_garden.model.component_types.mask import GenericMask
+from zen_garden.model.component.mask.mask import GenericMask
 
 
 class EnergyCapexActiveMask(GenericMask):

@@ -15,7 +15,7 @@ from zen_garden.elements.energy_system.sets import (
 )
 from zen_garden.elements.technology.sets import SetConversionTechnologies
 from zen_garden.model.algebra import align_to, combine, normalize_constant
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class CarrierConversionConstraint(GenericConstraint):

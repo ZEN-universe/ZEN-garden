@@ -9,7 +9,7 @@ from zen_garden.elements.technology.expressions.cost_capex_yearly_total import (
 from zen_garden.elements.technology.expressions.cost_opex_yearly_total import (
     CostOpexYearlyTotal,
 )
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class CostTotal(GenericExpression):

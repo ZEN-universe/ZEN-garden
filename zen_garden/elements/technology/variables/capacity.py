@@ -10,7 +10,7 @@ from zen_garden.elements.technology.parameters.capacity_addition_max import (
 )
 from zen_garden.elements.technology.parameters.capacity_existing import CapacityExisting
 from zen_garden.elements.technology.parameters.capacity_limit import CapacityLimit
-from zen_garden.model.component_types.variable import GenericVariable
+from zen_garden.model.component.variable.variable import GenericVariable
 
 
 class Capacity(GenericVariable):

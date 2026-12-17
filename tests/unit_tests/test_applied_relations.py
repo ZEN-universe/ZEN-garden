@@ -17,8 +17,8 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 from tests.unit_tests.test_component_contracts import _all_components
-from zen_garden.model.component_types.building_blocks import HasIndexRelations
-from zen_garden.model.component_types.set import GenericDomainSet, GenericRelationSet
+from zen_garden.model.component.building_blocks import HasIndexRelations
+from zen_garden.model.component.set.set import GenericDomainSet, GenericRelationSet
 from zen_garden.model.registries.set import DomainSet, RelationSet
 from zen_garden.model.registries.set_registry import SetRegistry
 

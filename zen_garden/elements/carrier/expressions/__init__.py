@@ -1,6 +1,6 @@
 """Carrier expressions."""
 
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 from .annual_carrier_cost import AnnualCarrierCost
 from .annual_export_quantity import AnnualExportQuantity

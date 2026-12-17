@@ -3,7 +3,7 @@
 import logging
 
 from zen_garden.elements.energy_system import EnergySystem
-from zen_garden.model.component_types.parameter import (
+from zen_garden.model.component.parameter.parameter import (
     GenericParameter,
     InputParameter,
 )

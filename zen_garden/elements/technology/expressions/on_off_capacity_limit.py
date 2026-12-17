@@ -12,7 +12,7 @@ from zen_garden.elements.technology.sets.set_on_off_technologies import (
 )
 from zen_garden.elements.technology.variables.capacity import Capacity
 from zen_garden.elements.technology.variables.tech_on_var import TechOnVar
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class OnOffCapacityLimit(GenericExpression):

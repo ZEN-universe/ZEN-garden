@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING, ClassVar, Literal, TypeAlias, final
 
 import xarray as xr
 
-from zen_garden.model.component_types.building_blocks import (
+from zen_garden.model.component.building_blocks import (
     HasIndexRelations,
     HasIndices,
     HasMaskDefault,
@@ -11,7 +11,7 @@ from zen_garden.model.component_types.building_blocks import (
     HasUnit,
     is_abstract_component,
 )
-from zen_garden.model.component_types.component import GenericComponent
+from zen_garden.model.component.component import GenericComponent
 from zen_garden.model.model_view import ModelView
 
 if TYPE_CHECKING:

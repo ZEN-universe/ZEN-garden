@@ -11,7 +11,7 @@ from zen_garden.elements.storage_technology.expressions.storage_net_energy_inflo
 )
 from zen_garden.elements.storage_technology.masks import StorageStateMask
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class CoupleStorageLevelConstraint(GenericConstraint):

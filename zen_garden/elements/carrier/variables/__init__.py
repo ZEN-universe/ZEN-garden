@@ -1,6 +1,6 @@
 """Carrier variables."""
 
-from zen_garden.model.component_types.variable import GenericVariable
+from zen_garden.model.component.variable.variable import GenericVariable
 
 from .flow_export import FlowExport
 from .flow_import import FlowImport

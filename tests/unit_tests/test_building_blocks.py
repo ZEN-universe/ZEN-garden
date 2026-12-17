@@ -1,9 +1,12 @@
-"""Tests for the declaration mixins in ``component_types/building_blocks.py``."""
+"""Tests for the declaration mixins in ``component/building_blocks.py``."""
+
+import inspect
+from pathlib import Path
 
 import pytest
 import xarray as xr
 
-from zen_garden.model.component_types.building_blocks import (
+from zen_garden.model.component.building_blocks import (
     MIXINS,
     HasDefine,
     HasFormulation,
@@ -14,18 +17,19 @@ from zen_garden.model.component_types.building_blocks import (
     HasSetNotation,
     HasSymbol,
     HasUnit,
+    _is_framework_file,
 )
-from zen_garden.model.component_types.component import GenericComponent
-from zen_garden.model.component_types.constraint import GenericConstraint
-from zen_garden.model.component_types.expression import GenericExpression
-from zen_garden.model.component_types.index import SetConstructionTimeSteps
-from zen_garden.model.component_types.mask import GenericMask
-from zen_garden.model.component_types.parameter import GenericParameter
-from zen_garden.model.component_types.set import (
+from zen_garden.model.component.component import GenericComponent
+from zen_garden.model.component.constraint.constraint import GenericConstraint
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.index import SetConstructionTimeSteps
+from zen_garden.model.component.mask.mask import GenericMask
+from zen_garden.model.component.parameter.parameter import GenericParameter
+from zen_garden.model.component.set.set import (
     GenericDomainSet,
     GenericRelationSet,
 )
-from zen_garden.model.component_types.variable import GenericVariable
+from zen_garden.model.component.variable.variable import GenericVariable
 
 GENERIC_CLASSES = (
     GenericParameter,
@@ -487,3 +491,17 @@ def test_formulation_is_required_and_must_be_a_non_empty_string():
     for invalid in ("", "  ", 1):
         with pytest.raises(TypeError, match="formulation must be a non-empty"):
             type("_Invalid", (HasFormulation,), {"formulation": invalid})
+
+
+# Warning stack level ----------------------------------------------------------
+
+
+def test_framework_files_are_the_base_modules_only():
+    """Warnings skip framework frames but stop at a component's own module."""
+    package = Path(inspect.getfile(HasUnit)).parent
+    assert _is_framework_file(str(package / "component.py"))
+    assert _is_framework_file(str(package / "building_blocks.py"))
+    assert _is_framework_file(str(package / "constraint" / "constraint.py"))
+    assert not _is_framework_file(str(package / "constraint" / "carrier" / "x.py"))
+    assert not _is_framework_file(str(package / "constraint" / "set.py"))
+    assert not _is_framework_file(__file__)

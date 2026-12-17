@@ -8,7 +8,7 @@ from zen_garden.elements.technology.expressions.annual_variable_opex import (
     AnnualVariableOpex,
 )
 from zen_garden.elements.technology.masks import CapacityAnyTypeMask
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class CostOpexYearly(GenericExpression):

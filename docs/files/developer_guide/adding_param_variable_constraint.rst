@@ -69,16 +69,16 @@ Adding Sets
 ZEN-garden has three kinds of index declarations:
 
 - A **domain set** (:py:class:`GenericDomainSet
-  <zen_garden.model.component_types.set.GenericDomainSet>`) has independent
+  <zen_garden.model.component.set.set.GenericDomainSet>`) has independent
   members, e.g. the nodes or the technologies. A domain set can be a subset of
   another one (``subset_of``), e.g. the storage technologies of the
   technologies.
 - A **relation set** (:py:class:`GenericRelationSet
-  <zen_garden.model.component_types.set.GenericRelationSet>`) stores valid
+  <zen_garden.model.component.set.set.GenericRelationSet>`) stores valid
   combinations of members of several domain sets, e.g. which technology exists
   at which location. Relations make indexed components sparse.
 - A **structural index** (:py:class:`GenericIndex
-  <zen_garden.model.component_types.index.GenericIndex>`) names a dimension
+  <zen_garden.model.component.index.GenericIndex>`) names a dimension
   that is not a set of the input data, e.g. the construction time steps.
 
 A domain set declares:
@@ -160,14 +160,14 @@ Adding Parameters
 
 A parameter is a class that inherits from one of two classes:
 
-- :py:class:`InputParameter <zen_garden.model.component_types.parameter.InputParameter>`
+- :py:class:`InputParameter <zen_garden.model.component.parameter.parameter.InputParameter>`
   for a parameter read from the input data (the common case), or
-- :py:class:`DerivedParameter <zen_garden.model.component_types.parameter.DerivedParameter>`
+- :py:class:`DerivedParameter <zen_garden.model.component.parameter.parameter.DerivedParameter>`
   for a parameter computed during model construction from the configuration
   or from other parameters (see :ref:`adding_elements.derived_parameters`).
 
 Both share the base class
-:py:class:`GenericParameter <zen_garden.model.component_types.parameter.GenericParameter>`
+:py:class:`GenericParameter <zen_garden.model.component.parameter.parameter.GenericParameter>`
 and declare:
 
 - ``name``: the name of the parameter, matched against the parameter names used
@@ -179,7 +179,7 @@ and declare:
   imported from the ``sets`` package of their element, such as
   ``zen_garden.elements.energy_system.sets``; the structural indices (e.g.
   ``SetConstructionTimeSteps``) come from
-  ``zen_garden.model.component_types.index``. When the class is created,
+  ``zen_garden.model.component.index``. When the class is created,
   ``indices`` becomes the tuple of set names. Set names given as strings
   still work but raise a ``DeprecationWarning``.
 - ``doc``: one sentence describing the parameter.
@@ -212,7 +212,7 @@ entire class:
         SetRepresentativeHours,
         SetYears,
     )
-    from zen_garden.model.component_types.parameter import InputParameter
+    from zen_garden.model.component.parameter.parameter import InputParameter
 
 
     class Demand(InputParameter):
@@ -306,7 +306,7 @@ search for the old name in the input data and use the new name in the optimizati
 For a new parameter that is missing from existing datasets, define
 ``default_value`` (only ``0``, ``1``, or ``"inf"`` are allowed) and
 ``default_unit`` on its :py:class:`InputParameter
-<zen_garden.model.component_types.parameter.InputParameter>` subclass.
+<zen_garden.model.component.parameter.parameter.InputParameter>` subclass.
 ``default_unit`` names an existing parameter whose input unit should be reused.
 
 .. code-block:: python
@@ -325,7 +325,7 @@ Adding Variables
 ----------------
 
 A variable is a class that inherits from
-:py:class:`GenericVariable <zen_garden.model.component_types.variable.GenericVariable>`
+:py:class:`GenericVariable <zen_garden.model.component.variable.variable.GenericVariable>`
 and declares:
 
 - ``name``: the name of the variable.
@@ -348,7 +348,7 @@ and declares:
   ``capacity = m.var(Capacity, restrict=True)``. Write it vectorized; there
   is no per-index callback.
 - ``masks`` and ``mask_default_value``: an optional tuple of
-  :py:class:`GenericMask <zen_garden.model.component_types.mask.GenericMask>`
+  :py:class:`GenericMask <zen_garden.model.component.mask.mask.GenericMask>`
   subclasses (see :ref:`adding_elements.restricting`) and the value that
   masked-out entries take when the variable is used in an expression.
 
@@ -400,7 +400,7 @@ Adding Constraints
 ------------------
 
 A constraint is a class that inherits from
-:py:class:`GenericConstraint <zen_garden.model.component_types.constraint.GenericConstraint>`.
+:py:class:`GenericConstraint <zen_garden.model.component.constraint.constraint.GenericConstraint>`.
 It declares a unique ``name`` (starting with ``constraint_``), its ``indices``,
 optional ``masks``, its mathematical ``formulation``, and a ``define(m)`` hook
 that returns the constraint. The class is added to the element's constraint
@@ -610,7 +610,7 @@ makes it sparse. Choose the mechanism by what decides the sparsity:
      - Set the right-hand side to zero where a price is infinite.
 
 Masks are reusable :py:class:`GenericMask
-<zen_garden.model.component_types.mask.GenericMask>` classes:
+<zen_garden.model.component.mask.mask.GenericMask>` classes:
 
 .. code-block:: python
 
@@ -650,7 +650,7 @@ Reusable Expressions
 
 Algebra reused by constraints or objectives, and logically independent parts of
 a complicated equation, should be a named :py:class:`GenericExpression
-<zen_garden.model.component_types.expression.GenericExpression>` in the owning
+<zen_garden.model.component.expression.expression.GenericExpression>` in the owning
 element's ``expressions`` package. An expression is declared like a
 constraint, with a ``symbol`` and a ``unit_category`` in addition:
 

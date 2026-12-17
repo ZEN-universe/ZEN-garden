@@ -13,7 +13,7 @@ from zen_garden.elements.technology.expressions.annualized_capex_from_new_invest
     AnnualizedCapexFromNewInvestments,
 )
 from zen_garden.elements.technology.masks import CapexActiveMask
-from zen_garden.model.component_types.expression import GenericExpression
+from zen_garden.model.component.expression.expression import GenericExpression
 
 
 class CostCapexYearly(GenericExpression):

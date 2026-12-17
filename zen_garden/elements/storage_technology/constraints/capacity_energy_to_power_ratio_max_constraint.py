@@ -12,7 +12,7 @@ from zen_garden.elements.storage_technology.parameters.energy_to_power_ratio_max
 )
 from zen_garden.elements.technology.masks import CapacityAdditionAnyTypeMask
 from zen_garden.elements.technology.sets import SetStorageTechnologies
-from zen_garden.model.component_types.constraint import GenericConstraint
+from zen_garden.model.component.constraint.constraint import GenericConstraint
 
 
 class CapacityEnergyToPowerRatioMaxConstraint(GenericConstraint):
