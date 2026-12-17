@@ -11,5 +11,5 @@ class SetRetrofittingTechnologies(GenericDomainSet):
     subset_of = SetConversionTechnologies
 
     @classmethod
-    def get_data(cls, model_constructor):
-        return model_constructor.model_schema.set_retrofitting_technologies
+    def get_data(cls, builder):
+        return builder.model_schema.set_retrofitting_technologies

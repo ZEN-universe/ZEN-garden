@@ -20,11 +20,9 @@ class TechnologyConstructionTimeOutsideConstraint(GenericConstraint):
     formulation = r"\sym{investments_beyond_horizon} = 0"
 
     @classmethod
-    def should_construct(cls, model_constructor):
+    def should_construct(cls, m):
         """Return whether any modeled investment lies beyond the horizon."""
-        expression = model_constructor.optimization_model.expressions[
-            InvestmentsBeyondHorizon
-        ]
+        expression = m.expr(InvestmentsBeyondHorizon)
         return bool((expression.labels >= 0).any())
 
     @staticmethod

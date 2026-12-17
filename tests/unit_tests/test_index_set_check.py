@@ -21,7 +21,7 @@ class _SetDeclaredButNotBuilt(GenericDomainSet):
     doc = "Declared, but not built in the test model."
 
     @classmethod
-    def get_data(cls, model_constructor):
+    def get_data(cls, builder):
         return ["x"]
 
 
@@ -47,7 +47,7 @@ class _ExpressionSwitchedOff(GenericExpression):
     formulation = "0"
 
     @classmethod
-    def should_construct(cls, model_constructor):
+    def should_construct(cls, m):
         return False
 
     @staticmethod
@@ -55,15 +55,13 @@ class _ExpressionSwitchedOff(GenericExpression):
         raise AssertionError("must not be called when switched off")
 
 
-def _model_constructor():
+def _builder():
     sets = SetRegistry(MagicMock())
     sets.add_domain(DomainSet("set_test_full", ["a", "b"]))
     sets.add_domain(DomainSet("set_test_empty", []))
     expressions = ExpressionRegistry()
     return SimpleNamespace(
-        optimization_model=SimpleNamespace(
-            sets=sets, expressions=expressions, add_expression=expressions.add
-        )
+        optimization_model=SimpleNamespace(sets=sets, expressions=expressions)
     )
 
 
@@ -78,25 +76,27 @@ def _model_constructor():
     ],
 )
 def test_empty_index_set(indices, expected):
-    model_constructor = _model_constructor()
+    sets = _builder().optimization_model.sets
 
-    assert GenericComponent._empty_index_set(model_constructor, indices) == expected
-    assert GenericComponent._index_sets_have_members(model_constructor, indices) is (
+    assert GenericComponent._empty_index_set(sets, indices) == expected
+    assert GenericComponent._index_sets_have_members(sets, indices) is (
         expected is None
     )
 
 
 def test_unknown_index_names_raise():
     with pytest.raises(KeyError, match="Unknown index 'set_test_typo'"):
-        GenericComponent._empty_index_set(_model_constructor(), ("set_test_typo",))
+        GenericComponent._empty_index_set(
+            _builder().optimization_model.sets, ("set_test_typo",)
+        )
 
 
 def test_skipped_expressions_are_declared_with_a_reason():
-    model_constructor = _model_constructor()
-    registry = model_constructor.optimization_model.expressions
+    builder = _builder()
+    registry = builder.optimization_model.expressions
 
-    _ExpressionOverEmptySet.build(model_constructor)
-    _ExpressionSwitchedOff.build(model_constructor)
+    _ExpressionOverEmptySet.build(builder)
+    _ExpressionSwitchedOff.build(builder)
 
     assert _ExpressionOverEmptySet.name in registry.specifications
     assert _ExpressionOverEmptySet.name not in registry
@@ -119,7 +119,7 @@ def test_scalar_expressions_are_always_built():
         def define(m):
             return xr.DataArray(1.0)
 
-    model_constructor = _model_constructor()
-    _Scalar.build(model_constructor)
+    builder = _builder()
+    _Scalar.build(builder)
 
-    assert float(model_constructor.optimization_model.expressions[_Scalar]) == 1.0
+    assert float(builder.optimization_model.expressions[_Scalar]) == 1.0

@@ -28,10 +28,8 @@ class StorageEnergyMinCapacityAdditionConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        minimum = model_constructor.optimization_model.parameters[
-            CapacityAdditionMinEnergy
-        ]
+    def should_construct(cls, m):
+        minimum = m.param(CapacityAdditionMinEnergy)
         return bool(((minimum != 0) & minimum.notnull()).any().item())
 
     @staticmethod

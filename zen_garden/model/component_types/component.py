@@ -6,7 +6,7 @@ from abc import ABC
 from typing import TYPE_CHECKING, ClassVar, Sequence, TypeVar
 
 if TYPE_CHECKING:
-    from zen_garden.model.constructor import ModelConstructor
+    from zen_garden.model.registries.set_registry import SetRegistry
 
 ComponentType = TypeVar("ComponentType", bound="GenericComponent")
 
@@ -32,9 +32,7 @@ class GenericComponent(ABC):
     _abstract_component: ClassVar[bool] = True
 
     @staticmethod
-    def _empty_index_set(
-        model_constructor: "ModelConstructor", indices: Sequence[str]
-    ) -> str | None:
+    def _empty_index_set(sets: "SetRegistry", indices: Sequence[str]) -> str | None:
         """Return the first index set without members, or ``None``.
 
         * A set registered in this model is empty when it has no members.
@@ -47,7 +45,6 @@ class GenericComponent(ABC):
         from zen_garden.model.component_types.index import STRUCTURAL_INDICES
         from zen_garden.model.component_types.set import declared_domain_set_names
 
-        sets = model_constructor.optimization_model.sets
         structural = {index.name for index in STRUCTURAL_INDICES}
         for index in indices:
             if index in sets:
@@ -66,10 +63,10 @@ class GenericComponent(ABC):
 
     @classmethod
     def _index_sets_have_members(
-        cls, model_constructor: "ModelConstructor", indices: Sequence[str]
+        cls, sets: "SetRegistry", indices: Sequence[str]
     ) -> bool:
         """Return whether every index set of the component has members."""
-        return cls._empty_index_set(model_constructor, indices) is None
+        return cls._empty_index_set(sets, indices) is None
 
     def __init_subclass__(cls, **kwargs: object) -> None:
         super().__init_subclass__(**kwargs)

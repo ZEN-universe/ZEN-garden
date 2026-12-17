@@ -1,8 +1,10 @@
 """Build model components on first use, independent of declaration order.
 
-The construction service declares every parameter, mask and expression with
-the function that builds it. A component is built when the service reaches it
-or earlier, when another component reads it through the model view
+The model builder (:class:`~zen_garden.model.builder.ModelBuilder`) owns one
+:class:`LazyBuilder` per construction run and declares every parameter, mask
+and expression with the function that builds it. A component is built when the
+builder reaches it or earlier, when another component reads it through the
+model view
 (``m.param``, ``m.mask``, ``m.expr``). Components therefore do not list what
 they read, and the order of the component lists does not matter.
 """
@@ -22,12 +24,6 @@ class LazyBuilder:
         self._pending: dict[Key, Callable[[], Any]] = {}
         self._built: set[Key] = set()
         self._building: list[Key] = []
-
-    def reset(self) -> None:
-        """Forget all declared and built components (new model construction)."""
-        self._pending.clear()
-        self._built.clear()
-        self._building.clear()
 
     def declare(self, kind: str, name: str, build: Callable[[], Any]) -> None:
         """Declare a component that ``build()`` builds and registers.

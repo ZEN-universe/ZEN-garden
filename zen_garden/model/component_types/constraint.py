@@ -15,10 +15,10 @@ from zen_garden.model.linear_expression import (
     transpose_constraint,
     validate_component_indices,
 )
-from zen_garden.model.model_view import call_hook
+from zen_garden.model.model_view import ModelView, call_hook
 
 if TYPE_CHECKING:
-    from zen_garden.model.constructor import ModelConstructor
+    from zen_garden.model.builder import ModelBuilder
 
 
 class GenericConstraint(
@@ -56,22 +56,22 @@ class GenericConstraint(
 
     @classmethod
     @final
-    def build(cls, model_constructor: "ModelConstructor") -> None:
+    def build(cls, builder: "ModelBuilder") -> None:
         """Construct and register this class's single constraint."""
-        optimization_model = model_constructor.optimization_model
-        empty_set = cls._empty_index_set(model_constructor, cls.indices)
+        optimization_model = builder.optimization_model
+        empty_set = cls._empty_index_set(optimization_model.sets, cls.indices)
         if empty_set is not None:
             optimization_model.constraints.skipped[cls.name] = (
                 f"its index set {empty_set!r} has no members"
             )
             return
-        if not cls.should_construct(model_constructor):
+        if not cls.should_construct(ModelView(builder, cls)):
             optimization_model.constraints.skipped[cls.name] = (
                 "should_construct() returned False"
             )
             return
 
-        constraint = call_hook(cls, model_constructor)
+        constraint = call_hook(cls, builder)
         constraint = transpose_constraint(constraint, cls.indices)
         validate_component_indices(cls.name, cls.indices, constraint)
         mask = optimization_model.masks.combine_for_constraint(
@@ -87,9 +87,15 @@ class GenericConstraint(
             mask = relation_mask if mask is None else mask & relation_mask
         if mask is not None:
             optimization_model.masks.log_reduction(cls.name, mask)
-        optimization_model.add_constraint(cls.name, constraint, doc=cls.doc, mask=mask)
+        optimization_model.constraints.add_constraint(
+            cls.name, constraint, doc=cls.doc, mask=mask
+        )
 
     @classmethod
-    def should_construct(cls, model_constructor: "ModelConstructor") -> bool:
-        """Return whether the constraint applies to the current model."""
+    def should_construct(cls, m: ModelView) -> bool:
+        """Return whether the constraint applies to the current model.
+
+        ``m`` is a model view; reads through it are not checked against the
+        formulation.
+        """
         return True

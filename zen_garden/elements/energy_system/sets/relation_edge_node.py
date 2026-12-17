@@ -5,18 +5,17 @@ from zen_garden.elements.energy_system.sets.set_nodes import SetNodes
 from zen_garden.model.component_types.set import GenericRelationSet
 
 
-def _edge_endpoint_combinations(model_constructor, endpoint: Literal[0, 1]):
+def _edge_endpoint_combinations(builder, endpoint: Literal[0, 1]):
     """Return one validated endpoint for every directed edge."""
-    endpoints_by_edge = model_constructor.network_topology.set_nodes_on_edges
+    endpoints_by_edge = builder.network_topology.set_nodes_on_edges
     combinations = []
-    for edge in model_constructor.optimization_model.sets[SetEdges]:
+    for edge in builder.optimization_model.sets[SetEdges]:
         if edge not in endpoints_by_edge:
             raise ValueError(f"Edge {edge!r} has no configured endpoints")
         endpoints = endpoints_by_edge[edge]
         if len(endpoints) != 2:
             raise ValueError(
-                f"Edge {edge!r} must have exactly two endpoints, "
-                f"found {len(endpoints)}"
+                f"Edge {edge!r} must have exactly two endpoints, found {len(endpoints)}"
             )
         combinations.append((edge, endpoints[endpoint]))
     return combinations
@@ -30,8 +29,8 @@ class RelationEdgeStartNode(GenericRelationSet):
     apply_by_default = False
 
     @classmethod
-    def get_combinations(cls, model_constructor):
-        return _edge_endpoint_combinations(model_constructor, 0)
+    def get_combinations(cls, builder):
+        return _edge_endpoint_combinations(builder, 0)
 
 
 class RelationEdgeEndNode(GenericRelationSet):
@@ -42,5 +41,5 @@ class RelationEdgeEndNode(GenericRelationSet):
     apply_by_default = False
 
     @classmethod
-    def get_combinations(cls, model_constructor):
-        return _edge_endpoint_combinations(model_constructor, 1)
+    def get_combinations(cls, builder):
+        return _edge_endpoint_combinations(builder, 1)

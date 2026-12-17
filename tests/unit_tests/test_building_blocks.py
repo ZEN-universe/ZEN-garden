@@ -65,7 +65,7 @@ class _DomainA(GenericDomainSet):
     doc = "Test set A."
 
     @classmethod
-    def get_data(cls, model_constructor):
+    def get_data(cls, builder):
         return ["x"]
 
 
@@ -76,7 +76,7 @@ class _DomainB(GenericDomainSet):
     doc = "Test set B."
 
     @classmethod
-    def get_data(cls, model_constructor):
+    def get_data(cls, builder):
         return ["y"]
 
 
@@ -86,7 +86,7 @@ class _RelationAB(GenericRelationSet):
     dimensions = (_DomainA, _DomainB)
 
     @classmethod
-    def get_combinations(cls, model_constructor):
+    def get_combinations(cls, builder):
         return [("x", "y")]
 
 

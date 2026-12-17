@@ -10,6 +10,6 @@ class SetLocation(GenericDomainSet):
     doc = "Set of model locations, comprising nodes and directed edges."
 
     @classmethod
-    def get_data(cls, model_constructor):
-        topology = model_constructor.network_topology
+    def get_data(cls, builder):
+        topology = builder.network_topology
         return [*topology.set_nodes, *topology.set_edges]

@@ -21,13 +21,8 @@ class CarbonEmissionsBudgetOvershootConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        return (
-            model_constructor.optimization_model.parameters[
-                PriceCarbonEmissionsBudgetOvershoot
-            ]
-            == np.inf
-        )
+    def should_construct(cls, m):
+        return m.param(PriceCarbonEmissionsBudgetOvershoot) == np.inf
 
     @staticmethod
     def define(m):

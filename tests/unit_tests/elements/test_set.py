@@ -6,8 +6,8 @@ from unittest.mock import MagicMock
 import pandas as pd
 import pytest
 
+from zen_garden.model.builder import ModelBuilder
 from zen_garden.model.component_types.set import GenericDomainSet, GenericRelationSet
-from zen_garden.model.construction_service import ModelConstructionService
 from zen_garden.model.registries.set import DomainSet, RelationSet
 from zen_garden.model.registries.set_registry import SetRegistry
 
@@ -21,7 +21,7 @@ class SetLocations(GenericDomainSet):
     doc = "Test locations."
 
     @classmethod
-    def get_data(cls, model_constructor):
+    def get_data(cls, builder):
         BUILD_ORDER.append(cls.name)
         return ["node_a", "node_b", "edge_a_b"]
 
@@ -35,7 +35,7 @@ class SetNodes(GenericDomainSet):
     dependencies = (SetLocations,)
 
     @classmethod
-    def get_data(cls, model_constructor):
+    def get_data(cls, builder):
         BUILD_ORDER.append(cls.name)
         return ["node_a", "node_b"]
 
@@ -48,7 +48,7 @@ class SetSpecialNodes(GenericDomainSet):
     subset_of = SetNodes
 
     @classmethod
-    def get_data(cls, model_constructor):
+    def get_data(cls, builder):
         return ["node_b"]
 
 
@@ -59,7 +59,7 @@ class SetCarriers(GenericDomainSet):
     doc = "Test carriers."
 
     @classmethod
-    def get_data(cls, model_constructor):
+    def get_data(cls, builder):
         BUILD_ORDER.append(cls.name)
         return ["gas", "power"]
 
@@ -70,7 +70,7 @@ class RelationLocationCarrier(GenericRelationSet):
     dimensions = (SetLocations, SetCarriers)
 
     @classmethod
-    def get_combinations(cls, model_constructor):
+    def get_combinations(cls, builder):
         BUILD_ORDER.append(cls.name)
         return [
             ("node_a", "gas"),
@@ -85,7 +85,7 @@ class RelationNodeCarrier(GenericRelationSet):
     dimensions = (SetNodes, SetCarriers)
 
     @classmethod
-    def get_combinations(cls, model_constructor):
+    def get_combinations(cls, builder):
         return [("node_a", "gas")]
 
 
@@ -96,7 +96,7 @@ class SetInvalidMapping(GenericDomainSet):
     doc = "Invalid mapping-backed domain."
 
     @classmethod
-    def get_data(cls, model_constructor):
+    def get_data(cls, builder):
         return {"node_a": ["gas"]}
 
 
@@ -107,7 +107,7 @@ class DuplicateDomain(GenericDomainSet):
     doc = "Duplicate test domain."
 
     @classmethod
-    def get_data(cls, model_constructor):
+    def get_data(cls, builder):
         return []
 
 
@@ -117,7 +117,7 @@ class DuplicateRelation(GenericRelationSet):
     dimensions = (SetLocations, SetCarriers)
 
     @classmethod
-    def get_combinations(cls, model_constructor):
+    def get_combinations(cls, builder):
         return []
 
 
@@ -126,10 +126,18 @@ def make_registry() -> SetRegistry:
     return SetRegistry(MagicMock())
 
 
-def make_constructor(registry: SetRegistry, declarations):
-    """Return the minimal constructor surface used by set declarations."""
-    return SimpleNamespace(
-        sets=declarations,
+def make_builder(registry: SetRegistry, declarations) -> ModelBuilder:
+    """Return a model builder for one test element type declaring `declarations`."""
+    element_class = type("_TestElement", (), {"own_sets": declarations})
+    model_schema = SimpleNamespace(
+        element_classes_ordered=(element_class,),
+        config=SimpleNamespace(solver=SimpleNamespace(run_diagnostics=False)),
+    )
+    return ModelBuilder(
+        model_schema=model_schema,
+        element_registry=None,
+        network_topology=None,
+        time_steps=None,
         optimization_model=SimpleNamespace(sets=registry),
     )
 
@@ -174,18 +182,14 @@ def test_relation_set_normalizes_mapping_and_supports_named_projection():
 
 def test_mixed_own_sets_build_domains_before_relations_in_dependency_order():
     registry = make_registry()
-    constructor = make_constructor(
+    builder = make_builder(
         registry,
         [RelationLocationCarrier, SetNodes, SetCarriers, SetLocations],
     )
-    service = object.__new__(ModelConstructionService)
-    service.model_schema = MagicMock()
-    service.model_schema.config.solver.run_diagnostics = False
-    service.optimization_model = constructor.optimization_model
-    service._model_constructors = [constructor]
     BUILD_ORDER.clear()
 
-    service._construct_sets()
+    builder._collect()
+    builder._build_sets()
 
     assert BUILD_ORDER == [
         SetCarriers.name,
@@ -203,29 +207,27 @@ def test_mixed_own_sets_build_domains_before_relations_in_dependency_order():
 
 def test_mixed_own_sets_reject_duplicate_names_across_declaration_types():
     registry = make_registry()
-    constructor = make_constructor(registry, [DuplicateDomain, DuplicateRelation])
-    service = object.__new__(ModelConstructionService)
-    service._model_constructors = [constructor]
+    builder = make_builder(registry, [DuplicateDomain, DuplicateRelation])
 
     with pytest.raises(ValueError, match="Multiple set specifications"):
-        service._set_declarations()
+        builder._collect()
 
 
 def test_domain_declaration_rejects_mapping_data():
     registry = make_registry()
-    constructor = make_constructor(registry, [SetInvalidMapping])
+    builder = make_builder(registry, [SetInvalidMapping])
 
     with pytest.raises(TypeError, match="use a GenericRelationSet"):
-        SetInvalidMapping.build(constructor)
+        SetInvalidMapping.build(builder)
 
 
 def test_subset_aware_resolution_filters_parent_relation_transitively():
     registry = make_registry()
-    constructor = make_constructor(registry, [])
+    builder = make_builder(registry, [])
     for declaration in (SetLocations, SetNodes, SetSpecialNodes, SetCarriers):
-        declaration.build(constructor)
+        declaration.build(builder)
     registry.validate_subsets()
-    RelationLocationCarrier.build(constructor)
+    RelationLocationCarrier.build(builder)
 
     resolved = registry.resolve_indices(
         (SetSpecialNodes.name, SetCarriers.name),
@@ -286,12 +288,12 @@ def test_subset_validation_rejects_missing_parents_members_and_cycles():
 
 def test_auto_resolution_rejects_ambiguous_parent_and_subset_relations():
     registry = make_registry()
-    constructor = make_constructor(registry, [])
+    builder = make_builder(registry, [])
     for declaration in (SetLocations, SetNodes, SetCarriers):
-        declaration.build(constructor)
+        declaration.build(builder)
     registry.validate_subsets()
-    RelationLocationCarrier.build(constructor)
-    RelationNodeCarrier.build(constructor)
+    RelationLocationCarrier.build(builder)
+    RelationNodeCarrier.build(builder)
 
     with pytest.raises(ValueError, match="Ambiguous default index relations"):
         registry.resolve_indices((SetNodes.name, SetCarriers.name))
@@ -409,7 +411,7 @@ def test_relation_combinations_reject_mappings_and_wrong_arity(
     monkeypatch.setattr(
         RelationNodeCarrier,
         "get_combinations",
-        classmethod(lambda cls, model_constructor: combinations),
+        classmethod(lambda cls, builder: combinations),
     )
     with pytest.raises(error, match=message):
         RelationNodeCarrier._checked_combinations(None)

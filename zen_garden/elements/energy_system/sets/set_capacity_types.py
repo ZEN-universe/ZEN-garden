@@ -10,5 +10,5 @@ class SetCapacityTypes(GenericDomainSet):
     doc = "Set of technology capacity types."
 
     @classmethod
-    def get_data(cls, model_constructor):
-        return model_constructor.model_schema.config.system.set_capacity_types
+    def get_data(cls, builder):
+        return builder.model_schema.config.system.set_capacity_types

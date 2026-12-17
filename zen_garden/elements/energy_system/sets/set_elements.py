@@ -8,8 +8,8 @@ class SetElements(GenericDomainSet):
     doc = "Set of elements."
 
     @classmethod
-    def get_data(cls, model_constructor):
+    def get_data(cls, builder):
         return list(
-            set(model_constructor.model_schema.set_technologies)
-            | set(model_constructor.model_schema.set_carriers)
+            set(builder.model_schema.set_technologies)
+            | set(builder.model_schema.set_carriers)
         )

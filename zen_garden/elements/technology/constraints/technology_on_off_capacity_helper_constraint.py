@@ -34,8 +34,8 @@ class TechnologyOnOffCapacityHelperConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        sets = model_constructor.optimization_model.sets
+    def should_construct(cls, m):
+        sets = m.sets
         return bool(sets[SetOnOffTechnologies])
 
     @staticmethod

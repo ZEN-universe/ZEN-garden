@@ -13,8 +13,8 @@ class RelationTechnologyCapacityType(GenericRelationSet):
     dimensions = (SetTechnologies, SetCapacityTypes)
 
     @classmethod
-    def get_combinations(cls, model_constructor):
-        sets = model_constructor.optimization_model.sets
+    def get_combinations(cls, builder):
+        sets = builder.optimization_model.sets
         storage_technologies = set(sets[SetStorageTechnologies])
         return [
             (technology, capacity_type)

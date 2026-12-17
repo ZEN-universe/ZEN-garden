@@ -1,6 +1,6 @@
 """Storage-time mappings used by storage balance expressions.
 
-The helper takes the ``m`` of a ``define(m)`` hook or a ``ModelConstructor``.
+The helper takes the model view ``m`` of a hook.
 """
 
 from typing import cast
@@ -11,12 +11,10 @@ from zen_garden.elements.energy_system.sets.set_representative_hours_storage imp
     SetRepresentativeHoursStorage,
 )
 from zen_garden.elements.energy_system.sets.set_years import SetYears
-from zen_garden.model.model_view import as_view
 
 
 def get_previous_storage_time_step_arrays(m):
     """Return predecessor year/hour arrays and the valid-coupling mask."""
-    m = as_view(m)
     time_steps = m.time_steps
     previous = time_steps.previous_storage_time_step
     coupling = time_steps.storage_coupling_mask

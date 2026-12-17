@@ -30,10 +30,8 @@ class StorageEnergyMaxCapacityAdditionConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        maximum = model_constructor.optimization_model.parameters[
-            CapacityAdditionMaxEnergy
-        ]
+    def should_construct(cls, m):
+        maximum = m.param(CapacityAdditionMaxEnergy)
         mask = (maximum != np.inf) & (maximum != 0) & maximum.notnull()
         return bool(mask.any().item())
 

@@ -8,5 +8,5 @@ class SetCarriers(GenericDomainSet):
     doc = "Set of carriers."
 
     @classmethod
-    def get_data(cls, model_constructor):
-        return model_constructor.model_schema.set_carriers
+    def get_data(cls, builder):
+        return builder.model_schema.set_carriers

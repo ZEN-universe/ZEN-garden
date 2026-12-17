@@ -25,10 +25,9 @@ class CarbonEmissionsAnnualOvershootConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        model = model_constructor.optimization_model
-        no_price = model.parameters[PriceCarbonEmissionsAnnualOvershoot] == np.inf
-        no_limit = (model.parameters[CarbonEmissionsAnnualLimit] == np.inf).all()
+    def should_construct(cls, m):
+        no_price = m.param(PriceCarbonEmissionsAnnualOvershoot) == np.inf
+        no_limit = (m.param(CarbonEmissionsAnnualLimit) == np.inf).all()
         return bool(no_price) != bool(no_limit)
 
     @staticmethod

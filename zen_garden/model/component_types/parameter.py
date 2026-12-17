@@ -28,7 +28,7 @@ from zen_garden.model.component_types.component import GenericComponent
 from zen_garden.model.linear_expression import validate_component_indices
 
 if TYPE_CHECKING:
-    from zen_garden.model.constructor import ModelConstructor
+    from zen_garden.model.builder import ModelBuilder
     from zen_garden.model.model_view import ModelView
     from zen_garden.model.registries.set import ResolvedIndex
 
@@ -82,13 +82,12 @@ class GenericParameter(
 
     @classmethod
     @final
-    def build(cls, model_constructor: "ModelConstructor") -> None:
+    def build(cls, builder: "ModelBuilder") -> None:
         """Register this parameter on the optimization model."""
-        parameter = cls._parameter_data(model_constructor)
+        model = builder.optimization_model
+        parameter = cls._parameter_data(builder)
         resolved = parameter.resolved_index or (
-            model_constructor.optimization_model.sets.resolve_component_indices(
-                cls, parameter.indices
-            )
+            model.sets.resolve_component_indices(cls, parameter.indices)
         )
         component_data = cls._ensure_multi_index(parameter.values)
         if isinstance(component_data, xr.DataArray):
@@ -96,7 +95,7 @@ class GenericParameter(
             registry_data: xr.DataArray | tuple[Any, list[str]] = component_data
         else:
             registry_data = (component_data, list(parameter.indices))
-        model_constructor.optimization_model.add_parameter(
+        model.parameters.add_parameter(
             cls.name,
             cls.doc,
             registry_data,
@@ -106,7 +105,7 @@ class GenericParameter(
         )
 
     @classmethod
-    def _parameter_data(cls, model_constructor: "ModelConstructor") -> ParameterData:
+    def _parameter_data(cls, builder: "ModelBuilder") -> ParameterData:
         """Return the value, indices and units to register."""
         raise NotImplementedError
 
@@ -172,20 +171,21 @@ class InputParameter(GenericParameter):
             )
 
     @classmethod
-    def _parameter_data(cls, model_constructor: "ModelConstructor") -> ParameterData:
+    def _parameter_data(cls, builder: "ModelBuilder") -> ParameterData:
         """Collect the stored values, model indices and units of all elements."""
-        if model_constructor.element_class.singleton:
-            return cls._singleton_data(model_constructor)
-        return cls._collected_data(model_constructor)
+        element_class = builder.element_class_of(cls)
+        if element_class.singleton:
+            return cls._singleton_data(builder, element_class)
+        return cls._collected_data(builder, element_class)
 
     @classmethod
-    def _singleton_data(cls, model_constructor: "ModelConstructor") -> ParameterData:
+    def _singleton_data(
+        cls, builder: "ModelBuilder", element_class: type
+    ) -> ParameterData:
         """Return the value stored on the only element of a singleton class."""
-        sets = model_constructor.optimization_model.sets
+        sets = builder.optimization_model.sets
         resolved = sets.resolve_component_indices(cls, list(cls.indices))
-        element = model_constructor.element_registry.get_singleton(
-            model_constructor.element_class
-        )
+        element = builder.element_registry.get_singleton(element_class)
         component_data = getattr(element, cls.name)
         if cls.set_time_steps is not None:
             component_data = component_data[sets[cls.set_time_steps]]
@@ -195,16 +195,17 @@ class InputParameter(GenericParameter):
         return ParameterData(component_data, cls.indices, units, resolved)
 
     @classmethod
-    def _collected_data(cls, model_constructor: "ModelConstructor") -> ParameterData:
+    def _collected_data(
+        cls, builder: "ModelBuilder", element_class: type
+    ) -> ParameterData:
         """Return the values stored on all elements of the element class."""
-        resolved = model_constructor.optimization_model.sets.resolve_component_indices(
+        resolved = builder.optimization_model.sets.resolve_component_indices(
             cls, list(cls.indices)
         )
         custom_set = resolved.values
         component_data, units, attribute_is_series = (
-            model_constructor.element_registry.get_attribute_of_all_elements_with_units(
-                model_constructor.element_class,
-                cls.name,
+            builder.element_registry.get_attribute_of_all_elements_with_units(
+                element_class, cls.name
             )
         )
         if np.size(custom_set):
@@ -356,9 +357,9 @@ class DerivedParameter(GenericParameter):
         raise NotImplementedError
 
     @classmethod
-    def _parameter_data(cls, model_constructor: "ModelConstructor") -> ParameterData:
+    def _parameter_data(cls, builder: "ModelBuilder") -> ParameterData:
         """Return the computed value over the declared indices."""
         from zen_garden.model.model_view import ModelView
 
-        value = cls.compute(ModelView(model_constructor, cls))
+        value = cls.compute(ModelView(builder, cls))
         return ParameterData(value, cls.indices)

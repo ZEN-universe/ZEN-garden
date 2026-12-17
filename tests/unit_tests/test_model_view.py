@@ -6,12 +6,11 @@ from unittest.mock import MagicMock
 import pytest
 import xarray as xr
 
+from zen_garden.model.builder import ModelBuilder
 from zen_garden.model.component_types.constraint import GenericConstraint
-from zen_garden.model.lazy_build import LazyBuilder
 from zen_garden.model.model_view import (
     ModelView,
     ModelViewProtocol,
-    as_view,
     call_hook,
     check_reads,
 )
@@ -44,17 +43,20 @@ def _sets() -> SetRegistry:
     return sets
 
 
-def _constructor(**registries):
+def _builder(**registries) -> ModelBuilder:
     model = SimpleNamespace(
         variables=_Lookup(registries.get("variables", {})),
         parameters=_Lookup(registries.get("parameters", {})),
         expressions=registries.get("expressions", ExpressionRegistry()),
         masks=_Lookup(registries.get("masks", {})),
         sets=registries.get("sets", _sets()),
-        builder=registries.get("builder", LazyBuilder()),
     )
-    return SimpleNamespace(
-        optimization_model=model, config="config", time_steps="time_steps"
+    return ModelBuilder(
+        model_schema=SimpleNamespace(config="config"),
+        element_registry="elements",
+        network_topology=None,
+        time_steps="time_steps",
+        optimization_model=model,
     )
 
 
@@ -93,7 +95,7 @@ def _lifetime():
 def test_view_returns_components_and_records_reads_in_order():
     capacity, cost = object(), xr.DataArray(1.0)
     view = ModelView(
-        _constructor(variables={"capacity": capacity}, parameters={"cost": cost})
+        _builder(variables={"capacity": capacity}, parameters={"cost": cost})
     )
 
     assert view.var(_spec("capacity")) is capacity
@@ -104,7 +106,7 @@ def test_view_returns_components_and_records_reads_in_order():
 
 @pytest.mark.parametrize("method", ["var", "param"])
 def test_unknown_variables_and_parameters_raise_a_clear_error(method):
-    view = ModelView(_constructor(), _component(()))
+    view = ModelView(_builder(), _component(()))
 
     with pytest.raises(KeyError, match=f"_Caller: {method}.* 'missing' is not"):
         getattr(view, method)("missing")
@@ -113,7 +115,7 @@ def test_unknown_variables_and_parameters_raise_a_clear_error(method):
 def test_skipped_expression_raises_unless_a_default_is_given():
     expressions = ExpressionRegistry()
     expressions.skipped["storage_flow"] = "its index set 'set_storage' has no members"
-    view = ModelView(_constructor(expressions=expressions), _component(()))
+    view = ModelView(_builder(expressions=expressions), _component(()))
 
     with pytest.raises(KeyError, match="was skipped because its index set"):
         view.expr("storage_flow")
@@ -121,15 +123,15 @@ def test_skipped_expression_raises_unless_a_default_is_given():
 
 
 def test_undeclared_expression_raises_even_with_a_default():
-    view = ModelView(_constructor(), _component(()))
+    view = ModelView(_builder(), _component(()))
 
     with pytest.raises(KeyError, match="'later' is not registered"):
         view.expr("later", default=0)
 
 
 def test_declared_components_are_built_on_first_read():
-    constructor = _constructor()
-    model = constructor.optimization_model
+    builder = _builder()
+    model = builder.optimization_model
     built = []
 
     def build_expression():
@@ -140,9 +142,9 @@ def test_declared_components_are_built_on_first_read():
         built.append("parameter")
         model.parameters["cost"] = xr.DataArray(1.0)
 
-    model.builder.declare("expression", "net_supply", build_expression)
-    model.builder.declare("parameter", "cost", build_parameter)
-    view = ModelView(constructor)
+    builder._lazy.declare("expression", "net_supply", build_expression)
+    builder._lazy.declare("parameter", "cost", build_parameter)
+    view = ModelView(builder)
 
     assert float(view.expr("net_supply")) == 3.0
     assert float(view.param("cost")) == 1.0
@@ -150,29 +152,33 @@ def test_declared_components_are_built_on_first_read():
     assert built == ["expression", "parameter"]
 
 
-def test_mask_read_only_by_other_masks_is_built_in_the_callers_context():
-    constructor = _constructor()
-    added = []
-    constructor.optimization_model.masks = _MaskStore(added)
-    helper = type("HelperMask", (), {"name": "helper_mask"})
-    view = ModelView(constructor)
+def test_mask_read_only_by_other_masks_is_built_on_first_read():
+    builder = _builder()
+    builder.optimization_model.masks = _MaskStore()
+    built_with = []
+
+    def build(cls, context):
+        built_with.append(context)
+        context.optimization_model.masks.add(cls, f"{cls.name} built")
+
+    helper = type(
+        "HelperMask", (), {"name": "helper_mask", "build": classmethod(build)}
+    )
+    view = ModelView(builder)
 
     assert view.mask(helper) == "helper_mask built"
-    assert added == [(helper, constructor)]
     assert view.mask("helper_mask") == "helper_mask built"
-    assert len(added) == 1
+    assert built_with == [builder]
 
 
 class _MaskStore:
-    """A mask registry stand-in that records which masks it built."""
+    """A mask registry stand-in."""
 
-    def __init__(self, added):
-        self.added = added
+    def __init__(self):
         self.built = {}
 
-    def add(self, mask, owner):
-        self.added.append((mask, owner))
-        self.built[mask.name] = f"{mask.name} built"
+    def add(self, mask, values):
+        self.built[mask.name] = values
 
     def __getitem__(self, mask):
         return self.built[mask if isinstance(mask, str) else mask.name]
@@ -182,14 +188,14 @@ def test_default_is_ignored_for_built_expressions():
     expressions = ExpressionRegistry()
     value = xr.DataArray(3.0)
     expressions._expressions["net_supply"] = value
-    view = ModelView(_constructor(expressions=expressions))
+    view = ModelView(_builder(expressions=expressions))
 
     assert view.expr("net_supply", default=0) is value
 
 
 def test_template_gives_zeros_on_the_variable_coordinates_without_a_read():
     variable = SimpleNamespace(lower=_lifetime())
-    view = ModelView(_constructor(variables={"capacity": variable}))
+    view = ModelView(_builder(variables={"capacity": variable}))
 
     template = view.template("capacity")
 
@@ -198,23 +204,14 @@ def test_template_gives_zeros_on_the_variable_coordinates_without_a_read():
     assert view.reads == []
 
 
-def test_as_view_wraps_a_constructor_and_keeps_a_view():
-    constructor = _constructor()
-    view = ModelView(constructor)
-
-    assert as_view(view) is view
-    wrapped = as_view(constructor)
-    assert isinstance(wrapped, ModelView)
-    assert wrapped.model_constructor is constructor
-
-
 def test_context_properties_and_relation_masks():
     sets = MagicMock()
     sets.relation_mask.return_value = "mask"
-    view = ModelView(_constructor(sets=sets, masks={"mask_a": "built"}))
+    view = ModelView(_builder(sets=sets, masks={"mask_a": "built"}))
 
     assert view.config == "config"
     assert view.time_steps == "time_steps"
+    assert view.elements == "elements"
     assert view.sets is sets
     assert view.mask("mask_a") == "built"
     assert view.relation("relation_a", ("set_nodes",)) == "mask"
@@ -226,7 +223,7 @@ def test_context_properties_and_relation_masks():
 
 def test_restrict_selects_and_renames_subset_dimensions():
     view = ModelView(
-        _constructor(parameters={"lifetime": _lifetime()}),
+        _builder(parameters={"lifetime": _lifetime()}),
         _component(("set_storage_technologies", "set_nodes", "set_years")),
     )
 
@@ -240,7 +237,7 @@ def test_restrict_selects_and_renames_subset_dimensions():
 
 def test_restrict_keeps_dimensions_the_caller_has_no_subset_for():
     view = ModelView(
-        _constructor(parameters={"lifetime": _lifetime()}),
+        _builder(parameters={"lifetime": _lifetime()}),
         _component(("set_nodes",)),
     )
 
@@ -252,7 +249,7 @@ def test_restrict_keeps_dimensions_the_caller_has_no_subset_for():
 
 def test_restrict_rejects_ambiguous_subsets():
     view = ModelView(
-        _constructor(parameters={"lifetime": _lifetime()}),
+        _builder(parameters={"lifetime": _lifetime()}),
         _component(("set_storage_technologies", "set_cold_storages")),
     )
 
@@ -261,7 +258,7 @@ def test_restrict_rejects_ambiguous_subsets():
 
 
 def test_restrict_needs_the_calling_component():
-    view = ModelView(_constructor(parameters={"lifetime": _lifetime()}))
+    view = ModelView(_builder(parameters={"lifetime": _lifetime()}))
 
     with pytest.raises(ValueError, match="needs the calling component"):
         view.param("lifetime", restrict=True)
@@ -271,19 +268,19 @@ def test_restrict_needs_the_calling_component():
 
 
 def test_model_view_satisfies_the_protocol():
-    assert isinstance(ModelView(_constructor()), ModelViewProtocol)
+    assert isinstance(ModelView(_builder()), ModelViewProtocol)
 
 
 def test_call_hook_passes_a_view_to_define():
-    constructor = _constructor()
+    builder = _builder()
     with_define = _component(())
     with_define.define = staticmethod(lambda m: m)
 
-    view = call_hook(with_define, constructor)
+    view = call_hook(with_define, builder)
 
     assert isinstance(view, ModelView)
     assert view.component is with_define
-    assert view.model_constructor is constructor
+    assert view.config == "config"
 
 
 # Code reads and formulation ----------------------------------------------------
@@ -322,7 +319,7 @@ def test_call_hook_checks_the_reads_of_define():
             "define": staticmethod(lambda m: m.param("cost")),
         },
     )
-    constructor = _constructor(parameters={"cost": xr.DataArray(1.0)})
+    builder = _builder(parameters={"cost": xr.DataArray(1.0)})
 
     with pytest.raises(ValueError, match=r"not in the formulation: \['cost'\]"):
-        call_hook(caller, constructor)
+        call_hook(caller, builder)

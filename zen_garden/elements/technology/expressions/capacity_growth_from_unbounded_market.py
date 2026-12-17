@@ -21,7 +21,7 @@ def _class_technologies(m, technology):
     The element type is looked up in the element registry (not a model
     component), so this is not recorded as a read.
     """
-    element = m.model_constructor.element_registry.get_element_by_name(technology)
+    element = m.elements.get_element_by_name(technology)
     if element is None:
         raise ValueError(f"Element {technology} not found")
     return m.sets[element.label]

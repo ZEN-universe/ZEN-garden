@@ -10,13 +10,12 @@ import xarray as xr
 
 if TYPE_CHECKING:
     from zen_garden.model.component_types.mask import GenericMask
-    from zen_garden.model.constructor import ModelConstructor
 
 logger = logging.getLogger(__name__)
 
 
 class MaskRegistry:
-    """Build, cache, align, and combine structural component masks."""
+    """Store, align, and combine structural component masks."""
 
     _TECHNOLOGY_DIMS = (
         "set_technologies",
@@ -31,17 +30,8 @@ class MaskRegistry:
         self._masks: dict[str, xr.DataArray] = {}
         self._types: dict[str, type[GenericMask]] = {}
 
-    def reset(self) -> None:
-        """Forget all masks (new model construction)."""
-        self._masks.clear()
-        self._types.clear()
-
-    def add(self, mask_type: type[GenericMask], owner: "ModelConstructor") -> None:
-        """Build ``mask_type`` with the build context ``owner`` and store it.
-
-        The construction service calls this through the model's
-        :class:`~zen_garden.model.lazy_build.LazyBuilder`, so a mask that
-        another mask reads with ``m.mask(X)`` is built first.
+    def add(self, mask_type: type[GenericMask], mask: xr.DataArray) -> None:
+        """Store the built ``mask`` of ``mask_type`` (see ``GenericMask.build``).
 
         Raises:
             ValueError: If a different mask class with the same name was added.
@@ -53,7 +43,7 @@ class MaskRegistry:
                 f"{existing.__name__} and {mask_type.__name__}"
             )
         self._types[mask_type.name] = mask_type
-        self._masks[mask_type.name] = mask_type.build(owner)
+        self._masks[mask_type.name] = mask
 
     def __getitem__(self, mask: str | type[GenericMask]) -> xr.DataArray:
         """Return a previously constructed canonical mask."""

@@ -39,8 +39,8 @@ class TechnologyDiffusionLimitTotalConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        return bool((diffusion_rate(model_constructor) != np.inf).any().item())
+    def should_construct(cls, m):
+        return bool((diffusion_rate(m) != np.inf).any().item())
 
     @staticmethod
     def define(m):

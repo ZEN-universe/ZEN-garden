@@ -10,5 +10,5 @@ class SetHours(GenericDomainSet):
     doc = "Set of base timesteps (hours)."
 
     @classmethod
-    def get_data(cls, model_constructor):
-        return model_constructor.model_schema.set_hours
+    def get_data(cls, builder):
+        return builder.model_schema.set_hours

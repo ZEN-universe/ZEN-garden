@@ -11,5 +11,5 @@ class SetYearsEntireHorizon(GenericDomainSet):
     )
 
     @classmethod
-    def get_data(cls, model_constructor):
-        return model_constructor.model_schema.set_years_entire_horizon
+    def get_data(cls, builder):
+        return builder.model_schema.set_years_entire_horizon

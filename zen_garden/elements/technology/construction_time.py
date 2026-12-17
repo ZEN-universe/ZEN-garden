@@ -1,7 +1,6 @@
 """Construction-time mappings shared by capacity expressions.
 
-The helpers take the ``m`` of a ``define(m)`` hook (the reads are recorded on
-it) or a ``ModelConstructor``.
+The helpers take the model view ``m`` of a hook; the reads are recorded on it.
 """
 
 import itertools
@@ -15,7 +14,6 @@ from zen_garden.elements.energy_system.parameters.interval_between_years import 
 from zen_garden.elements.energy_system.sets.set_technologies import SetTechnologies
 from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.technology.parameters.construction_time import ConstructionTime
-from zen_garden.model.model_view import as_view
 
 
 def get_investment_time_mapping(m) -> pd.Series:
@@ -25,7 +23,6 @@ def get_investment_time_mapping(m) -> pd.Series:
     commissioned in year ``y`` was invested in year
     :math:`y - \\lceil L^{\\mathrm{con}}_h / \\Delta y \\rceil`.
     """
-    m = as_view(m)
     construction_time = m.param(ConstructionTime)
     interval = m.param(IntervalBetweenYears)
     mapping = pd.Series(

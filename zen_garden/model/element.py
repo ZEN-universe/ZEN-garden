@@ -34,7 +34,7 @@ class Element:
     own_sets: ClassVar[list["SetDeclaration"]] = []
     sets: ClassVar[list["SetDeclaration"]] = []
     # If False, this type's model components are only built when at least one
-    # element of it is configured (see ModelConstructor.has_elements). Mandatory
+    # element of it is configured (see ModelBuilder._is_active). Mandatory
     # types are referenced unconditionally by others (e.g. the carrier balance).
     always_construct: ClassVar[bool] = True
     # True for a class with exactly one element (the energy system). Its

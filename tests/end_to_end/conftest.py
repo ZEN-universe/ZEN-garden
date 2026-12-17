@@ -16,14 +16,14 @@ def _record_fingerprints(monkeypatch):
         yield
         return
 
-    from zen_garden.model.construction_service import ModelConstructionService
+    from zen_garden.model.builder import ModelBuilder
     from zen_garden.workflow.optimization_step import OptimizationStep
 
-    construct_model = ModelConstructionService.construct_model
+    build_model = ModelBuilder.build
     solve = OptimizationStep.solve
 
-    def construct_and_record(self):
-        construct_model(self)
+    def build_and_record(self):
+        build_model(self)
         fingerprint.record(
             "model", fingerprint.model_fingerprint(self.optimization_model)
         )
@@ -39,8 +39,6 @@ def _record_fingerprints(monkeypatch):
             },
         )
 
-    monkeypatch.setattr(
-        ModelConstructionService, "construct_model", construct_and_record
-    )
+    monkeypatch.setattr(ModelBuilder, "build", build_and_record)
     monkeypatch.setattr(OptimizationStep, "solve", solve_and_record)
     yield

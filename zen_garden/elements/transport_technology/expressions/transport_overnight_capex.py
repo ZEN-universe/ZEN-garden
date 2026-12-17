@@ -40,9 +40,9 @@ class TransportOvernightCapex(GenericExpression):
     )
 
     @classmethod
-    def should_construct(cls, model_constructor):
+    def should_construct(cls, m):
         """Return whether transport technologies exist in the model."""
-        return bool(model_constructor.optimization_model.sets[SetTransportTechnologies])
+        return bool(m.sets[SetTransportTechnologies])
 
     @staticmethod
     def define(m):

@@ -1,7 +1,6 @@
 """Lifetime and depreciation-period calculations for technology vintages.
 
-The helpers take the ``m`` of a ``define(m)`` hook (the reads are recorded on
-it) or a ``ModelConstructor``.
+The helpers take the model view ``m`` of a hook; the reads are recorded on it.
 """
 
 import numpy as np
@@ -9,9 +8,9 @@ import numpy as np
 from zen_garden.elements.energy_system.parameters.interval_between_years import (
     IntervalBetweenYears,
 )
+from zen_garden.elements.energy_system.sets.set_years import SetYears
 from zen_garden.elements.technology.parameters.depreciation_time import DepreciationTime
 from zen_garden.elements.technology.parameters.lifetime import Lifetime
-from zen_garden.model.model_view import as_view
 
 
 def get_active_vintage_years(
@@ -25,14 +24,13 @@ def get_active_vintage_years(
 
     Reads ``lifetime`` (or ``depreciation_time``) and ``interval_between_years``.
     """
-    m = as_view(m)
     first_year = _get_first_active_vintage_year(
         m,
         technology,
         year,
         use_depreciation_time=use_depreciation_time,
     )
-    first_modeled_year = m.model_constructor.model_schema.set_years[0]
+    first_modeled_year = m.sets[SetYears][0]
     return range(max(first_year, first_modeled_year), year + 1)
 
 

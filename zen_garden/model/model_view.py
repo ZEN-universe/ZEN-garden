@@ -24,12 +24,15 @@ A component writes its formulation in a static ``define`` hook::
   index set is empty or ``should_construct()`` returned False.
 * ``m.sets``, ``m.config``, ``m.time_steps`` and ``m.relation(R)`` give the
   sets, the configuration, the time steps and relation masks.
+* ``m.elements`` gives the element registry, for the rare hook that needs an
+  element's attributes; it is not recorded as a read.
 * ``m.template(X)`` gives zeros on the coordinates of variable ``X``, for
   broadcasting; it is not recorded as a read.
 * ``m.reads`` records the components a hook read, in order.
 
-Shared helper functions take ``m`` too and call :func:`as_view` on it, so they
-also accept a ``ModelConstructor`` (from ``should_construct``).
+Every formulation hook (``define``, ``compute``, ``get_mask``, ``get_bounds``
+and ``should_construct``) receives ``m``; shared helper functions take ``m``
+too.
 
 Hooks are typed with :class:`ModelViewProtocol`, so tests can pass a light
 fake view without building a model.
@@ -37,7 +40,6 @@ fake view without building a model.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
@@ -47,21 +49,16 @@ if TYPE_CHECKING:
     from linopy import Variable
     from linopy.expressions import LinearExpression
 
-    from zen_garden.model.constructor import ModelConstructor
+    from zen_garden.model.builder import ModelBuilder
+    from zen_garden.model.element_registry import ElementRegistry
     from zen_garden.model.registries.set_registry import SetRegistry
 
 
 @runtime_checkable
 class ModelViewProtocol(Protocol):
-    """What a ``define(m)`` hook may use.
-
-    ``model_constructor`` is an escape hatch for helper functions that still
-    take the build context (e.g. ``technology.diffusion``); it goes away once
-    those helpers take ``m``.
-    """
+    """What a formulation hook may use."""
 
     reads: list[Any]
-    model_constructor: Any
 
     def var(self, variable: Any, *, restrict: bool = False) -> Variable: ...
 
@@ -88,27 +85,28 @@ class ModelViewProtocol(Protocol):
     @property
     def time_steps(self) -> Any: ...
 
+    @property
+    def elements(self) -> ElementRegistry: ...
+
 
 def _name(key: Any) -> str:
     return key if isinstance(key, str) else key.name
 
 
 class ModelView:
-    """Read access to the model for the ``define(m)`` hook of one component.
+    """Read access to the model for a formulation hook of one component.
 
     Args:
-        model_constructor: Build context of the component's element type.
+        builder: The model builder of the current construction run.
         component: The component whose hook runs; needed for
             ``restrict=True`` and for error messages.
     """
 
-    def __init__(
-        self, model_constructor: ModelConstructor, component: type | None = None
-    ) -> None:
-        self.model_constructor = model_constructor
+    def __init__(self, builder: ModelBuilder, component: type | None = None) -> None:
+        self._builder = builder
         self.component = component
         self.reads: list[Any] = []
-        self._model = model_constructor.optimization_model
+        self._model = builder.optimization_model
 
     # Components ------------------------------------------------------------
 
@@ -128,7 +126,7 @@ class ModelView:
     def param(self, parameter: Any, *, restrict: bool = False) -> xr.DataArray:
         """Return the values of a parameter, building it first if needed."""
         name = _name(parameter)
-        self._model.builder.require("parameter", name)
+        self._builder.require("parameter", parameter)
         try:
             value = self._model.parameters[parameter]
         except (AttributeError, KeyError) as error:
@@ -161,7 +159,7 @@ class ModelView:
         registry = self._model.expressions
         name = _name(expression)
         self._record(expression)
-        self._model.builder.require("expression", name)
+        self._builder.require("expression", expression)
         if expression in registry:
             value = registry[expression]
             return self._restrict(value) if restrict else value
@@ -182,14 +180,9 @@ class ModelView:
         """Return a mask, building it first if needed.
 
         A mask class that no component lists in its ``masks`` (for example
-        one that only other masks read) is built with the caller's element
-        type as build context.
+        one that only other masks read) is built too.
         """
-        build = None
-        if isinstance(mask, type):
-            masks, owner = self._model.masks, self.model_constructor
-            build = functools.partial(masks.add, mask, owner)
-        self._model.builder.require("mask", _name(mask), build)
+        self._builder.require("mask", mask, build_if_undeclared=True)
         return self._model.masks[mask]
 
     def template(self, variable: Any) -> xr.DataArray:
@@ -216,12 +209,17 @@ class ModelView:
     @property
     def config(self) -> Any:
         """The model configuration."""
-        return self.model_constructor.config
+        return self._builder.config
 
     @property
     def time_steps(self) -> Any:
         """The time-step mappings of the model."""
-        return self.model_constructor.time_steps
+        return self._builder.time_steps
+
+    @property
+    def elements(self) -> ElementRegistry:
+        """The element registry; not recorded as a read."""
+        return self._builder.element_registry
 
     # Helpers -----------------------------------------------------------------
 
@@ -279,25 +277,13 @@ class ModelView:
         return restricted.rename(renames) if renames else restricted
 
 
-def as_view(context: Any) -> ModelView:
-    """Return ``context`` if it is a model view, else a view on it.
-
-    Shared helper functions accept either the ``m`` of a ``define(m)`` hook,
-    whose reads they then record, or a ``ModelConstructor`` (from
-    ``should_construct``).
-    """
-    if isinstance(context, ModelView):
-        return context
-    return ModelView(context)
-
-
-def call_hook(component: type, model_constructor: ModelConstructor):
+def call_hook(component: type, builder: ModelBuilder):
     """Run ``component.define(m)`` on a fresh view and check its reads.
 
     With a ``formulation``, the components read in code must be exactly those
     referenced in the formulation (:func:`check_reads`).
     """
-    view = ModelView(model_constructor, component)
+    view = ModelView(builder, component)
     value = component.define(view)
     check_reads(component, view.reads)
     return value

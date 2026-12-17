@@ -45,10 +45,9 @@ class TechnologyDiffusionLimitLocationConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        model = model_constructor.optimization_model
-        return model.parameters[KnowledgeSpilloverRate] != np.inf and bool(
-            (diffusion_rate(model_constructor) != np.inf).any().item()
+    def should_construct(cls, m):
+        return m.param(KnowledgeSpilloverRate) != np.inf and bool(
+            (diffusion_rate(m) != np.inf).any().item()
         )
 
     @staticmethod

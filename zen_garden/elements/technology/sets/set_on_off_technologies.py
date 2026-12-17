@@ -9,11 +9,11 @@ class SetOnOffTechnologies(GenericDomainSet):
     subset_of = SetTechnologies
 
     @classmethod
-    def get_data(cls, model_constructor):
+    def get_data(cls, builder):
         """Return the technologies whose minimum load is not zero everywhere."""
-        registry = model_constructor.element_registry
+        registry = builder.element_registry
         on_off = []
-        for technology in model_constructor.model_schema.set_technologies:
+        for technology in builder.model_schema.set_technologies:
             element = registry.get_element_by_name(technology)
             if element is None:
                 raise KeyError(f"Technology {technology!r} is not registered")

@@ -37,8 +37,8 @@ class StorageThroughput(GenericExpression):
     )
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        return bool(model_constructor.optimization_model.sets[SetStorageTechnologies])
+    def should_construct(cls, m):
+        return bool(m.sets[SetStorageTechnologies])
 
     @staticmethod
     def define(m):

@@ -11,5 +11,5 @@ class SetNodes(GenericDomainSet):
     subset_of = SetLocation
 
     @classmethod
-    def get_data(cls, model_constructor):
-        return model_constructor.network_topology.set_nodes
+    def get_data(cls, builder):
+        return builder.network_topology.set_nodes

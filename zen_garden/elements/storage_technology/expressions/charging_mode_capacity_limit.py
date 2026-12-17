@@ -32,8 +32,8 @@ class ChargingModeCapacityLimit(GenericExpression):
     )
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        return model_constructor.config.system.storage_charge_discharge_binary
+    def should_construct(cls, m):
+        return m.config.system.storage_charge_discharge_binary
 
     @staticmethod
     def define(m):

@@ -11,9 +11,9 @@ class SetExistingCapacityIds(GenericDomainSet):
     input_index = "set_technologies_existing"
 
     @classmethod
-    def get_data(cls, model_constructor):
-        capacities = model_constructor.element_registry.get_attribute_of_all_elements(
-            model_constructor.element_class,
+    def get_data(cls, builder):
+        capacities = builder.element_registry.get_attribute_of_all_elements(
+            builder.element_class_of(cls),
             "set_technologies_existing",
         )
         return list(

@@ -27,8 +27,8 @@ class TechnologyMinCapacityAdditionConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        minimum = model_constructor.optimization_model.parameters[CapacityAdditionMin]
+    def should_construct(cls, m):
+        minimum = m.param(CapacityAdditionMin)
         return bool(((minimum != 0) & minimum.notnull()).any().item())
 
     @staticmethod

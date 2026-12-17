@@ -38,10 +38,8 @@ class StorageEnergyDiffusionLimitTotalConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        return bool(
-            (storage_energy_diffusion_rate(model_constructor) != np.inf).any().item()
-        )
+    def should_construct(cls, m):
+        return bool((storage_energy_diffusion_rate(m) != np.inf).any().item())
 
     @staticmethod
     def define(m):

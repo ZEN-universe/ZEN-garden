@@ -39,10 +39,8 @@ class CapacityGrowthFromSpilloversEnergy(GenericExpression):
     )
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        return model_constructor.optimization_model.parameters[
-            KnowledgeSpilloverRate
-        ] != float("inf")
+    def should_construct(cls, m):
+        return m.param(KnowledgeSpilloverRate) != float("inf")
 
     @staticmethod
     def define(m):

@@ -29,8 +29,8 @@ class TechnologyMaxCapacityAdditionConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        maximum = model_constructor.optimization_model.parameters[CapacityAdditionMax]
+    def should_construct(cls, m):
+        maximum = m.param(CapacityAdditionMax)
         mask = (maximum != np.inf) & (maximum != 0) & maximum.notnull()
         return bool(mask.any().item())
 

@@ -30,8 +30,8 @@ class TechnologyOnOffOperationUpperBoundConstraint(GenericConstraint):
     formulation = r"\sym{technology_activity} \le \sym{capacity_on_off_helper_var}"
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        sets = model_constructor.optimization_model.sets
+    def should_construct(cls, m):
+        sets = m.sets
         return bool(sets[SetOnOffTechnologies])
 
     @staticmethod

@@ -22,7 +22,7 @@ from zen_garden.elements.technology import Technology
 from zen_garden.elements.technology.sets.set_storage_technologies import (
     SetStorageTechnologies,
 )
-from zen_garden.model.construction_service import ModelConstructionService
+from zen_garden.model.builder import ModelBuilder
 from zen_garden.model.optimization_model import OptimizationModel
 from zen_garden.postprocess.postprocess import Postprocess
 from zen_garden.utils import IISConstraintParser, StringUtils
@@ -184,8 +184,9 @@ class OptimizationStep:
         ):
             os.makedirs(self.config.solver.solver_dir)
 
-        # Injected services: service_container, model_schema; explicit arguments: none.
-        self.service_container.build(ModelConstructionService).construct_model()
+        # Injected services: model_schema, element_registry, network_topology,
+        # time_steps, optimization_model; explicit arguments: none.
+        self.service_container.build(ModelBuilder).build()
 
         # Injected services: none; explicit arguments: lp_model, algorithm,
         # include_rhs. Register the resulting Scaling instance as scaling.

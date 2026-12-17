@@ -11,7 +11,7 @@ from zen_garden.model.component_types.component import GenericComponent
 from zen_garden.model.registries.set import DomainSet, RelationSet
 
 if TYPE_CHECKING:
-    from zen_garden.model.constructor import ModelConstructor
+    from zen_garden.model.builder import ModelBuilder
 
 
 class GenericDomainSet(HasSetNotation, GenericComponent):
@@ -49,15 +49,15 @@ class GenericDomainSet(HasSetNotation, GenericComponent):
 
     @classmethod
     @abstractmethod
-    def get_data(cls, model_constructor: "ModelConstructor") -> Iterable[Any]:
+    def get_data(cls, builder: "ModelBuilder") -> Iterable[Any]:
         """Extract the ordered members of this domain."""
 
     @classmethod
     @final
-    def build(cls, model_constructor: "ModelConstructor") -> None:
+    def build(cls, builder: "ModelBuilder") -> None:
         """Extract, validate, and register this domain."""
-        registry = model_constructor.optimization_model.sets
-        data = cls.get_data(model_constructor)
+        registry = builder.optimization_model.sets
+        data = cls.get_data(builder)
         if isinstance(data, Mapping):
             raise TypeError(
                 f"Domain set {cls.name!r} returned mapping data; use a "
@@ -105,9 +105,7 @@ class GenericRelationSet(GenericComponent):
 
     @classmethod
     @abstractmethod
-    def get_combinations(
-        cls, model_constructor: "ModelConstructor"
-    ) -> Iterable[tuple[Any, ...]]:
+    def get_combinations(cls, builder: "ModelBuilder") -> Iterable[tuple[Any, ...]]:
         """Return the valid combinations as tuples, one entry per dimension.
 
         A two-dimensional relation given as ``{parent: [children, ...]}``
@@ -125,23 +123,21 @@ class GenericRelationSet(GenericComponent):
 
     @classmethod
     @final
-    def build(cls, model_constructor: "ModelConstructor") -> None:
+    def build(cls, builder: "ModelBuilder") -> None:
         """Extract, validate, and register this relation."""
-        model_constructor.optimization_model.sets.add_relation(
+        builder.optimization_model.sets.add_relation(
             RelationSet(
                 cls.name,
                 tuple(dimension.name for dimension in cls.dimensions),
-                cls._checked_combinations(model_constructor),
+                cls._checked_combinations(builder),
                 cls.doc,
                 cls.apply_by_default,
             )
         )
 
     @classmethod
-    def _checked_combinations(
-        cls, model_constructor: "ModelConstructor"
-    ) -> list[tuple[Any, ...]]:
-        combinations = cls.get_combinations(model_constructor)
+    def _checked_combinations(cls, builder: "ModelBuilder") -> list[tuple[Any, ...]]:
+        combinations = cls.get_combinations(builder)
         if isinstance(combinations, (Mapping, str)) or not isinstance(
             combinations, Iterable
         ):

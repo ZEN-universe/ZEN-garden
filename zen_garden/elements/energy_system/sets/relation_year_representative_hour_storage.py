@@ -12,11 +12,11 @@ class RelationYearRepresentativeHourStorage(GenericRelationSet):
     dimensions = (SetYears, SetRepresentativeHoursStorage)
 
     @classmethod
-    def get_combinations(cls, model_constructor):
-        representative_hours = model_constructor.time_steps.representative_hours_storage
+    def get_combinations(cls, builder):
+        representative_hours = builder.time_steps.representative_hours_storage
         assert representative_hours is not None
         return [
             (year, hour)
-            for year in model_constructor.model_schema.set_years
+            for year in builder.model_schema.set_years
             for hour in representative_hours[year]
         ]

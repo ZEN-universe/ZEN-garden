@@ -10,13 +10,13 @@ class SetRepresentativeHoursStorage(GenericDomainSet):
     doc = "Set of representative storage hours used to track storage levels."
 
     @classmethod
-    def get_data(cls, model_constructor):
-        representative_hours = model_constructor.time_steps.representative_hours_storage
+    def get_data(cls, builder):
+        representative_hours = builder.time_steps.representative_hours_storage
         assert representative_hours is not None
         return list(
             dict.fromkeys(
                 hour
-                for year in model_constructor.model_schema.set_years
+                for year in builder.model_schema.set_years
                 for hour in representative_hours[year]
             )
         )

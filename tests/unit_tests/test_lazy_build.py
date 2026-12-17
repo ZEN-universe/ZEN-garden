@@ -80,17 +80,6 @@ def test_kinds_are_separate():
     assert log == ["parameter"]
 
 
-def test_reset_forgets_built_components():
-    builder = LazyBuilder()
-    log = []
-    builder.declare("mask", "m", lambda: log.append("m"))
-    builder.require_all("mask")
-    builder.reset()
-    builder.declare("mask", "m", lambda: log.append("m"))
-    builder.require_all("mask")
-    assert log == ["m", "m"]
-
-
 def test_failed_build_can_be_retried_and_does_not_leave_a_false_cycle():
     builder = LazyBuilder()
     attempts = []

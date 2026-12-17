@@ -19,10 +19,8 @@ class StorageEnergyConstructionTimeOutsideConstraint(GenericConstraint):
     formulation = r"\sym{investments_beyond_horizon_energy} = 0"
 
     @classmethod
-    def should_construct(cls, model_constructor):
-        expression = model_constructor.optimization_model.expressions[
-            InvestmentsBeyondHorizonEnergy
-        ]
+    def should_construct(cls, m):
+        expression = m.expr(InvestmentsBeyondHorizonEnergy)
         return bool((expression.labels >= 0).any())
 
     @staticmethod

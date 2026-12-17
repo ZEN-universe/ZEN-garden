@@ -14,7 +14,7 @@ from zen_garden.model.component_types.component import GenericComponent
 from zen_garden.model.linear_expression import validate_component_indices
 
 if TYPE_CHECKING:
-    from zen_garden.model.constructor import ModelConstructor
+    from zen_garden.model.builder import ModelBuilder
     from zen_garden.model.model_view import ModelView
 
 
@@ -32,16 +32,16 @@ class GenericMask(HasIndices, GenericComponent):
 
     @classmethod
     @final
-    def build(cls, model_constructor: "ModelConstructor") -> xr.DataArray:
-        """Construct and validate this structural mask."""
+    def build(cls, builder: "ModelBuilder") -> None:
+        """Construct, validate and register this structural mask."""
         from zen_garden.model.model_view import ModelView
 
-        mask = cls.get_mask(ModelView(model_constructor, cls))
+        mask = cls.get_mask(ModelView(builder, cls))
         if not isinstance(mask, xr.DataArray) or mask.dtype != bool:
             raise TypeError(f"Mask {cls.name!r} must build a boolean DataArray")
         mask = mask.fillna(False)
         validate_component_indices(cls.name, cls.indices, mask)
-        return mask
+        builder.optimization_model.masks.add(cls, mask)
 
     @classmethod
     @abstractmethod

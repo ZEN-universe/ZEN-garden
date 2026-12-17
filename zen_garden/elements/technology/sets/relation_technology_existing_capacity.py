@@ -12,10 +12,10 @@ class RelationTechnologyExistingCapacity(GenericRelationSet):
     dimensions = (SetTechnologies, SetExistingCapacityIds)
 
     @classmethod
-    def get_combinations(cls, model_constructor):
+    def get_combinations(cls, builder):
         return cls.pairs(
-            model_constructor.element_registry.get_attribute_of_all_elements(
-                model_constructor.element_class,
+            builder.element_registry.get_attribute_of_all_elements(
+                builder.element_class_of(cls),
                 "set_technologies_existing",
             )
         )

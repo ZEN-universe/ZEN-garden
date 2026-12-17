@@ -22,8 +22,8 @@ class RelationTechnologyLocation(GenericRelationSet):
     dimensions = (SetTechnologies, SetLocation)
 
     @classmethod
-    def get_combinations(cls, model_constructor):
-        sets = model_constructor.optimization_model.sets
+    def get_combinations(cls, builder):
+        sets = builder.optimization_model.sets
         node_technologies = list(
             dict.fromkeys(
                 [
@@ -36,11 +36,11 @@ class RelationTechnologyLocation(GenericRelationSet):
         combinations = [
             (technology, node)
             for technology in node_technologies
-            for node in model_constructor.network_topology.set_nodes
+            for node in builder.network_topology.set_nodes
         ]
         combinations.extend(
             (technology, edge)
             for technology in sets[SetTransportTechnologies]
-            for edge in model_constructor.network_topology.set_edges
+            for edge in builder.network_topology.set_edges
         )
         return combinations

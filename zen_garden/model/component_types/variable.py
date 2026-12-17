@@ -15,7 +15,7 @@ from zen_garden.model.component_types.component import GenericComponent
 from zen_garden.model.model_view import ModelView
 
 if TYPE_CHECKING:
-    from zen_garden.model.constructor import ModelConstructor
+    from zen_garden.model.builder import ModelBuilder
 
 
 VariableType = Literal["continuous", "binary", "integer"]
@@ -72,31 +72,26 @@ class GenericVariable(
 
     @classmethod
     @final
-    def build(cls, model_constructor: "ModelConstructor") -> None:
+    def build(cls, builder: "ModelBuilder") -> None:
         """Construct and register this variable on the optimization model.
 
         Unlike expressions and constraints, a variable is registered even when
         one of its index sets is empty (it then has no entries), because
         expressions over non-empty sets sum over it.
         """
-        if not cls.should_construct(model_constructor):
+        if not cls.should_construct(ModelView(builder, cls)):
             return
-        resolved = model_constructor.optimization_model.sets.resolve_component_indices(
-            cls
-        )
+        model = builder.optimization_model
+        resolved = model.sets.resolve_component_indices(cls)
         index_sets = (resolved.values, list(resolved.dimensions))
-        declared_mask = model_constructor.optimization_model.masks.combine_for_indices(
-            cls.masks,
-            resolved.structural_mask,
-        )
-        mask = declared_mask
+        mask = model.masks.combine_for_indices(cls.masks, resolved.structural_mask)
         if mask is not None:
-            model_constructor.optimization_model.masks.log_reduction(cls.name, mask)
-        model_constructor.optimization_model.add_variable(
+            model.masks.log_reduction(cls.name, mask)
+        model.variables.add_variable(
             name=cls.name,
             index_sets=index_sets,
             variable_type=cls.variable_type,
-            bounds=cls._checked_bounds(ModelView(model_constructor, cls)),
+            bounds=cls._checked_bounds(ModelView(builder, cls)),
             mask=mask,
             structural_mask=resolved.structural_mask,
             mask_default_value=(cls.mask_default_value if mask is not None else None),
@@ -140,6 +135,6 @@ class GenericVariable(
         return bounds
 
     @classmethod
-    def should_construct(cls, model_constructor: "ModelConstructor") -> bool:
+    def should_construct(cls, m: ModelView) -> bool:
         """Return whether this variable is required by the current configuration."""
         return True

@@ -13,9 +13,9 @@ class RelationConversionTechnologyDependentCarrier(GenericRelationSet):
     apply_by_default = False
 
     @classmethod
-    def get_combinations(cls, model_constructor):
-        registry = model_constructor.element_registry
-        element_class = model_constructor.element_class
+    def get_combinations(cls, builder):
+        registry = builder.element_registry
+        element_class = builder.element_class_of(cls)
         inputs = registry.get_attribute_of_all_elements(element_class, "input_carrier")
         outputs = registry.get_attribute_of_all_elements(
             element_class, "output_carrier"

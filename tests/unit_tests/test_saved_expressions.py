@@ -46,8 +46,8 @@ from zen_garden.elements.transport_technology.expressions import (
 from zen_garden.elements.transport_technology.variables import (
     TRANSPORT_TECHNOLOGY_VARIABLES,
 )
+from zen_garden.model.builder import ModelBuilder
 from zen_garden.model.component_types.expression import GenericExpression
-from zen_garden.model.construction_service import ModelConstructionService
 from zen_garden.model.model_view import call_hook
 from zen_garden.model.registries.expression import ExpressionRegistry
 from zen_garden.postprocess.postprocess import Postprocess
@@ -372,7 +372,7 @@ def test_objective_requires_scalar_expression(sense):
         lp_model=lp_model,
         objective_constant=0.0,
     )
-    service = ModelConstructionService.__new__(ModelConstructionService)
+    service = ModelBuilder.__new__(ModelBuilder)
     service.optimization_model = optimization_model
     service.model_schema = SimpleNamespace(
         config=SimpleNamespace(
@@ -380,13 +380,13 @@ def test_objective_requires_scalar_expression(sense):
             solver=SimpleNamespace(run_diagnostics=False),
         )
     )
-    service._construct_objective()
+    service._build_objective()
     assert lp_model.objective.sense == sense
     assert optimization_model.objective_constant == 2.0
 
     service.model_schema.config.analysis.objective = "unknown_expression"
     with pytest.raises(KeyError, match="Available expressions"):
-        service._construct_objective()
+        service._build_objective()
 
     dimensional_model = Model()
     dimensional_variable = dimensional_model.add_variables(
@@ -401,7 +401,7 @@ def test_objective_requires_scalar_expression(sense):
     )
     service.model_schema.config.analysis.objective = "indexed_expression"
     with pytest.raises(ValueError, match="explicit sum or selection"):
-        service._construct_objective()
+        service._build_objective()
 
     mismatch_registry = ExpressionRegistry()
     mismatch_registry.add(_DimensionlessExpression, dimensional_variable)
@@ -412,7 +412,7 @@ def test_objective_requires_scalar_expression(sense):
     )
     service.model_schema.config.analysis.objective = "dimensionless_expression"
     with pytest.raises(ValueError, match=r"despite declaring indices=\(\)"):
-        service._construct_objective()
+        service._build_objective()
 
     unit_registry = UnitRegistry()
     postprocess = Postprocess.__new__(Postprocess)
