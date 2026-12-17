@@ -17,7 +17,7 @@ def _record_fingerprints(monkeypatch):
         return
 
     from zen_garden.model.builder import ModelBuilder
-    from zen_garden.workflow.optimization_step import OptimizationStep
+    from zen_garden.optimization_step import OptimizationStep
 
     build_model = ModelBuilder.build
     solve = OptimizationStep.solve

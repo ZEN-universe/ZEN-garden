@@ -9,7 +9,7 @@ from zen_garden.config import Config
 from zen_garden.elements import ELEMENT_TYPE_CLASSES
 from zen_garden.elements.energy_system import EnergySystem
 from zen_garden.model.element import Element
-from zen_garden.workflow_step import workflow_step
+from zen_garden.utils.workflow_step import workflow_step
 
 T = TypeVar("T", bound=Element)
 

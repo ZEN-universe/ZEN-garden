@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from zen_garden.model.component_types.set import SetDeclaration
     from zen_garden.model.element_registry import ElementRegistry
     from zen_garden.model.schema import ModelSchema
-    from zen_garden.types import YearSpecificTs
+    from zen_garden.utils.types import YearSpecificTs
 
 
 class Element:

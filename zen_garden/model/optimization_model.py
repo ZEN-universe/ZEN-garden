@@ -18,7 +18,7 @@ from zen_garden.model.registries.variable import VariableRegistry
 
 if TYPE_CHECKING:
     from zen_garden.model.schema import ModelSchema
-    from zen_garden.service_container import ServiceContainer
+    from zen_garden.utils.service_container import ServiceContainer
 
 
 class OptimizationModel:

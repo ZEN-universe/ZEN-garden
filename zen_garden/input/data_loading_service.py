@@ -8,7 +8,7 @@ from zen_garden.model.component_types.parameter import (
     InputParameter,
 )
 from zen_garden.model.schema import ModelSchema
-from zen_garden.workflow_step import workflow_step
+from zen_garden.utils.workflow_step import workflow_step
 
 
 class DataLoadingService:

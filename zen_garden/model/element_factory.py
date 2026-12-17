@@ -6,12 +6,12 @@ from typing import TYPE_CHECKING
 
 from zen_garden.elements.energy_system import EnergySystem
 from zen_garden.model.element import Element
-from zen_garden.workflow_step import workflow_step
+from zen_garden.utils.workflow_step import workflow_step
 
 if TYPE_CHECKING:
     from zen_garden.input.input_data_checks import InputDataChecks
     from zen_garden.model.schema import ModelSchema
-    from zen_garden.service_container import ServiceContainer
+    from zen_garden.utils.service_container import ServiceContainer
 
 logger = logging.getLogger(__name__)
 

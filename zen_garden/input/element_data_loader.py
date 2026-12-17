@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from zen_garden.input.unit_converter import UnitConverter
     from zen_garden.model.element import Element
     from zen_garden.model.schema import ModelSchema
-    from zen_garden.types import YearSpecificTs
+    from zen_garden.utils.types import YearSpecificTs
 
 logger = logging.getLogger(__name__)
 

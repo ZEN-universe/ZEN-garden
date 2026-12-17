@@ -8,7 +8,7 @@ from collections import defaultdict
 import yaml
 
 from zen_garden.input.scenario_dict import ScenarioDict
-from zen_garden.workflow_step import workflow_step
+from zen_garden.utils.workflow_step import workflow_step
 
 logger = logging.getLogger(__name__)
 

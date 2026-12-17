@@ -26,8 +26,8 @@ from zen_garden.model.builder import ModelBuilder
 from zen_garden.model.optimization_model import OptimizationModel
 from zen_garden.postprocess.postprocess import Postprocess
 from zen_garden.utils import IISConstraintParser, StringUtils
-from zen_garden.workflow.scaling import Scaling
-from zen_garden.workflow_step import workflow_step
+from zen_garden.utils.scaling import Scaling
+from zen_garden.utils.workflow_step import workflow_step
 
 if TYPE_CHECKING:
     from zen_garden.input.scenario_dict import ScenarioDict
@@ -35,7 +35,7 @@ if TYPE_CHECKING:
     from zen_garden.model.element_registry import ElementRegistry
     from zen_garden.model.schema import ModelSchema
     from zen_garden.model.time_steps import TimeStepsDicts
-    from zen_garden.service_container import ServiceContainer
+    from zen_garden.utils.service_container import ServiceContainer
 
 logger = logging.getLogger(__name__)
 

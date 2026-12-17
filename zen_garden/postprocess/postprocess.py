@@ -57,7 +57,7 @@ if TYPE_CHECKING:
     from zen_garden.model.optimization_model import OptimizationModel
     from zen_garden.model.schema import ModelSchema
     from zen_garden.model.time_steps import TimeStepsDicts
-    from zen_garden.workflow.scaling import Scaling
+    from zen_garden.utils.scaling import Scaling
 
 logger = logging.getLogger(__name__)
 

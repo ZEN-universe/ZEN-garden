@@ -24,10 +24,10 @@ from zen_garden.model.element_registry import ElementRegistry
 from zen_garden.model.optimization_model import OptimizationModel
 from zen_garden.model.schema import ModelSchema
 from zen_garden.model.time_steps import TimeStepsDicts
-from zen_garden.service_container import ServiceContainer
-from zen_garden.types import YearSpecificTs
-from zen_garden.workflow.optimization_step import OptimizationStep
-from zen_garden.workflow_step import workflow_step
+from zen_garden.optimization_step import OptimizationStep
+from zen_garden.utils.service_container import ServiceContainer
+from zen_garden.utils.types import YearSpecificTs
+from zen_garden.utils.workflow_step import workflow_step
 
 logger = logging.getLogger(__name__)
 

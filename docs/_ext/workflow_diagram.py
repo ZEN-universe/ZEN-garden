@@ -2,7 +2,7 @@
 
 The diagram is built from the ``@workflow_step`` markers on the functions
 that actually run a ZEN-garden optimization (see
-:mod:`zen_garden.workflow_step`), so it is regenerated from the code at
+:mod:`zen_garden.utils.workflow_step`), so it is regenerated from the code at
 every documentation build and cannot silently drift from it the way a
 hand-drawn image can.
 
@@ -22,7 +22,7 @@ if TYPE_CHECKING:
     from sphinx.application import Sphinx
     from sphinx.util.typing import ExtensionMetadata
 
-    from zen_garden.workflow_step import WorkflowStep
+    from zen_garden.utils.workflow_step import WorkflowStep
 
 # Modules that carry at least one `@workflow_step` marker. Listed explicitly
 # (rather than just `import zen_garden`) so that adding a step in a new
@@ -34,8 +34,8 @@ _STEP_MODULES = [
     "zen_garden.input.scenario_utils",
     "zen_garden.model.element_factory",
     "zen_garden.input.data_loading_service",
-    "zen_garden.workflow.optimization_workflow",
-    "zen_garden.workflow.optimization_step",
+    "zen_garden.optimization_workflow",
+    "zen_garden.optimization_step",
 ]
 
 # A loop's label, and, if the loop is nested inside another loop, its parent.
@@ -146,7 +146,7 @@ def generate_workflow_diagram(app: "Sphinx") -> None:
     for module_name in _STEP_MODULES:
         importlib.import_module(module_name)
 
-    from zen_garden.workflow_step import get_workflow_steps
+    from zen_garden.utils.workflow_step import get_workflow_steps
 
     steps = get_workflow_steps()
     mermaid_source = _build_mermaid_source(steps)

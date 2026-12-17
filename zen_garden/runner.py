@@ -8,11 +8,11 @@ from pathlib import Path
 from zen_garden.config import Config
 from zen_garden.input.scenario_utils import ScenarioUtils
 from zen_garden.model.schema import ModelSchema
+from zen_garden.optimization_workflow import OptimizationWorkflow
 from zen_garden.plugin_system.events import Event, EventPublisher
 from zen_garden.plugin_system.loader import register_plugins
 from zen_garden.utils.string_utils import StringUtils
 from zen_garden.utils.utils import setup_logger
-from zen_garden.workflow.optimization_workflow import OptimizationWorkflow
 
 logger = logging.getLogger(__name__)
 

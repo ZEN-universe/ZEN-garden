@@ -41,7 +41,7 @@ Each of these elements is described in detail below:
   classes into the documentation (see :ref:`documentation.docstrings`). It
   also contains ``workflow_diagram.py``, which generates the run-sequence
   diagram on the :ref:`API reference <api_reference.api_reference>` page from
-  the ``@workflow_step`` markers in :py:mod:`zen_garden.workflow_step`, so
+  the ``@workflow_step`` markers in :py:mod:`zen_garden.utils.workflow_step`, so
   that diagram cannot drift from the code it describes.
 
 * ``dataset_examples`` - a folder containing the input files for the

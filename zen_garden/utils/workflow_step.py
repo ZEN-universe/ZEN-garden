@@ -7,10 +7,9 @@ time to draw the workflow diagram in the API reference. The diagram is
 therefore generated from the code it describes and cannot silently drift
 from it the way a hand-drawn image can.
 
-This module is deliberately a top-level, dependency-free module (rather than
-living under ``zen_garden.utils``) so that decorating early-loaded modules
-such as ``zen_garden.config`` with ``@workflow_step`` cannot introduce an
-import cycle.
+This module deliberately imports nothing from ``zen_garden``, so that
+decorating early-loaded modules such as ``zen_garden.config`` with
+``@workflow_step`` cannot introduce an import cycle.
 
 To add a new top-level stage to the diagram, decorate the function or method
 that performs it with ``@workflow_step`` and add its module to
