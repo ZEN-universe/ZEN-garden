@@ -26,6 +26,7 @@ from zen_garden.model.component.set.technology.set_storage_technologies import (
 from zen_garden.model.component.variable.storage_technology.capacity_energy import (
     CapacityEnergy,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class AnnualizedCapexFromNewInvestmentsEnergy(GenericExpression):
@@ -48,7 +49,7 @@ class AnnualizedCapexFromNewInvestmentsEnergy(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         # y_0 is the first modeled year.
         template = m.template(CapacityEnergy)
         discount_rate = m.param(DiscountRate)

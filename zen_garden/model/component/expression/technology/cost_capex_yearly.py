@@ -14,6 +14,7 @@ from zen_garden.model.component.set.energy_system import (
     SetTechnologies,
     SetYears,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CostCapexYearly(GenericExpression):
@@ -31,7 +32,7 @@ class CostCapexYearly(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         new = m.expr(AnnualizedCapexFromNewInvestments)
         # The existing CAPEX is a parameter: add it to the constant.
         data = xr.Dataset(

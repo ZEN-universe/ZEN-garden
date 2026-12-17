@@ -19,6 +19,7 @@ from zen_garden.model.component.variable.carrier.flow_import import FlowImport
 from zen_garden.model.component.variable.transport_technology.flow_transport import (
     FlowTransport,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class NodalTransportOutflow(GenericExpression):
@@ -43,7 +44,7 @@ class NodalTransportOutflow(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         flow = m.var(FlowTransport)
         if flow.size == 0:
             # No transport technologies: an expression without terms on the

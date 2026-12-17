@@ -10,6 +10,7 @@ from zen_garden.model.component.set.energy_system import (
     SetTechnologies,
     SetYears,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class ExistingCapacityIsBelowLimit(GenericExpression):
@@ -24,5 +25,5 @@ class ExistingCapacityIsBelowLimit(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.param(ExistingCapacities) < m.param(CapacityLimit)

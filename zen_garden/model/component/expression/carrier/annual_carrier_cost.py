@@ -9,6 +9,7 @@ from zen_garden.model.component.parameter.energy_system.weight_representative_ho
     WeightRepresentativeHours,
 )
 from zen_garden.model.component.set.energy_system import SetYears
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class AnnualCarrierCost(GenericExpression):
@@ -27,7 +28,7 @@ class AnnualCarrierCost(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return (
             (m.expr(CostCarrier) + m.expr(CostShedDemand))
             * m.param(WeightRepresentativeHours)

@@ -7,6 +7,7 @@ from zen_garden.model.component.parameter.technology._existing_quantity import (
 )
 from zen_garden.model.component.set.energy_system import SetNodes, SetYears
 from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class ExistingCapacitiesEnergy(DerivedParameter):
@@ -19,6 +20,6 @@ class ExistingCapacitiesEnergy(DerivedParameter):
     unit_category = {"energy_quantity": 1}
 
     @staticmethod
-    def compute(m):
+    def compute(m: ModelViewProtocol):
         """Aggregate active existing storage-energy vintages."""
         return compute_existing_quantity(m, CapacityExistingEnergy, storage_energy=True)

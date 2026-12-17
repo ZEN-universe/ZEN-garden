@@ -6,6 +6,7 @@ from zen_garden.model.component.parameter.energy_system.weight_representative_ho
 )
 from zen_garden.model.component.set.energy_system import SetCarriers, SetNodes, SetYears
 from zen_garden.model.component.variable.carrier.flow_export import FlowExport
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class AnnualExportQuantity(GenericExpression):
@@ -21,7 +22,7 @@ class AnnualExportQuantity(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return (m.var(FlowExport) * m.param(WeightRepresentativeHours)).sum(
             "set_representative_hours"
         )

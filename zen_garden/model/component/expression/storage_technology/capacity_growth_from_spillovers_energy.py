@@ -22,6 +22,7 @@ from zen_garden.model.component.set.technology import SetStorageTechnologies
 from zen_garden.model.component.variable.storage_technology.capacity_addition_energy import (  # noqa: E501
     CapacityAdditionEnergy,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CapacityGrowthFromSpilloversEnergy(GenericExpression):
@@ -41,11 +42,11 @@ class CapacityGrowthFromSpilloversEnergy(GenericExpression):
     )
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         return m.param(KnowledgeSpilloverRate) != float("inf")
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         addition = m.var(CapacityAdditionEnergy)
         # Read every component before the early return for a single year.
         rate = storage_energy_diffusion_rate(m)

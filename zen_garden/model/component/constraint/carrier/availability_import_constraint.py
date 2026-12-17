@@ -9,6 +9,7 @@ from zen_garden.model.component.set.energy_system import (
     SetYears,
 )
 from zen_garden.model.component.variable.carrier.flow_import import FlowImport
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class AvailabilityImportConstraint(GenericConstraint):
@@ -24,5 +25,5 @@ class AvailabilityImportConstraint(GenericConstraint):
     formulation = r"\sym{flow_import} \le \sym{availability_import}"
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.var(FlowImport) <= m.param(AvailabilityImport)

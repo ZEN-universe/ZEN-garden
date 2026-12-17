@@ -19,6 +19,7 @@ from zen_garden.model.component.set.energy_system import (
     SetTechnologies,
     SetYears,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class EnergyInstallationRelevantMask(GenericMask):
@@ -28,7 +29,7 @@ class EnergyInstallationRelevantMask(GenericMask):
     indices = (SetTechnologies, SetLocation, SetYears)
 
     @classmethod
-    def get_mask(cls, m):
+    def get_mask(cls, m: ModelViewProtocol):
         limit = canonical_storage_array(m.param(CapacityLimitEnergy))
         minimum = canonical_storage_array(m.param(CapacityAdditionMinEnergy))
         maximum = canonical_storage_array(m.param(CapacityAdditionMaxEnergy))

@@ -11,6 +11,7 @@ from zen_garden.model.component.expression.storage_technology.annualized_capex_f
 from zen_garden.model.component.mask.storage_technology import EnergyCapexActiveMask
 from zen_garden.model.component.set.energy_system import SetNodes, SetYears
 from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CostCapexYearlyEnergy(GenericExpression):
@@ -28,7 +29,7 @@ class CostCapexYearlyEnergy(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         # Add the existing-capacity CAPEX (a constant) to the constant of the
         # expression on its coordinates.
         expression = m.expr(AnnualizedCapexFromNewInvestmentsEnergy)

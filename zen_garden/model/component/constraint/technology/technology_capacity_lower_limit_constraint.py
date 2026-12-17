@@ -9,6 +9,7 @@ from zen_garden.model.component.set.energy_system import (
     SetYears,
 )
 from zen_garden.model.component.variable.technology.capacity import Capacity
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class TechnologyCapacityLowerLimitConstraint(GenericConstraint):
@@ -23,7 +24,7 @@ class TechnologyCapacityLowerLimitConstraint(GenericConstraint):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         lower_limit = m.param(CapacityLowerLimit)
         # Build rows only where a positive lower limit is given.
         selected = lower_limit > 0.0

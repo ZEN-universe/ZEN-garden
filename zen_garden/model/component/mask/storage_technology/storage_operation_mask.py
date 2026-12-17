@@ -11,6 +11,7 @@ from zen_garden.model.component.set.energy_system import (
     SetTechnologies,
     SetYears,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class StorageOperationMask(GenericMask):
@@ -25,5 +26,5 @@ class StorageOperationMask(GenericMask):
     )
 
     @classmethod
-    def get_mask(cls, m):
+    def get_mask(cls, m: ModelViewProtocol):
         return m.mask(PowerOperationMask) | m.mask(StorageInflowMask)

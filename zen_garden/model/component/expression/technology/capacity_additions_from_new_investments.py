@@ -13,6 +13,7 @@ from zen_garden.model.component.variable.technology.capacity_addition import (
 from zen_garden.model.component.variable.technology.capacity_investment import (
     CapacityInvestment,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CapacityAdditionsFromNewInvestments(GenericExpression):
@@ -28,7 +29,7 @@ class CapacityAdditionsFromNewInvestments(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         addition = m.template(CapacityAddition)
         investment = m.var(CapacityInvestment)
         mapping = get_investment_time_mapping(m)

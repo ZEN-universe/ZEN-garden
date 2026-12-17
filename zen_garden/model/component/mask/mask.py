@@ -15,7 +15,7 @@ from zen_garden.model.component.component import GenericComponent
 
 if TYPE_CHECKING:
     from zen_garden.model.builder import ModelBuilder
-    from zen_garden.model.model_view import ModelView
+    from zen_garden.model.model_view import ModelViewProtocol
 
 
 class GenericMask(HasIndices, GenericComponent):
@@ -45,5 +45,5 @@ class GenericMask(HasIndices, GenericComponent):
 
     @classmethod
     @abstractmethod
-    def get_mask(cls, m: "ModelView") -> xr.DataArray:
+    def get_mask(cls, m: "ModelViewProtocol") -> xr.DataArray:
         """Return the structural mask using canonical model dimensions."""

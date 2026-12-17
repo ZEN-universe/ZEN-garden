@@ -15,6 +15,7 @@ from zen_garden.model.component.set.energy_system.set_years_entire_horizon impor
 from zen_garden.model.component.variable.technology.capacity_addition import (
     CapacityAddition,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CapacityAdditionsFromPreHorizonInvestments(GenericExpression):
@@ -31,7 +32,7 @@ class CapacityAdditionsFromPreHorizonInvestments(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         addition = m.template(CapacityAddition)
         mapping = get_investment_time_mapping(m)
         investment_years = mapping.index.get_level_values("set_time_steps_construction")

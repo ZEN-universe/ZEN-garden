@@ -7,6 +7,7 @@ from zen_garden.model.component.parameter.technology._existing_quantity import (
 )
 from zen_garden.model.component.set.energy_system import SetNodes, SetYears
 from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class ExistingCapexEnergy(DerivedParameter):
@@ -19,7 +20,7 @@ class ExistingCapexEnergy(DerivedParameter):
     unit_category = {"money": 1}
 
     @staticmethod
-    def compute(m):
+    def compute(m: ModelViewProtocol):
         """Aggregate active existing storage-energy CAPEX vintages."""
         return compute_existing_quantity(
             m, CapexCapacityExistingEnergy, storage_energy=True

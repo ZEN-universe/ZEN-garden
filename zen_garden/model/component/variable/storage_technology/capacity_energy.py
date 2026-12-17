@@ -16,6 +16,7 @@ from zen_garden.model.component.parameter.storage_technology.capacity_limit_ener
 from zen_garden.model.component.set.energy_system import SetNodes, SetYears
 from zen_garden.model.component.set.technology import SetStorageTechnologies
 from zen_garden.model.component.variable.variable import GenericVariable
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CapacityEnergy(GenericVariable):
@@ -32,7 +33,7 @@ class CapacityEnergy(GenericVariable):
     lower = 0.0
 
     @classmethod
-    def get_bounds(cls, m):
+    def get_bounds(cls, m: ModelViewProtocol):
         """Return finite upper bounds for technologies with on/off operation."""
         return cls.lower, on_off_capacity_upper_bound(
             m,

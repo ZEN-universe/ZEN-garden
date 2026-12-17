@@ -10,6 +10,7 @@ from zen_garden.model.component.set.energy_system import (
     SetTechnologies,
     SetYears,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class ExistingCapacities(DerivedParameter):
@@ -31,6 +32,6 @@ class ExistingCapacities(DerivedParameter):
     unit_category = {"energy_quantity": 1, "time": -1}
 
     @staticmethod
-    def compute(m):
+    def compute(m: ModelViewProtocol):
         """Return existing capacity available in each modeled year."""
         return compute_existing_quantity(m, CapacityExisting)

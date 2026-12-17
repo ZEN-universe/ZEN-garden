@@ -10,6 +10,7 @@ from zen_garden.model.component.set.energy_system import (
     SetRepresentativeHours,
     SetYears,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class NodalEnergyBalanceConstraint(GenericConstraint):
@@ -25,6 +26,6 @@ class NodalEnergyBalanceConstraint(GenericConstraint):
     formulation = r"\sym{nodal_net_supply} = \sym{demand}"
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         net_supply = m.expr(NodalNetSupply)
         return net_supply == align_to(m.param(Demand), net_supply, fill=None)

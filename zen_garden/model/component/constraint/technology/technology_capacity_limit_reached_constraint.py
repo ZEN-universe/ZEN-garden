@@ -16,6 +16,7 @@ from zen_garden.model.component.set.energy_system import (
 from zen_garden.model.component.variable.technology.capacity_addition import (
     CapacityAddition,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class TechnologyCapacityLimitReachedConstraint(GenericConstraint):
@@ -32,7 +33,7 @@ class TechnologyCapacityLimitReachedConstraint(GenericConstraint):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         additions = m.var(CapacityAddition)
         # Read the limit in both cases so that code and formulation agree.
         limit = m.param(CapacityLimit)

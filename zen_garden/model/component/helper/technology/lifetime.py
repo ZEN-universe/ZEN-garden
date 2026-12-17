@@ -13,10 +13,11 @@ from zen_garden.model.component.parameter.technology.depreciation_time import (
 )
 from zen_garden.model.component.parameter.technology.lifetime import Lifetime
 from zen_garden.model.component.set.energy_system.set_years import SetYears
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 def get_active_vintage_years(
-    m,
+    m: ModelViewProtocol,
     technology: str,
     year: int,
     *,
@@ -37,7 +38,7 @@ def get_active_vintage_years(
 
 
 def _get_first_active_vintage_year(
-    m,
+    m: ModelViewProtocol,
     technology: str,
     year: int,
     *,

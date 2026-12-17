@@ -18,6 +18,7 @@ from zen_garden.model.component.parameter.energy_system.weight_representative_ho
 from zen_garden.model.component.set.energy_system import SetNodes, SetYears
 from zen_garden.model.component.set.technology import SetConversionTechnologies
 from zen_garden.model.component.variable.technology.capacity import Capacity
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class MinimumFullLoadHoursConstraint(GenericConstraint):
@@ -39,7 +40,7 @@ class MinimumFullLoadHoursConstraint(GenericConstraint):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         # The fraction is relative to the hours of the modeled year; the
         # constraint is built only where the fraction is non-zero.
         fraction = m.param(MinFullLoadHoursFraction)

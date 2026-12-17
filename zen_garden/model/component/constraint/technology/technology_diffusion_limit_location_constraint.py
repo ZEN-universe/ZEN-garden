@@ -29,6 +29,7 @@ from zen_garden.model.component.set.energy_system import (
 from zen_garden.model.component.variable.technology.capacity_addition import (
     CapacityAddition,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class TechnologyDiffusionLimitLocationConstraint(GenericConstraint):
@@ -47,13 +48,13 @@ class TechnologyDiffusionLimitLocationConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         return m.param(KnowledgeSpilloverRate) != np.inf and bool(
             (diffusion_rate(m) != np.inf).any().item()
         )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         rate = diffusion_rate(m)
         lhs = (
             m.var(CapacityAddition)

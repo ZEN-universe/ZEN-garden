@@ -13,6 +13,7 @@ from zen_garden.model.component.set.energy_system import (
     SetTechnologies,
     SetYears,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class AnnualizedCapexFromExistingCapacity(GenericExpression):
@@ -31,7 +32,7 @@ class AnnualizedCapexFromExistingCapacity(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         discount_rate = m.param(DiscountRate)
         depreciation_time = m.param(DepreciationTime)
         annuity = (

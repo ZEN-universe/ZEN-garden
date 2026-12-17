@@ -6,6 +6,7 @@ from zen_garden.model.component.set.energy_system import (
 )
 from zen_garden.model.component.set.technology import SetStorageTechnologies
 from zen_garden.model.component.variable.variable import GenericVariable
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class ChargeStorageBinary(GenericVariable):
@@ -29,5 +30,5 @@ class ChargeStorageBinary(GenericVariable):
     mask_default_value = 0.0
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         return m.config.system.storage_charge_discharge_binary

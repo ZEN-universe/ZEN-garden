@@ -18,6 +18,7 @@ from zen_garden.model.component.variable.technology.capacity import Capacity
 from zen_garden.model.component.variable.technology.capacity_addition import (
     CapacityAddition,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class SurvivingCapacityAdditions(GenericExpression):
@@ -35,7 +36,7 @@ class SurvivingCapacityAdditions(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         template = m.template(Capacity)
         active_vintages = pd.MultiIndex.from_tuples(
             [

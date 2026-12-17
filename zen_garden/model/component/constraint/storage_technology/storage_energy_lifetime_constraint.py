@@ -14,6 +14,7 @@ from zen_garden.model.component.set.technology import SetStorageTechnologies
 from zen_garden.model.component.variable.storage_technology.capacity_energy import (
     CapacityEnergy,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class StorageEnergyLifetimeConstraint(GenericConstraint):
@@ -28,6 +29,6 @@ class StorageEnergyLifetimeConstraint(GenericConstraint):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         lhs = combine(m.var(CapacityEnergy), -m.expr(SurvivingCapacityAdditionsEnergy))
         return lhs == align_to(m.param(ExistingCapacitiesEnergy), lhs, fill=None)

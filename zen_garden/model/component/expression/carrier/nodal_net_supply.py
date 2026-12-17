@@ -29,6 +29,7 @@ from zen_garden.model.component.set.energy_system import (
 from zen_garden.model.component.variable.carrier.flow_export import FlowExport
 from zen_garden.model.component.variable.carrier.flow_import import FlowImport
 from zen_garden.model.component.variable.carrier.shed_demand import ShedDemand
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class NodalNetSupply(GenericExpression):
@@ -51,7 +52,7 @@ class NodalNetSupply(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return combine(
             m.expr(NodalConversionProduction),
             -m.expr(NodalConversionConsumption),

@@ -12,6 +12,7 @@ from zen_garden.model.component.set.energy_system.set_technologies import (
     SetTechnologies,
 )
 from zen_garden.model.component.set.energy_system.set_years import SetYears
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class PotentialNewCapacityMask(GenericMask):
@@ -21,7 +22,7 @@ class PotentialNewCapacityMask(GenericMask):
     indices = (SetTechnologies, SetLocation, SetYears)
 
     @classmethod
-    def get_mask(cls, m):
+    def get_mask(cls, m: ModelViewProtocol):
         additions = m.mask(CapacityAdditionEligibleMask)
         capacity = xr.zeros_like(additions, dtype=bool)
         years = list(m.sets[SetYears])

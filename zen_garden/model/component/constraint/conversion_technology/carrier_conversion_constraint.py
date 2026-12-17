@@ -16,6 +16,7 @@ from zen_garden.model.component.set.energy_system import (
     SetYears,
 )
 from zen_garden.model.component.set.technology import SetConversionTechnologies
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CarrierConversionConstraint(GenericConstraint):
@@ -35,7 +36,7 @@ class CarrierConversionConstraint(GenericConstraint):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         dependent_flow = m.expr(ConversionDependentFlow)
         conversion_factor = align_to(m.param(ConversionFactor), dependent_flow)
         reference_flow = m.expr(ConversionReferenceFlow).broadcast_like(

@@ -4,6 +4,7 @@ from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.parameter.technology.capacity_limit import CapacityLimit
 from zen_garden.model.component.set.energy_system import SetNodes, SetYears
 from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class StoragePowerCapacityLimit(GenericExpression):
@@ -16,5 +17,5 @@ class StoragePowerCapacityLimit(GenericExpression):
     formulation = r"\sym[h,n,y]{capacity_limit}"
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.param(CapacityLimit, restrict=True)

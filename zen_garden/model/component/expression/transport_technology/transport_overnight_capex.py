@@ -25,6 +25,7 @@ from zen_garden.model.component.variable.technology.capacity_addition import (
 from zen_garden.model.component.variable.technology.technology_installation import (
     TechnologyInstallation,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class TransportOvernightCapex(GenericExpression):
@@ -42,12 +43,12 @@ class TransportOvernightCapex(GenericExpression):
     )
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         """Return whether transport technologies exist in the model."""
         return bool(m.sets[SetTransportTechnologies])
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         selection = {
             "set_technologies": m.sets[SetTransportTechnologies],
             "set_location": m.sets[SetEdges],

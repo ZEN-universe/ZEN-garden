@@ -22,6 +22,7 @@ from zen_garden.model.component.set.technology import SetStorageTechnologies
 from zen_garden.model.component.variable.storage_technology.capacity_addition_energy import (  # noqa: E501
     CapacityAdditionEnergy,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class StorageEnergyDiffusionLimitTotalConstraint(GenericConstraint):
@@ -40,11 +41,11 @@ class StorageEnergyDiffusionLimitTotalConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         return bool((storage_energy_diffusion_rate(m) != np.inf).any().item())
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         rate = storage_energy_diffusion_rate(m)
         lhs = (
             m.var(CapacityAdditionEnergy)

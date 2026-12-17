@@ -15,7 +15,7 @@ from zen_garden.model.component.building_blocks import (
     is_abstract_component,
 )
 from zen_garden.model.component.component import GenericComponent
-from zen_garden.model.model_view import ModelView, call_hook
+from zen_garden.model.model_view import ModelView, ModelViewProtocol, call_hook
 
 if TYPE_CHECKING:
     from zen_garden.model.builder import ModelBuilder
@@ -92,7 +92,7 @@ class GenericConstraint(
         )
 
     @classmethod
-    def should_construct(cls, m: ModelView) -> bool:
+    def should_construct(cls, m: ModelViewProtocol) -> bool:
         """Return whether the constraint applies to the current model.
 
         ``m`` is a model view; reads through it are not checked against the

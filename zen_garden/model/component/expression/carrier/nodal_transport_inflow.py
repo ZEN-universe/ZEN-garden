@@ -22,6 +22,7 @@ from zen_garden.model.component.variable.carrier.flow_import import FlowImport
 from zen_garden.model.component.variable.transport_technology.flow_transport import (
     FlowTransport,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class NodalTransportInflow(GenericExpression):
@@ -46,7 +47,7 @@ class NodalTransportInflow(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         flow = m.var(FlowTransport)
         # The loss is skipped when there are no transport technologies.
         loss = m.expr(FlowTransportLoss, default=0)

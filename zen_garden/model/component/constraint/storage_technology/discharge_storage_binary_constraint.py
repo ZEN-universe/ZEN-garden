@@ -15,6 +15,7 @@ from zen_garden.model.component.set.technology import SetStorageTechnologies
 from zen_garden.model.component.variable.storage_technology.flow_storage_discharge import (  # noqa: E501
     FlowStorageDischarge,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class DischargeStorageBinaryConstraint(GenericConstraint):
@@ -34,11 +35,11 @@ class DischargeStorageBinaryConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         return m.config.system.storage_charge_discharge_binary
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.var(FlowStorageDischarge) + m.expr(
             ChargingModeCapacityLimit
         ) <= m.expr(StoragePowerCapacityLimit)

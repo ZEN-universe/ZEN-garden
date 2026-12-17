@@ -11,9 +11,10 @@ from zen_garden.model.component.set.energy_system.set_representative_hours_stora
     SetRepresentativeHoursStorage,
 )
 from zen_garden.model.component.set.energy_system.set_years import SetYears
+from zen_garden.model.model_view import ModelViewProtocol
 
 
-def get_previous_storage_time_step_arrays(m):
+def get_previous_storage_time_step_arrays(m: ModelViewProtocol):
     """Return predecessor year/hour arrays and the valid-coupling mask."""
     time_steps = m.time_steps
     previous = time_steps.previous_storage_time_step

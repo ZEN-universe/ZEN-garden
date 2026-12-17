@@ -14,6 +14,7 @@ from zen_garden.model.component.set.technology.set_on_off_technologies import (
     SetOnOffTechnologies,
 )
 from zen_garden.model.component.variable.variable import GenericVariable, VariableType
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class TechOnVar(GenericVariable):
@@ -37,6 +38,6 @@ class TechOnVar(GenericVariable):
     mask_default_value = 0.0
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         sets = m.sets
         return bool(sets[SetOnOffTechnologies])

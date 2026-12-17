@@ -3,6 +3,7 @@ from zen_garden.model.component.expression.energy_system.discounted_annual_syste
 )
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.set.energy_system import SetYears
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class NetPresentCost(GenericExpression):
@@ -15,5 +16,5 @@ class NetPresentCost(GenericExpression):
     formulation = r"\sym{discounted_annual_system_cost}"
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.expr(DiscountedAnnualSystemCost)

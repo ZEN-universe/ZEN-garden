@@ -9,6 +9,7 @@ from zen_garden.model.component.parameter.storage_technology.existing_capacities
 )
 from zen_garden.model.component.set.energy_system import SetNodes, SetYears
 from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class ExistingCapacityIsBelowLimitEnergy(GenericExpression):
@@ -24,5 +25,5 @@ class ExistingCapacityIsBelowLimitEnergy(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.param(ExistingCapacitiesEnergy) < m.param(CapacityLimitEnergy)

@@ -13,6 +13,7 @@ from zen_garden.model.component.set.technology import SetConversionTechnologies
 from zen_garden.model.component.set.technology.set_retrofitting_technologies import (
     SetRetrofittingTechnologies,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class RetrofitBaseActivity(GenericExpression):
@@ -34,7 +35,7 @@ class RetrofitBaseActivity(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.expr(ConversionReferenceFlow).sel(
             {"set_conversion_technologies": m.sets[SetRetrofittingTechnologies]}
         )

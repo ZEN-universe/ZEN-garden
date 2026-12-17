@@ -1,4 +1,5 @@
 from zen_garden.model.component.parameter.parameter import DerivedParameter
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class IntervalBetweenYears(DerivedParameter):
@@ -11,6 +12,6 @@ class IntervalBetweenYears(DerivedParameter):
     unit_category = {"time": 1}
 
     @staticmethod
-    def compute(m):
+    def compute(m: ModelViewProtocol):
         """Return the configured interval between modeled years."""
         return m.config.system.interval_between_years

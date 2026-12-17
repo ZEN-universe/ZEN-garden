@@ -16,6 +16,7 @@ from zen_garden.model.component.variable.storage_technology.capacity_addition_en
 from zen_garden.model.component.variable.storage_technology.capacity_investment_energy import (  # noqa: E501
     CapacityInvestmentEnergy,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CapacityAdditionsFromNewInvestmentsEnergy(GenericExpression):
@@ -33,7 +34,7 @@ class CapacityAdditionsFromNewInvestmentsEnergy(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         template = m.template(CapacityAdditionEnergy)
         investment = m.var(CapacityInvestmentEnergy)
         mapping = get_investment_time_mapping(m).rename_axis(

@@ -10,6 +10,7 @@ from zen_garden.model.component.set.energy_system import (
 from zen_garden.model.component.set.technology.set_on_off_technologies import (
     SetOnOffTechnologies,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class OnOffTechnologyMask(GenericMask):
@@ -24,7 +25,7 @@ class OnOffTechnologyMask(GenericMask):
     )
 
     @classmethod
-    def get_mask(cls, m):
+    def get_mask(cls, m: ModelViewProtocol):
         sets = m.sets
         resolved = sets.resolve_indices(
             [

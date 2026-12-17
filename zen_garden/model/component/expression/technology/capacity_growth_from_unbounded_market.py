@@ -15,9 +15,10 @@ from zen_garden.model.component.set.energy_system.set_technologies import (
 from zen_garden.model.component.set.technology.relation_technology_reference_carrier import (  # noqa: E501
     RelationTechnologyReferenceCarrier,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
-def _class_technologies(m, technology):
+def _class_technologies(m: ModelViewProtocol, technology):
     """Return the technologies of the same element type as ``technology``.
 
     The element type is looked up in the element registry (not a model
@@ -44,7 +45,7 @@ class CapacityGrowthFromUnboundedMarket(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         capacity_previous = m.expr(CapacityPrevious)
         market_share = m.param(MarketShareUnbounded)
         reference_carriers = {

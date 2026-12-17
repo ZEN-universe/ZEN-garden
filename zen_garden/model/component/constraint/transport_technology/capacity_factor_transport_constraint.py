@@ -14,6 +14,7 @@ from zen_garden.model.component.variable.technology.capacity import Capacity
 from zen_garden.model.component.variable.transport_technology.flow_transport import (
     FlowTransport,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CapacityFactorTransportConstraint(GenericConstraint):
@@ -32,6 +33,6 @@ class CapacityFactorTransportConstraint(GenericConstraint):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         available = m.param(MaxLoad, restrict=True) * m.var(Capacity, restrict=True)
         return available - m.var(FlowTransport) >= 0

@@ -18,9 +18,10 @@ from zen_garden.model.component.set.energy_system.set_technologies import (
     SetTechnologies,
 )
 from zen_garden.model.component.set.energy_system.set_years import SetYears
+from zen_garden.model.model_view import ModelViewProtocol
 
 
-def get_investment_time_mapping(m) -> pd.Series:
+def get_investment_time_mapping(m: ModelViewProtocol) -> pd.Series:
     """Return commissioning years mapped to their required investment years.
 
     Reads ``construction_time`` and ``interval_between_years``: capacity

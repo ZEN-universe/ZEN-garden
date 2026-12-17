@@ -16,6 +16,7 @@ from zen_garden.model.component.set.technology.set_on_off_technologies import (
 from zen_garden.model.component.variable.technology.capacity_on_off_helper_var import (
     CapacityOnOffHelperVar,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class TechnologyOnOffOperationLowerBoundConstraint(GenericConstraint):
@@ -34,12 +35,12 @@ class TechnologyOnOffOperationLowerBoundConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         sets = m.sets
         return bool(sets[SetOnOffTechnologies])
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         helper = m.var(CapacityOnOffHelperVar)
         activity = m.expr(TechnologyActivity).reindex_like(helper.mask)
         lhs = m.param(MinLoad) * helper - activity

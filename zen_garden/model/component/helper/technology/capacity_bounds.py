@@ -17,9 +17,10 @@ from zen_garden.model.component.set.technology.set_existing_capacity_ids import 
 from zen_garden.model.component.set.technology.set_on_off_technologies import (
     SetOnOffTechnologies,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
-def on_off_capacity_upper_bound(m, *, existing, addition_max, limit):
+def on_off_capacity_upper_bound(m: ModelViewProtocol, *, existing, addition_max, limit):
     """Return the upper bound of a capacity variable for on/off technologies.
 
     The on/off formulation multiplies capacity by a binary variable and needs

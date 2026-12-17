@@ -13,6 +13,7 @@ from zen_garden.model.component.variable.storage_technology.capacity_addition_en
 from zen_garden.model.component.variable.storage_technology.technology_installation_energy import (  # noqa: E501
     TechnologyInstallationEnergy,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class StorageEnergyMinCapacityAdditionConstraint(GenericConstraint):
@@ -28,12 +29,12 @@ class StorageEnergyMinCapacityAdditionConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         minimum = m.param(CapacityAdditionMinEnergy)
         return bool(((minimum != 0) & minimum.notnull()).any().item())
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         minimum = m.param(CapacityAdditionMinEnergy)
         mask = (minimum != 0) & minimum.notnull()
         lhs = mask * (

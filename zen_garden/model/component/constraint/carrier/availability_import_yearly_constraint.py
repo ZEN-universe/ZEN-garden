@@ -8,6 +8,7 @@ from zen_garden.model.component.parameter.carrier.availability_import_yearly imp
     AvailabilityImportYearly,
 )
 from zen_garden.model.component.set.energy_system import SetCarriers, SetNodes, SetYears
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class AvailabilityImportYearlyConstraint(GenericConstraint):
@@ -21,7 +22,7 @@ class AvailabilityImportYearlyConstraint(GenericConstraint):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         available = m.param(AvailabilityImportYearly)
         mask = available != np.inf
         return m.expr(AnnualImportQuantity).where(mask) <= available.where(mask)

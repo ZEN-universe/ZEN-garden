@@ -3,6 +3,7 @@ from zen_garden.model.component.expression.energy_system.annual_carbon_cost impo
 )
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.set.energy_system import SetYears
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CostCarbonEmissionsTotal(GenericExpression):
@@ -15,5 +16,5 @@ class CostCarbonEmissionsTotal(GenericExpression):
     formulation = r"\sym{annual_carbon_cost}"
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.expr(AnnualCarbonCost)

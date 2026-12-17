@@ -22,6 +22,7 @@ from zen_garden.model.component.variable.energy_system.carbon_emissions_annual_o
 from zen_garden.model.component.variable.energy_system.carbon_emissions_budget_overshoot import (  # noqa: E501
     CarbonEmissionsBudgetOvershoot,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class AnnualCarbonCost(GenericExpression):
@@ -42,7 +43,7 @@ class AnnualCarbonCost(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         # Read both overshoot variables in every case; each penalty term is
         # added only if its price is finite.
         budget_overshoot = m.var(CarbonEmissionsBudgetOvershoot)

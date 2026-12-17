@@ -3,6 +3,7 @@ from zen_garden.model.component.expression.carrier.annual_import_export_emission
 )
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.set.energy_system import SetYears
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CarbonEmissionsCarrierTotal(GenericExpression):
@@ -15,5 +16,5 @@ class CarbonEmissionsCarrierTotal(GenericExpression):
     formulation = r"\sym{annual_import_export_emissions}"
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.expr(AnnualImportExportEmissions)

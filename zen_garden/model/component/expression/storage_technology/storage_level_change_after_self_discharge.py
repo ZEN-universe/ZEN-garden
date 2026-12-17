@@ -19,6 +19,7 @@ from zen_garden.model.component.set.technology import SetStorageTechnologies
 from zen_garden.model.component.variable.storage_technology.storage_level import (
     StorageLevel,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class StorageLevelChangeAfterSelfDischarge(GenericExpression):
@@ -42,7 +43,7 @@ class StorageLevelChangeAfterSelfDischarge(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         previous_year, previous_hour, coupling_mask = (
             get_previous_storage_time_step_arrays(m)
         )

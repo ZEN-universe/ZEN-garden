@@ -16,6 +16,7 @@ from zen_garden.model.component.set.energy_system.set_technologies import (
     SetTechnologies,
 )
 from zen_garden.model.component.set.energy_system.set_years import SetYears
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CapacityAdditionEligibleMask(GenericMask):
@@ -25,7 +26,7 @@ class CapacityAdditionEligibleMask(GenericMask):
     indices = (SetTechnologies, SetLocation, SetYears)
 
     @classmethod
-    def get_mask(cls, m):
+    def get_mask(cls, m: ModelViewProtocol):
         existing = m.param(ExistingCapacities).fillna(0)
         capacity_limit = m.param(CapacityLimit)
         eligible = capacity_limit.notnull() & (capacity_limit > existing)

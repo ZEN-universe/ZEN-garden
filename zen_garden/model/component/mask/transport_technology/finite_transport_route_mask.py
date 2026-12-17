@@ -10,6 +10,7 @@ from zen_garden.model.component.set.energy_system.set_edges import SetEdges
 from zen_garden.model.component.set.technology.set_transport_technologies import (
     SetTransportTechnologies,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class FiniteTransportRouteMask(GenericMask):
@@ -19,7 +20,7 @@ class FiniteTransportRouteMask(GenericMask):
     indices = (SetTechnologies, SetLocation)
 
     @classmethod
-    def get_mask(cls, m):
+    def get_mask(cls, m: ModelViewProtocol):
         technologies = list(m.sets[SetTransportTechnologies])
         edges = list(m.sets[SetEdges])
         mask = xr.DataArray(

@@ -1,4 +1,5 @@
 from zen_garden.model.component.parameter.parameter import DerivedParameter
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class ModeledYearHours(DerivedParameter):
@@ -11,6 +12,6 @@ class ModeledYearHours(DerivedParameter):
     unit_category = {"time": 1}
 
     @staticmethod
-    def compute(m):
+    def compute(m: ModelViewProtocol):
         """Return the configured number of hours of a modeled year."""
         return m.config.system.unaggregated_time_steps_per_year

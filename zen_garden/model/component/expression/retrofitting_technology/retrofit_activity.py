@@ -21,6 +21,7 @@ from zen_garden.model.component.set.technology.set_conversion_technologies impor
 from zen_garden.model.component.set.technology.set_retrofitting_technologies import (
     SetRetrofittingTechnologies,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class RetrofitActivity(GenericExpression):
@@ -43,7 +44,7 @@ class RetrofitActivity(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         base_technologies = {}
         for technology in m.sets[SetRetrofittingTechnologies]:
             related = m.sets.project_relation(

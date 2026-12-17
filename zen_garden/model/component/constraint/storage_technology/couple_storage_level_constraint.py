@@ -12,6 +12,7 @@ from zen_garden.model.component.set.energy_system import (
     SetYears,
 )
 from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CoupleStorageLevelConstraint(GenericConstraint):
@@ -31,7 +32,7 @@ class CoupleStorageLevelConstraint(GenericConstraint):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.expr(StorageLevelChangeAfterSelfDischarge) == m.expr(
             StorageNetEnergyInflow
         )

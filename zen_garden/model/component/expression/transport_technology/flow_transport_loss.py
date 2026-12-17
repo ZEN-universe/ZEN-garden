@@ -15,6 +15,7 @@ from zen_garden.model.component.set.technology import SetTransportTechnologies
 from zen_garden.model.component.variable.transport_technology.flow_transport import (
     FlowTransport,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class FlowTransportLoss(GenericExpression):
@@ -34,5 +35,5 @@ class FlowTransportLoss(GenericExpression):
     formulation = r"\sym{transport_loss_factor} \, \sym{flow_transport}"
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.param(TransportLossFactor) * m.var(FlowTransport)

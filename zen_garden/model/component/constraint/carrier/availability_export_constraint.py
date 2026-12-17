@@ -9,6 +9,7 @@ from zen_garden.model.component.set.energy_system import (
     SetYears,
 )
 from zen_garden.model.component.variable.carrier.flow_export import FlowExport
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class AvailabilityExportConstraint(GenericConstraint):
@@ -24,5 +25,5 @@ class AvailabilityExportConstraint(GenericConstraint):
     formulation = r"\sym{flow_export} \le \sym{availability_export}"
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.var(FlowExport) <= m.param(AvailabilityExport)

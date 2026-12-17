@@ -29,6 +29,7 @@ from zen_garden.model.component.set.technology.set_transport_technologies import
 from zen_garden.model.component.variable.transport_technology.flow_transport import (
     FlowTransport,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CarbonEmissionsTechnology(GenericExpression):
@@ -56,7 +57,7 @@ class CarbonEmissionsTechnology(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         intensity = m.param(CarbonIntensityTechnology)
         # Read every flow, also of technology types without members, so that
         # the reads do not depend on the sets.

@@ -20,6 +20,7 @@ from zen_garden.model.component.set.technology.set_on_off_technologies import (
 from zen_garden.model.component.variable.transport_technology.flow_transport import (
     FlowTransport,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class TechnologyActivity(GenericExpression):
@@ -43,12 +44,12 @@ class TechnologyActivity(GenericExpression):
     )
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         sets = m.sets
         return bool(sets[SetOnOffTechnologies])
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         conversion = m.expr(ConversionReferenceFlow).rename(
             {
                 "set_conversion_technologies": "set_technologies",

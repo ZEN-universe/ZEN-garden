@@ -14,6 +14,7 @@ from zen_garden.model.component.set.energy_system import (
     SetYears,
 )
 from zen_garden.model.component.set.technology import SetConversionTechnologies
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class RetrofitFlowCouplingConstraint(GenericConstraint):
@@ -33,7 +34,7 @@ class RetrofitFlowCouplingConstraint(GenericConstraint):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         coupling = m.param(RetrofitFlowCouplingFactor).rename(
             {"set_retrofitting_technologies": "set_conversion_technologies"}
         )

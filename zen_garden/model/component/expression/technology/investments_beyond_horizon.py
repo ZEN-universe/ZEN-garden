@@ -11,6 +11,7 @@ from zen_garden.model.component.set.energy_system.set_years import SetYears
 from zen_garden.model.component.variable.technology.capacity_investment import (
     CapacityInvestment,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class InvestmentsBeyondHorizon(GenericExpression):
@@ -31,7 +32,7 @@ class InvestmentsBeyondHorizon(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         investment = m.var(CapacityInvestment)
         mapping = get_investment_time_mapping(m)
         current = mapping[

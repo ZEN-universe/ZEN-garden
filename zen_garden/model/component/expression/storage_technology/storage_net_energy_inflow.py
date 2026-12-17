@@ -35,6 +35,7 @@ from zen_garden.model.component.variable.storage_technology.flow_storage_dischar
 from zen_garden.model.component.variable.storage_technology.flow_storage_spillage import (  # noqa: E501
     FlowStorageSpillage,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class StorageNetEnergyInflow(GenericExpression):
@@ -63,7 +64,7 @@ class StorageNetEnergyInflow(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         self_discharge = m.param(SelfDischarge)
         duration = m.param(DurationRepresentativeHoursStorage)
         with_discharge = (1 - (1 - self_discharge) ** duration) / self_discharge

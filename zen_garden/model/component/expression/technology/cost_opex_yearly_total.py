@@ -3,6 +3,7 @@ from zen_garden.model.component.expression.technology.cost_opex_yearly import (
     CostOpexYearly,
 )
 from zen_garden.model.component.set.energy_system import SetYears
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CostOpexYearlyTotal(GenericExpression):
@@ -17,5 +18,5 @@ class CostOpexYearlyTotal(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.expr(CostOpexYearly).sum(["set_technologies", "set_location"])

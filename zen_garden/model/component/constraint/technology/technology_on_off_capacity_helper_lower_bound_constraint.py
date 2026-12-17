@@ -17,6 +17,7 @@ from zen_garden.model.component.variable.technology.capacity_on_off_helper_var i
     CapacityOnOffHelperVar,
 )
 from zen_garden.model.component.variable.technology.tech_on_var import TechOnVar
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class TechnologyOnOffCapacityHelperLowerBoundConstraint(GenericConstraint):
@@ -35,12 +36,12 @@ class TechnologyOnOffCapacityHelperLowerBoundConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         sets = m.sets
         return bool(sets[SetOnOffTechnologies])
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         helper = m.var(CapacityOnOffHelperVar)
         limit = m.expr(OnOffCapacityLimit)
         lhs = m.var(Capacity) + limit * m.var(TechOnVar) - helper

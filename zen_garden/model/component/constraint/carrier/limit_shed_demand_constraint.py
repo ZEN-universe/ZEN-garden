@@ -12,6 +12,7 @@ from zen_garden.model.component.set.energy_system import (
     SetYears,
 )
 from zen_garden.model.component.variable.carrier.shed_demand import ShedDemand
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class LimitShedDemandConstraint(GenericConstraint):
@@ -30,6 +31,6 @@ class LimitShedDemandConstraint(GenericConstraint):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         allowed = m.param(PriceShedDemand) != np.inf
         return m.var(ShedDemand) <= m.param(Demand).where(allowed, 0.0)

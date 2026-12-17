@@ -15,6 +15,7 @@ from zen_garden.model.component.set.energy_system.set_years import SetYears
 from zen_garden.model.component.set.technology.set_storage_technologies import (
     SetStorageTechnologies,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class StorageInflowMask(GenericMask):
@@ -29,7 +30,7 @@ class StorageInflowMask(GenericMask):
     )
 
     @classmethod
-    def get_mask(cls, m):
+    def get_mask(cls, m: ModelViewProtocol):
         technologies = list(m.sets[SetStorageTechnologies])
         if not technologies:
             return xr.DataArray(

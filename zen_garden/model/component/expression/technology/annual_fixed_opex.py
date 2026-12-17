@@ -19,6 +19,7 @@ from zen_garden.model.component.variable.storage_technology.capacity_energy impo
     CapacityEnergy,
 )
 from zen_garden.model.component.variable.technology.capacity import Capacity
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class AnnualFixedOpex(GenericExpression):
@@ -36,7 +37,7 @@ class AnnualFixedOpex(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         power_cost = m.param(OpexSpecificFixed) * m.var(Capacity)
         # Read in every case, so that the reads do not depend on the sets; the
         # storage variable and parameter exist (empty) without storage.

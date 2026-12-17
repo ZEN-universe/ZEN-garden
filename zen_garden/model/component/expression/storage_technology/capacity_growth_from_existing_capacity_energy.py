@@ -21,6 +21,7 @@ from zen_garden.model.component.set.technology import SetStorageTechnologies
 from zen_garden.model.component.variable.storage_technology.capacity_addition_energy import (  # noqa: E501
     CapacityAdditionEnergy,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CapacityGrowthFromExistingCapacityEnergy(GenericExpression):
@@ -41,7 +42,7 @@ class CapacityGrowthFromExistingCapacityEnergy(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         # y_0 is the first modeled year.
         years = m.template(CapacityAdditionEnergy).coords["set_years"]
         years_from_start = m.param(IntervalBetweenYears) * (years - m.sets[SetYears][0])

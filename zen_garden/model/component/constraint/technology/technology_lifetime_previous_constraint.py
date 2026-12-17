@@ -10,6 +10,7 @@ from zen_garden.model.component.set.energy_system import (
     SetTechnologies,
     SetYears,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class TechnologyLifetimePreviousConstraint(GenericConstraint):
@@ -21,5 +22,5 @@ class TechnologyLifetimePreviousConstraint(GenericConstraint):
     formulation = r"\sym{capacity_previous} \ge 0"
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.expr(CapacityPrevious) >= 0

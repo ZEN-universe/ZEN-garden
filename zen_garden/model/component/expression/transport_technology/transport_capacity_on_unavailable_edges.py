@@ -16,6 +16,7 @@ from zen_garden.model.component.set.technology.set_transport_technologies import
 from zen_garden.model.component.variable.technology.capacity_addition import (
     CapacityAddition,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class TransportCapacityOnUnavailableEdges(GenericExpression):
@@ -32,12 +33,12 @@ class TransportCapacityOnUnavailableEdges(GenericExpression):
     )
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         """Return whether transport technologies exist in the model."""
         return bool(m.sets[SetTransportTechnologies])
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         addition = m.var(CapacityAddition).sel(
             set_technologies=m.sets[SetTransportTechnologies],
             set_location=m.sets[SetEdges],

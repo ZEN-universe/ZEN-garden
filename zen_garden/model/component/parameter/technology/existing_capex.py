@@ -10,6 +10,7 @@ from zen_garden.model.component.set.energy_system import (
     SetTechnologies,
     SetYears,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class ExistingCapex(DerivedParameter):
@@ -28,6 +29,6 @@ class ExistingCapex(DerivedParameter):
     unit_category = {"money": 1}
 
     @staticmethod
-    def compute(m):
+    def compute(m: ModelViewProtocol):
         """Return outstanding CAPEX available in each modeled year."""
         return compute_existing_quantity(m, CapexCapacityExisting)

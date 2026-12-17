@@ -12,6 +12,7 @@ from zen_garden.model.component.set.technology import SetStorageTechnologies
 from zen_garden.model.component.variable.storage_technology.flow_storage_spillage import (  # noqa: E501
     FlowStorageSpillage,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class FlowStorageSpillageConstraint(GenericConstraint):
@@ -28,6 +29,6 @@ class FlowStorageSpillageConstraint(GenericConstraint):
     formulation = r"\sym{flow_storage_spillage} \le \sym{flow_storage_inflow}"
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         # The lower bound 0 is the bound of the variable.
         return m.var(FlowStorageSpillage) - m.param(FlowStorageInflow) <= 0

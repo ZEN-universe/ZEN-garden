@@ -18,6 +18,7 @@ from zen_garden.model.component.set.energy_system.set_nodes import SetNodes
 from zen_garden.model.component.set.technology.set_storage_technologies import (
     SetStorageTechnologies,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class StorageStateMask(GenericMask):
@@ -32,7 +33,7 @@ class StorageStateMask(GenericMask):
     )
 
     @classmethod
-    def get_mask(cls, m):
+    def get_mask(cls, m: ModelViewProtocol):
         power_available = m.mask(CapacityAvailableMask)
         energy_available = m.mask(EnergyCapacityAvailableMask)
         inflow = m.mask(StorageInflowMask)

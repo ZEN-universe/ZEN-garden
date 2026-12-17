@@ -20,7 +20,7 @@ from zen_garden.model.component.building_blocks import (
     HasUnit,
 )
 from zen_garden.model.component.component import GenericComponent
-from zen_garden.model.model_view import ModelView, call_hook
+from zen_garden.model.model_view import ModelView, ModelViewProtocol, call_hook
 
 if TYPE_CHECKING:
     from zen_garden.model.builder import ModelBuilder
@@ -100,7 +100,7 @@ class GenericExpression(
         )
 
     @classmethod
-    def should_construct(cls, m: ModelView) -> bool:
+    def should_construct(cls, m: ModelViewProtocol) -> bool:
         """Return whether this expression is needed by the current configuration.
 
         ``m`` is a model view; reads through it are not checked against the

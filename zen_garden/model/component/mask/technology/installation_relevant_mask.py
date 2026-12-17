@@ -24,6 +24,7 @@ from zen_garden.model.component.set.energy_system.set_edges import SetEdges
 from zen_garden.model.component.set.technology.set_transport_technologies import (
     SetTransportTechnologies,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class InstallationRelevantMask(GenericMask):
@@ -33,7 +34,7 @@ class InstallationRelevantMask(GenericMask):
     indices = (SetTechnologies, SetLocation, SetYears)
 
     @classmethod
-    def get_mask(cls, m):
+    def get_mask(cls, m: ModelViewProtocol):
         mask = xr.zeros_like(m.param(CapacityLimit), dtype=bool)
         minimum = m.param(CapacityAdditionMin)
         maximum = m.param(CapacityAdditionMax)

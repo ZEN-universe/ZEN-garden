@@ -12,6 +12,7 @@ from zen_garden.model.component.set.energy_system import (
 from zen_garden.model.component.set.energy_system.set_representative_hours import (
     SetRepresentativeHours,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class PowerOperationMask(GenericMask):
@@ -26,7 +27,7 @@ class PowerOperationMask(GenericMask):
     )
 
     @classmethod
-    def get_mask(cls, m):
+    def get_mask(cls, m: ModelViewProtocol):
         capacity = m.mask(CapacityAvailableMask)
         representative_hours = list(m.sets[SetRepresentativeHours])
         return capacity.expand_dims(

@@ -12,6 +12,7 @@ from zen_garden.model.component.variable.storage_technology.capacity_energy impo
 from zen_garden.model.component.variable.storage_technology.storage_level import (
     StorageLevel,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class StorageLevelMaxConstraint(GenericConstraint):
@@ -28,5 +29,5 @@ class StorageLevelMaxConstraint(GenericConstraint):
     formulation = r"\sym{storage_level} \le \sym{capacity_energy}"
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.var(StorageLevel) <= m.var(CapacityEnergy)

@@ -23,6 +23,7 @@ from zen_garden.model.component.set.energy_system.set_years import SetYears
 from zen_garden.model.component.variable.technology.capacity_addition import (
     CapacityAddition,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CapacityGrowthFromSpillovers(GenericExpression):
@@ -44,11 +45,11 @@ class CapacityGrowthFromSpillovers(GenericExpression):
     )
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         return m.param(KnowledgeSpilloverRate) != float("inf")
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         # Read every component up front, so that the reads are the same when
         # there is only one modeled year.
         capacity_addition = m.var(CapacityAddition)

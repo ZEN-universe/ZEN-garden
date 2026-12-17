@@ -16,6 +16,7 @@ from zen_garden.model.component.variable.technology.capacity_addition import (
 from zen_garden.model.component.variable.technology.technology_installation import (
     TechnologyInstallation,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class TechnologyMaxCapacityAdditionConstraint(GenericConstraint):
@@ -31,13 +32,13 @@ class TechnologyMaxCapacityAdditionConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         maximum = m.param(CapacityAdditionMax)
         mask = (maximum != np.inf) & (maximum != 0) & maximum.notnull()
         return bool(mask.any().item())
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         maximum = m.param(CapacityAdditionMax)
         # Rows with a zero, missing or infinite maximum are multiplied by zero.
         selected = (maximum != np.inf) & (maximum != 0) & maximum.notnull()

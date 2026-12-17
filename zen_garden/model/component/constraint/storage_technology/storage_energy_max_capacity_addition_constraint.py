@@ -15,6 +15,7 @@ from zen_garden.model.component.variable.storage_technology.capacity_addition_en
 from zen_garden.model.component.variable.storage_technology.technology_installation_energy import (  # noqa: E501
     TechnologyInstallationEnergy,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class StorageEnergyMaxCapacityAdditionConstraint(GenericConstraint):
@@ -30,13 +31,13 @@ class StorageEnergyMaxCapacityAdditionConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         maximum = m.param(CapacityAdditionMaxEnergy)
         mask = (maximum != np.inf) & (maximum != 0) & maximum.notnull()
         return bool(mask.any().item())
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         maximum = m.param(CapacityAdditionMaxEnergy)
         mask = (maximum != np.inf) & (maximum != 0) & maximum.notnull()
         lhs = mask * (

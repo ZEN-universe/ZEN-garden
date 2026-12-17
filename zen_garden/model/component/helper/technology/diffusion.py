@@ -23,9 +23,10 @@ from zen_garden.model.component.variable.storage_technology.capacity_addition_en
 from zen_garden.model.component.variable.technology.capacity_addition import (
     CapacityAddition,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
-def diffusion_rate(m):
+def diffusion_rate(m: ModelViewProtocol):
     """Return maximum capacity growth over one investment interval.
 
     Reads ``max_diffusion_rate`` and ``interval_between_years``:
@@ -35,7 +36,7 @@ def diffusion_rate(m):
     return rate.broadcast_like(m.template(CapacityAddition))
 
 
-def storage_energy_diffusion_rate(m):
+def storage_energy_diffusion_rate(m: ModelViewProtocol):
     """Return storage energy-capacity growth over one investment interval.
 
     Reads ``max_diffusion_rate`` and ``interval_between_years``, like
@@ -56,12 +57,12 @@ def storage_energy_diffusion_rate(m):
     return rate.broadcast_like(m.template(CapacityAdditionEnergy))
 
 
-def technology_type_mask(m):
+def technology_type_mask(m: ModelViewProtocol):
     """Return one for conversion/storage technologies and zero for transport."""
     location_mask = m.relation(RelationTechnologyLocation)
     return location_mask.sel(set_location=m.sets[SetNodes].members).any("set_location")
 
 
-def technology_location_mask(m):
+def technology_location_mask(m: ModelViewProtocol):
     """Select valid node technologies and valid edge transport technologies."""
     return m.relation(RelationTechnologyLocation)

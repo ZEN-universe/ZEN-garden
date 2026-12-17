@@ -9,6 +9,7 @@ from zen_garden.model.component.variable.technology.capacity import Capacity
 from zen_garden.model.component.variable.technology.capacity_addition import (
     CapacityAddition,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CapacityPrevious(GenericExpression):
@@ -23,5 +24,5 @@ class CapacityPrevious(GenericExpression):
     formulation = r"\sym{capacity} - \sym{capacity_addition}"
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.var(Capacity) - m.var(CapacityAddition)

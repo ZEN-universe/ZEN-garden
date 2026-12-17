@@ -18,6 +18,7 @@ from zen_garden.model.component.variable.conversion_technology.flow_conversion_i
 from zen_garden.model.component.variable.conversion_technology.flow_conversion_output import (  # noqa: E501
     FlowConversionOutput,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class ConversionDependentFlow(GenericExpression):
@@ -41,7 +42,7 @@ class ConversionDependentFlow(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         input_flow = m.var(FlowConversionInput)
         output_flow = m.var(FlowConversionOutput)
         dependent_mask = m.relation(RelationConversionTechnologyDependentCarrier)

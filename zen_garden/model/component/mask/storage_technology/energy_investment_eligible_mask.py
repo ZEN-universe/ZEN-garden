@@ -10,6 +10,7 @@ from zen_garden.model.component.set.energy_system.set_years import SetYears
 from zen_garden.model.component.set.technology.set_storage_technologies import (
     SetStorageTechnologies,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class EnergyInvestmentEligibleMask(GenericMask):
@@ -19,7 +20,7 @@ class EnergyInvestmentEligibleMask(GenericMask):
     indices = (SetTechnologies, SetLocation, SetYears)
 
     @classmethod
-    def get_mask(cls, m):
+    def get_mask(cls, m: ModelViewProtocol):
         additions = m.mask(EnergyCapacityAdditionEligibleMask)
         investments = xr.zeros_like(additions, dtype=bool)
         years = list(m.sets[SetYears])

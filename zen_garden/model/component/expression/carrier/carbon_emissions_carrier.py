@@ -13,6 +13,7 @@ from zen_garden.model.component.set.energy_system import (
 )
 from zen_garden.model.component.variable.carrier.flow_export import FlowExport
 from zen_garden.model.component.variable.carrier.flow_import import FlowImport
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CarbonEmissionsCarrier(GenericExpression):
@@ -28,7 +29,7 @@ class CarbonEmissionsCarrier(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         imported = m.var(FlowImport) * m.param(CarbonIntensityCarrierImport)
         exported = m.var(FlowExport) * m.param(CarbonIntensityCarrierExport)
         return imported - exported

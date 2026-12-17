@@ -15,6 +15,7 @@ from zen_garden.model.component.set.technology.relation_technology_reference_car
 from zen_garden.model.component.set.technology.set_storage_technologies import (
     SetStorageTechnologies,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CapacityGrowthFromUnboundedMarketEnergy(GenericExpression):
@@ -32,7 +33,7 @@ class CapacityGrowthFromUnboundedMarketEnergy(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         previous = m.expr(CapacityPreviousEnergy)
         market_share = m.param(MarketShareUnbounded)
         technologies = m.sets[SetStorageTechnologies]

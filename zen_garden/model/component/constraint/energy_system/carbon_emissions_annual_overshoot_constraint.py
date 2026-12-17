@@ -11,6 +11,7 @@ from zen_garden.model.component.set.energy_system import SetYears
 from zen_garden.model.component.variable.energy_system.carbon_emissions_annual_overshoot import (  # noqa: E501
     CarbonEmissionsAnnualOvershoot,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CarbonEmissionsAnnualOvershootConstraint(GenericConstraint):
@@ -25,11 +26,11 @@ class CarbonEmissionsAnnualOvershootConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         no_price = m.param(PriceCarbonEmissionsAnnualOvershoot) == np.inf
         no_limit = (m.param(CarbonEmissionsAnnualLimit) == np.inf).all()
         return bool(no_price) != bool(no_limit)
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.var(CarbonEmissionsAnnualOvershoot) == 0

@@ -11,6 +11,7 @@ from zen_garden.model.component.set.energy_system import (
 )
 from zen_garden.model.component.set.technology import SetConversionTechnologies
 from zen_garden.model.component.variable.technology.capacity import Capacity
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CapacityFactorConversionConstraint(GenericConstraint):
@@ -30,6 +31,6 @@ class CapacityFactorConversionConstraint(GenericConstraint):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         available = m.param(MaxLoad, restrict=True) * m.var(Capacity, restrict=True)
         return available - m.expr(ConversionReferenceFlow) >= 0

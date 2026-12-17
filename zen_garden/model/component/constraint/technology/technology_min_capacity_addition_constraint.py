@@ -14,6 +14,7 @@ from zen_garden.model.component.variable.technology.capacity_addition import (
 from zen_garden.model.component.variable.technology.technology_installation import (
     TechnologyInstallation,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class TechnologyMinCapacityAdditionConstraint(GenericConstraint):
@@ -29,12 +30,12 @@ class TechnologyMinCapacityAdditionConstraint(GenericConstraint):
     )
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         minimum = m.param(CapacityAdditionMin)
         return bool(((minimum != 0) & minimum.notnull()).any().item())
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         minimum = m.param(CapacityAdditionMin)
         # Rows with a zero or missing minimum are multiplied by zero.
         selected = (minimum != 0) & minimum.notnull()

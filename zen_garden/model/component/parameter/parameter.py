@@ -29,7 +29,7 @@ from zen_garden.model.component.component import GenericComponent
 
 if TYPE_CHECKING:
     from zen_garden.model.builder import ModelBuilder
-    from zen_garden.model.model_view import ModelView
+    from zen_garden.model.model_view import ModelViewProtocol
     from zen_garden.model.registries.set import ResolvedIndex
 
 ParameterValues = xr.DataArray | pd.Series | dict | float | int
@@ -352,7 +352,7 @@ class DerivedParameter(GenericParameter):
             raise TypeError(f"{cls.__name__}.compute must be a @staticmethod")
 
     @staticmethod
-    def compute(m: "ModelView") -> xr.DataArray | float:
+    def compute(m: "ModelViewProtocol") -> xr.DataArray | float:
         """Return the value of the parameter."""
         raise NotImplementedError
 

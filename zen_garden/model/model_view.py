@@ -47,7 +47,6 @@ import xarray as xr
 
 if TYPE_CHECKING:
     from linopy import Variable
-    from linopy.expressions import LinearExpression
 
     from zen_garden.model.builder import ModelBuilder
     from zen_garden.model.element_registry import ElementRegistry
@@ -58,6 +57,7 @@ if TYPE_CHECKING:
 class ModelViewProtocol(Protocol):
     """What a formulation hook may use."""
 
+    component: type | None
     reads: list[Any]
 
     def var(self, variable: Any, *, restrict: bool = False) -> Variable: ...
@@ -66,7 +66,7 @@ class ModelViewProtocol(Protocol):
 
     def expr(
         self, expression: Any, *, restrict: bool = False, default: Any = None
-    ) -> LinearExpression | xr.DataArray | Any: ...
+    ) -> Any: ...
 
     def mask(self, mask: Any) -> xr.DataArray: ...
 

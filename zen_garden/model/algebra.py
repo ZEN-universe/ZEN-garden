@@ -26,7 +26,7 @@ order the dimensions of a built component.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Hashable, Sequence
 from typing import Any
 
 import linopy as lp
@@ -221,7 +221,7 @@ def validate_component_indices(
 
 
 def transpose_linear_expression(
-    expression: LinearExpression, dimensions: Sequence[str]
+    expression: LinearExpression, dimensions: Sequence[Hashable]
 ) -> LinearExpression:
     """Return a linear expression with a deterministic dimension order."""
     data = xr.Dataset(
@@ -242,7 +242,7 @@ def transpose_linear_expression(
 
 
 def transpose_constraint(
-    constraint: Constraint, dimensions: Sequence[str]
+    constraint: Constraint, dimensions: Sequence[Hashable]
 ) -> Constraint:
     """Return a constraint with a deterministic public dimension order."""
     data = xr.Dataset(

@@ -12,7 +12,7 @@ from zen_garden.model.component.building_blocks import (
     is_abstract_component,
 )
 from zen_garden.model.component.component import GenericComponent
-from zen_garden.model.model_view import ModelView
+from zen_garden.model.model_view import ModelView, ModelViewProtocol
 
 if TYPE_CHECKING:
     from zen_garden.model.builder import ModelBuilder
@@ -101,7 +101,7 @@ class GenericVariable(
         )
 
     @classmethod
-    def get_bounds(cls, m: ModelView) -> VariableBounds:
+    def get_bounds(cls, m: ModelViewProtocol) -> VariableBounds:
         """Return ``(lower, upper)``; override for data-dependent bounds.
 
         Each bound is ``None`` (unbounded), a number, or a DataArray over some
@@ -111,7 +111,7 @@ class GenericVariable(
         return cls.lower, cls.upper
 
     @classmethod
-    def _checked_bounds(cls, m: ModelView) -> VariableBounds:
+    def _checked_bounds(cls, m: ModelViewProtocol) -> VariableBounds:
         bounds = cls.get_bounds(m)
         if not (isinstance(bounds, tuple) and len(bounds) == 2):
             raise TypeError(
@@ -135,6 +135,6 @@ class GenericVariable(
         return bounds
 
     @classmethod
-    def should_construct(cls, m: ModelView) -> bool:
+    def should_construct(cls, m: ModelViewProtocol) -> bool:
         """Return whether this variable is required by the current configuration."""
         return True

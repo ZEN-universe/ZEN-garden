@@ -15,6 +15,7 @@ from zen_garden.model.component.set.technology import SetStorageTechnologies
 from zen_garden.model.component.variable.storage_technology.capacity_energy import (
     CapacityEnergy,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class StorageEnergyCapacityLimitNotReachedConstraint(GenericConstraint):
@@ -30,7 +31,7 @@ class StorageEnergyCapacityLimitNotReachedConstraint(GenericConstraint):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         limit = m.param(CapacityLimitEnergy)
         selected = (limit != np.inf) & m.expr(ExistingCapacityIsBelowLimitEnergy)
         return m.var(CapacityEnergy).where(selected) <= limit.where(selected, 0.0)

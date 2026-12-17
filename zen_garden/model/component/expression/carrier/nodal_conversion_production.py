@@ -10,6 +10,7 @@ from zen_garden.model.component.set.energy_system import (
 from zen_garden.model.component.variable.conversion_technology.flow_conversion_output import (  # noqa: E501
     FlowConversionOutput,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class NodalConversionProduction(GenericExpression):
@@ -32,7 +33,7 @@ class NodalConversionProduction(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         # The flow exists only for the output carriers of each technology (index
         # relation of the variable); all other entries are masked.
         return m.var(FlowConversionOutput).sum("set_conversion_technologies")

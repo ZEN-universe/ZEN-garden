@@ -16,6 +16,7 @@ from zen_garden.model.component.variable.carrier.flow_import import FlowImport
 from zen_garden.model.component.variable.storage_technology.flow_storage_charge import (
     FlowStorageCharge,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class NodalStorageCharging(GenericExpression):
@@ -37,7 +38,7 @@ class NodalStorageCharging(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         flow = m.var(FlowStorageCharge)
         if flow.size == 0:
             # No storage technologies: an expression without terms on the

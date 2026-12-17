@@ -16,6 +16,7 @@ from zen_garden.model.component.variable.storage_technology.flow_storage_charge 
 from zen_garden.model.component.variable.storage_technology.flow_storage_discharge import (  # noqa: E501
     FlowStorageDischarge,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class StorageThroughput(GenericExpression):
@@ -37,11 +38,11 @@ class StorageThroughput(GenericExpression):
     )
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         return bool(m.sets[SetStorageTechnologies])
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return (m.var(FlowStorageCharge) + m.var(FlowStorageDischarge)).rename(
             {
                 "set_storage_technologies": "set_technologies",

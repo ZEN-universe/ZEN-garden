@@ -7,6 +7,7 @@ from zen_garden.model.component.mask.storage_technology import (
 )
 from zen_garden.model.component.set.energy_system import SetNodes, SetYears
 from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class StorageEnergyLifetimePreviousConstraint(GenericConstraint):
@@ -18,5 +19,5 @@ class StorageEnergyLifetimePreviousConstraint(GenericConstraint):
     formulation = r"\sym{capacity_previous_energy} \ge 0"
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.expr(CapacityPreviousEnergy) >= 0

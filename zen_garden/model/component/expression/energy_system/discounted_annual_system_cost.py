@@ -14,6 +14,7 @@ from zen_garden.model.component.set.energy_system.set_years import SetYears
 from zen_garden.model.component.set.energy_system.set_years_entire_horizon import (
     SetYearsEntireHorizon,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class DiscountedAnnualSystemCost(GenericExpression):
@@ -33,7 +34,7 @@ class DiscountedAnnualSystemCost(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         years = m.sets[SetYears].members.tolist()
         last_year_of_horizon = m.sets[SetYearsEntireHorizon][-1]
         interval_between_years = m.param(IntervalBetweenYears)

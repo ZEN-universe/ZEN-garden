@@ -13,6 +13,7 @@ from zen_garden.model.component.parameter.storage_technology.energy_to_power_rat
 )
 from zen_garden.model.component.set.energy_system import SetNodes, SetYears
 from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CapacityEnergyToPowerRatioMaxConstraint(GenericConstraint):
@@ -28,7 +29,7 @@ class CapacityEnergyToPowerRatioMaxConstraint(GenericConstraint):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         ratio = m.param(EnergyToPowerRatioMax)
         mask = ratio != np.inf
         return m.expr(StorageEnergyCapacityAddition).where(mask) <= (

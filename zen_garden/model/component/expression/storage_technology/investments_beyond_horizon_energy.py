@@ -14,6 +14,7 @@ from zen_garden.model.component.set.technology.set_storage_technologies import (
 from zen_garden.model.component.variable.storage_technology.capacity_investment_energy import (  # noqa: E501
     CapacityInvestmentEnergy,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class InvestmentsBeyondHorizonEnergy(GenericExpression):
@@ -35,7 +36,7 @@ class InvestmentsBeyondHorizonEnergy(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         investment = m.var(CapacityInvestmentEnergy)
         mapping = get_investment_time_mapping(m).rename_axis(
             index={"set_technologies": "set_storage_technologies"}

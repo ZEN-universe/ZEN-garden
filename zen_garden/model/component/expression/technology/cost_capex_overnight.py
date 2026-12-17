@@ -15,6 +15,7 @@ from zen_garden.model.component.set.energy_system import (
     SetTechnologies,
     SetYears,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CostCapexOvernight(GenericExpression):
@@ -33,7 +34,7 @@ class CostCapexOvernight(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         # A skipped expression (no technologies of its type) gives 0 and is left
         # out of the sum.
         pieces = [

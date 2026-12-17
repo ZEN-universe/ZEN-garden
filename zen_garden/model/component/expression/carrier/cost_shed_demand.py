@@ -11,6 +11,7 @@ from zen_garden.model.component.set.energy_system import (
     SetYears,
 )
 from zen_garden.model.component.variable.carrier.shed_demand import ShedDemand
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CostShedDemand(GenericExpression):
@@ -26,6 +27,6 @@ class CostShedDemand(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         price = m.param(PriceShedDemand)
         return (price * m.var(ShedDemand)).where(price != np.inf, 0)

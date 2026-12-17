@@ -19,6 +19,7 @@ from zen_garden.model.component.set.energy_system.set_years_entire_horizon impor
 from zen_garden.model.component.variable.energy_system.carbon_emissions_budget_overshoot import (  # noqa: E501
     CarbonEmissionsBudgetOvershoot,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class EmissionsCountedTowardBudget(GenericExpression):
@@ -36,7 +37,7 @@ class EmissionsCountedTowardBudget(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         # The cumulative emissions count one year of the current period; the
         # remaining years of the period are extrapolated, except in the last
         # year of the horizon.

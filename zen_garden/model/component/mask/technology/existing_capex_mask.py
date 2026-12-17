@@ -7,6 +7,7 @@ from zen_garden.model.component.set.energy_system import (
     SetTechnologies,
     SetYears,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class ExistingCapexMask(GenericMask):
@@ -16,6 +17,6 @@ class ExistingCapexMask(GenericMask):
     indices = (SetTechnologies, SetLocation, SetYears)
 
     @classmethod
-    def get_mask(cls, m):
+    def get_mask(cls, m: ModelViewProtocol):
         existing = m.param(ExistingCapex)
         return existing.fillna(0) != 0

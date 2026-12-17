@@ -7,6 +7,7 @@ from zen_garden.model.component.mask.storage_technology import (
 )
 from zen_garden.model.component.set.energy_system import SetNodes, SetYears
 from zen_garden.model.component.set.technology import SetStorageTechnologies
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CostCapexOvernightEnergy(GenericExpression):
@@ -21,5 +22,5 @@ class CostCapexOvernightEnergy(GenericExpression):
     formulation = r"\sym{storage_overnight_capex_energy}"
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.expr(StorageOvernightCapexEnergy)

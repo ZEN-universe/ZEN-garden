@@ -6,6 +6,7 @@ from zen_garden.model.component.set.technology import SetStorageTechnologies
 from zen_garden.model.component.variable.technology.capacity_addition import (
     CapacityAddition,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class StoragePowerCapacityAddition(GenericExpression):
@@ -18,5 +19,5 @@ class StoragePowerCapacityAddition(GenericExpression):
     formulation = r"\sym[h,n,y]{capacity_addition}"
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.var(CapacityAddition, restrict=True)

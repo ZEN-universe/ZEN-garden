@@ -29,13 +29,13 @@ from zen_garden.model.component.set.technology import SetStorageTechnologies
 
 if TYPE_CHECKING:
     from zen_garden.model.component.parameter.parameter import GenericParameter
-    from zen_garden.model.model_view import ModelView
+    from zen_garden.model.model_view import ModelViewProtocol
 
 _QUANTITY_INDEX = [SetTechnologies.name, SetLocation.name, SetYears.name]
 
 
 def compute_existing_quantity(
-    m: "ModelView",
+    m: ModelViewProtocol,
     source: type["GenericParameter"],
     *,
     storage_energy: bool = False,
@@ -78,7 +78,7 @@ def compute_existing_quantity(
 
 
 def _select_storage_energy_quantity(
-    m: "ModelView", quantity: xr.DataArray
+    m: ModelViewProtocol, quantity: xr.DataArray
 ) -> xr.DataArray:
     """Select storage technologies and expose their energy-capacity indices."""
     return quantity.sel(
@@ -93,7 +93,7 @@ def _select_storage_energy_quantity(
 
 
 def _still_active_vintages(
-    m: "ModelView",
+    m: ModelViewProtocol,
     lifetime_existing: xr.DataArray,
     lifetime: xr.DataArray,
 ) -> xr.DataArray:
@@ -116,7 +116,7 @@ def _still_active_vintages(
 
 
 def _restrict_to_technology_index(
-    m: "ModelView", quantity: xr.DataArray
+    m: ModelViewProtocol, quantity: xr.DataArray
 ) -> xr.DataArray:
     """Keep only valid technology, location, and year tuples."""
     structural_mask = m.sets.resolve_indices(_QUANTITY_INDEX).structural_mask

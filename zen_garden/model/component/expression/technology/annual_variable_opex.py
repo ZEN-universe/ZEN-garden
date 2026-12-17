@@ -12,6 +12,7 @@ from zen_garden.model.component.set.energy_system import (
     SetTechnologies,
     SetYears,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class AnnualVariableOpex(GenericExpression):
@@ -27,7 +28,7 @@ class AnnualVariableOpex(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return (m.expr(CostOpexVariable) * m.param(WeightRepresentativeHours)).sum(
             "set_representative_hours"
         )

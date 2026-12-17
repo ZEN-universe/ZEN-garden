@@ -11,6 +11,7 @@ from zen_garden.model.component.parameter.energy_system.interval_between_years i
     IntervalBetweenYears,
 )
 from zen_garden.model.component.set.energy_system.set_years import SetYears
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CarbonEmissionsCumulative(GenericExpression):
@@ -28,7 +29,7 @@ class CarbonEmissionsCumulative(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         years = m.sets[SetYears].members.tolist()
         annual = m.expr(CarbonEmissionsAnnual)
         interval = m.param(IntervalBetweenYears)

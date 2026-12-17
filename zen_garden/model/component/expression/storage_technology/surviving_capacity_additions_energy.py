@@ -20,6 +20,7 @@ from zen_garden.model.component.variable.storage_technology.capacity_addition_en
 from zen_garden.model.component.variable.storage_technology.capacity_energy import (
     CapacityEnergy,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class SurvivingCapacityAdditionsEnergy(GenericExpression):
@@ -36,7 +37,7 @@ class SurvivingCapacityAdditionsEnergy(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         # y_0 is the first modeled year.
         template = m.template(CapacityEnergy)
         active_vintages = pd.MultiIndex.from_tuples(

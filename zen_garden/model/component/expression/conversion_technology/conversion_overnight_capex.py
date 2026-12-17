@@ -18,6 +18,7 @@ from zen_garden.model.component.set.technology.set_conversion_technologies impor
 from zen_garden.model.component.variable.technology.capacity_addition import (
     CapacityAddition,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class ConversionOvernightCapex(GenericExpression):
@@ -34,7 +35,7 @@ class ConversionOvernightCapex(GenericExpression):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         addition = m.var(CapacityAddition).sel(
             set_technologies=m.sets[SetConversionTechnologies],
             set_location=m.sets[SetNodes],

@@ -9,6 +9,7 @@ from zen_garden.model.component.set.energy_system import SetYears
 from zen_garden.model.component.variable.energy_system.carbon_emissions_annual_overshoot import (  # noqa: E501
     CarbonEmissionsAnnualOvershoot,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CarbonEmissionsAnnualLimitConstraint(GenericConstraint):
@@ -22,6 +23,6 @@ class CarbonEmissionsAnnualLimitConstraint(GenericConstraint):
     )
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         lhs = m.expr(CarbonEmissionsAnnual) - m.var(CarbonEmissionsAnnualOvershoot)
         return lhs <= m.param(CarbonEmissionsAnnualLimit)

@@ -11,6 +11,7 @@ from zen_garden.model.component.set.energy_system import (
     SetTechnologies,
     SetYears,
 )
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class CostOpexYearly(GenericExpression):
@@ -25,5 +26,5 @@ class CostOpexYearly(GenericExpression):
     formulation = r"\sym{annual_variable_opex} + \sym{annual_fixed_opex}"
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         return m.expr(AnnualVariableOpex) + m.expr(AnnualFixedOpex)

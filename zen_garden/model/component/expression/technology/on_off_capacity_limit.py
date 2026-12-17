@@ -13,6 +13,7 @@ from zen_garden.model.component.set.technology.set_on_off_technologies import (
 )
 from zen_garden.model.component.variable.technology.capacity import Capacity
 from zen_garden.model.component.variable.technology.tech_on_var import TechOnVar
+from zen_garden.model.model_view import ModelViewProtocol
 
 
 class OnOffCapacityLimit(GenericExpression):
@@ -28,12 +29,12 @@ class OnOffCapacityLimit(GenericExpression):
     )
 
     @classmethod
-    def should_construct(cls, m):
+    def should_construct(cls, m: ModelViewProtocol):
         sets = m.sets
         return bool(sets[SetOnOffTechnologies])
 
     @staticmethod
-    def define(m):
+    def define(m: ModelViewProtocol):
         capacity_limit = m.var(Capacity).upper
         binary_mask = m.var(TechOnVar).mask
         infinite = (capacity_limit.where(binary_mask) == np.inf).to_series()
