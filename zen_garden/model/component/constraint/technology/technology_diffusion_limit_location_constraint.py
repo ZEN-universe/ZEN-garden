@@ -1,5 +1,6 @@
 import numpy as np
 
+from zen_garden.model.algebra import align_and_mask
 from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.component.expression.technology.capacity_growth_from_existing_capacity_with_spillovers import (  # noqa: E501
     CapacityGrowthFromExistingCapacityWithSpillovers,
@@ -28,7 +29,6 @@ from zen_garden.model.component.set.energy_system import (
 from zen_garden.model.component.variable.technology.capacity_addition import (
     CapacityAddition,
 )
-from zen_garden.model.linear_expression import align_and_mask
 
 
 class TechnologyDiffusionLimitLocationConstraint(GenericConstraint):

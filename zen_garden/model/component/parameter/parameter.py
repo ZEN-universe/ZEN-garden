@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
+from zen_garden.model.algebra import validate_component_indices
 from zen_garden.model.component.building_blocks import (
     HasIndexRelations,
     HasIndices,
@@ -25,7 +26,6 @@ from zen_garden.model.component.building_blocks import (
     is_abstract_component,
 )
 from zen_garden.model.component.component import GenericComponent
-from zen_garden.model.linear_expression import validate_component_indices
 
 if TYPE_CHECKING:
     from zen_garden.model.builder import ModelBuilder

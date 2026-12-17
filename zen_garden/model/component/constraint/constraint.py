@@ -2,6 +2,10 @@
 
 from typing import TYPE_CHECKING, final
 
+from zen_garden.model.algebra import (
+    transpose_constraint,
+    validate_component_indices,
+)
 from zen_garden.model.component.building_blocks import (
     HasDefine,
     HasFormulation,
@@ -11,10 +15,6 @@ from zen_garden.model.component.building_blocks import (
     is_abstract_component,
 )
 from zen_garden.model.component.component import GenericComponent
-from zen_garden.model.linear_expression import (
-    transpose_constraint,
-    validate_component_indices,
-)
 from zen_garden.model.model_view import ModelView, call_hook
 
 if TYPE_CHECKING:

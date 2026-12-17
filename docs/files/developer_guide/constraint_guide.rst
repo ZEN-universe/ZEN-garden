@@ -300,7 +300,7 @@ must have a right-hand side: Linopy turns a missing (NaN) right-hand side into
 
 Map and expand
 --------------
-``map_and_expand`` in ``zen_garden.model.linear_expression`` selects and
+``map_and_expand`` in ``zen_garden.model.algebra`` selects and
 replaces a time dimension in one operation. Storage-state expressions use it to
 select the operational hour corresponding to each year-specific storage hour:
 
@@ -323,7 +323,7 @@ Align and mask
 --------------
 Sometimes the dimensions of a mask are not the same as the dimensions of the
 variable or expression that we want to mask. ``align_and_mask`` in
-``zen_garden.model.linear_expression`` aligns the mask with the
+``zen_garden.model.algebra`` aligns the mask with the
 variable or expression and applies it:
 
 .. code-block:: python

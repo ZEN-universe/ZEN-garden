@@ -1,5 +1,6 @@
 """Storage energy capacity commissioned from modeled investments."""
 
+from zen_garden.model.algebra import transpose_linear_expression
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.helper.technology.construction_time import (
     get_investment_time_mapping,
@@ -15,7 +16,6 @@ from zen_garden.model.component.variable.storage_technology.capacity_addition_en
 from zen_garden.model.component.variable.storage_technology.capacity_investment_energy import (  # noqa: E501
     CapacityInvestmentEnergy,
 )
-from zen_garden.model.linear_expression import transpose_linear_expression
 
 
 class CapacityAdditionsFromNewInvestmentsEnergy(GenericExpression):

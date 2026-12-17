@@ -4,6 +4,7 @@ import itertools
 
 import pandas as pd
 
+from zen_garden.model.algebra import transpose_linear_expression
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.helper.technology.lifetime import (
     get_active_vintage_years,
@@ -19,7 +20,6 @@ from zen_garden.model.component.variable.storage_technology.capacity_addition_en
 from zen_garden.model.component.variable.storage_technology.capacity_energy import (
     CapacityEnergy,
 )
-from zen_garden.model.linear_expression import transpose_linear_expression
 
 
 class SurvivingCapacityAdditionsEnergy(GenericExpression):

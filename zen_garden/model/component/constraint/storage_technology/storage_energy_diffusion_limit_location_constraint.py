@@ -1,5 +1,6 @@
 import numpy as np
 
+from zen_garden.model.algebra import align_and_mask
 from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.component.expression.storage_technology.capacity_growth_from_existing_capacity_with_spillovers_energy import (  # noqa: E501
     CapacityGrowthFromExistingCapacityWithSpilloversEnergy,
@@ -24,7 +25,6 @@ from zen_garden.model.component.set.technology import SetStorageTechnologies
 from zen_garden.model.component.variable.storage_technology.capacity_addition_energy import (  # noqa: E501
     CapacityAdditionEnergy,
 )
-from zen_garden.model.linear_expression import align_and_mask
 
 
 class StorageEnergyDiffusionLimitLocationConstraint(GenericConstraint):

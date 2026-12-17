@@ -4,7 +4,7 @@ import itertools
 
 import pandas as pd
 
-from zen_garden.model.algebra import normalize_constant
+from zen_garden.model.algebra import normalize_constant, transpose_linear_expression
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.expression.storage_technology.cost_capex_overnight_energy import (  # noqa: E501
     CostCapexOvernightEnergy,
@@ -26,7 +26,6 @@ from zen_garden.model.component.set.technology.set_storage_technologies import (
 from zen_garden.model.component.variable.storage_technology.capacity_energy import (
     CapacityEnergy,
 )
-from zen_garden.model.linear_expression import transpose_linear_expression
 
 
 class AnnualizedCapexFromNewInvestmentsEnergy(GenericExpression):

@@ -5,7 +5,11 @@ from typing import TYPE_CHECKING, final
 import xarray as xr
 from linopy.expressions import LinearExpression
 
-from zen_garden.model.algebra import normalize_constant
+from zen_garden.model.algebra import (
+    normalize_constant,
+    transpose_linear_expression,
+    validate_component_indices,
+)
 from zen_garden.model.component.building_blocks import (
     HasDefine,
     HasFormulation,
@@ -16,10 +20,6 @@ from zen_garden.model.component.building_blocks import (
     HasUnit,
 )
 from zen_garden.model.component.component import GenericComponent
-from zen_garden.model.linear_expression import (
-    transpose_linear_expression,
-    validate_component_indices,
-)
 from zen_garden.model.model_view import ModelView, call_hook
 
 if TYPE_CHECKING:

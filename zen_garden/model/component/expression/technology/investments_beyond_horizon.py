@@ -1,5 +1,6 @@
 """Investment decisions whose commissioning occurs after the horizon."""
 
+from zen_garden.model.algebra import align_and_mask
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.helper.technology.construction_time import (
     get_investment_time_mapping,
@@ -10,7 +11,6 @@ from zen_garden.model.component.set.energy_system.set_years import SetYears
 from zen_garden.model.component.variable.technology.capacity_investment import (
     CapacityInvestment,
 )
-from zen_garden.model.linear_expression import align_and_mask
 
 
 class InvestmentsBeyondHorizon(GenericExpression):

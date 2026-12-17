@@ -1,5 +1,6 @@
 """Net energy entering storage during a storage time step."""
 
+from zen_garden.model.algebra import map_and_expand
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.helper.storage_technology.storage_time import (
     get_previous_storage_time_step_arrays,
@@ -34,7 +35,6 @@ from zen_garden.model.component.variable.storage_technology.flow_storage_dischar
 from zen_garden.model.component.variable.storage_technology.flow_storage_spillage import (  # noqa: E501
     FlowStorageSpillage,
 )
-from zen_garden.model.linear_expression import map_and_expand
 
 
 class StorageNetEnergyInflow(GenericExpression):

@@ -1,5 +1,6 @@
 """Storage energy investments completed after the modeled horizon."""
 
+from zen_garden.model.algebra import align_and_mask
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.helper.technology.construction_time import (
     get_investment_time_mapping,
@@ -13,7 +14,6 @@ from zen_garden.model.component.set.technology.set_storage_technologies import (
 from zen_garden.model.component.variable.storage_technology.capacity_investment_energy import (  # noqa: E501
     CapacityInvestmentEnergy,
 )
-from zen_garden.model.linear_expression import align_and_mask
 
 
 class InvestmentsBeyondHorizonEnergy(GenericExpression):

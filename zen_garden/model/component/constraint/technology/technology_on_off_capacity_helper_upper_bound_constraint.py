@@ -1,3 +1,4 @@
+from zen_garden.model.algebra import align_and_mask
 from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.component.set.energy_system import (
     SetLocation,
@@ -12,7 +13,6 @@ from zen_garden.model.component.variable.technology.capacity import Capacity
 from zen_garden.model.component.variable.technology.capacity_on_off_helper_var import (
     CapacityOnOffHelperVar,
 )
-from zen_garden.model.linear_expression import align_and_mask
 
 
 class TechnologyOnOffCapacityHelperUpperBoundConstraint(GenericConstraint):

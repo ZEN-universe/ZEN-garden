@@ -2,6 +2,7 @@
 
 import pandas as pd
 
+from zen_garden.model.algebra import map_and_expand
 from zen_garden.model.component.expression.conversion_technology.conversion_reference_flow import (  # noqa: E501
     ConversionReferenceFlow,
 )
@@ -20,7 +21,6 @@ from zen_garden.model.component.set.technology.set_conversion_technologies impor
 from zen_garden.model.component.set.technology.set_retrofitting_technologies import (
     SetRetrofittingTechnologies,
 )
-from zen_garden.model.linear_expression import map_and_expand
 
 
 class RetrofitActivity(GenericExpression):
