@@ -1,6 +1,7 @@
 """Tests for the model view ``m`` passed to ``define(m)`` hooks."""
 
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
@@ -51,13 +52,15 @@ def _builder(**registries) -> ModelBuilder:
         masks=_Lookup(registries.get("masks", {})),
         sets=registries.get("sets", _sets()),
     )
-    return ModelBuilder(
-        model_schema=SimpleNamespace(config="config"),
-        element_registry="elements",
-        network_topology=None,
-        time_steps="time_steps",
-        optimization_model=model,
-    )
+    # Light stand-ins for the real context objects.
+    context: dict[str, Any] = {
+        "model_schema": SimpleNamespace(config="config"),
+        "element_registry": "elements",
+        "network_topology": None,
+        "time_steps": "time_steps",
+        "optimization_model": model,
+    }
+    return ModelBuilder(**context)
 
 
 def _component(indices):

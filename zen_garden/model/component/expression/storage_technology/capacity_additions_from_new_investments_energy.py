@@ -40,16 +40,20 @@ class CapacityAdditionsFromNewInvestmentsEnergy(GenericExpression):
         mapping = get_investment_time_mapping(m).rename_axis(
             index={"set_technologies": "set_storage_technologies"}
         )
-        mapping = mapping.loc[m.sets[SetStorageTechnologies]]
-        current = mapping[
+        mapping = mapping.loc[m.sets[SetStorageTechnologies].members]
+        in_horizon = mapping[
             mapping.index.get_level_values("set_time_steps_construction").isin(
                 m.sets[SetYears]
             )
         ]
-        current = current.to_xarray().broadcast_like(investment.mask).fillna(0)
-        current = current.transpose(*template.dims, "set_time_steps_construction")
-        investment = investment.rename(
+        current = (
+            in_horizon.to_xarray()
+            .broadcast_like(investment.mask)
+            .fillna(0)
+            .transpose(*template.dims, "set_time_steps_construction")
+        )
+        shifted = investment.rename(
             {"set_years": "set_time_steps_construction"}
         ).broadcast_like(current)
-        investment = transpose_linear_expression(1 * investment, current.dims)
-        return (current * investment).sum("set_time_steps_construction")
+        aligned = transpose_linear_expression(1 * shifted, current.dims)
+        return (current * aligned).sum("set_time_steps_construction")

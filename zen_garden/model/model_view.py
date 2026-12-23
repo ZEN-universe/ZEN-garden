@@ -3,8 +3,8 @@
 A component writes its formulation in a static ``define`` hook::
 
     class StorageLevelMaxConstraint(GenericConstraint):
-        indices = ("set_storage_technologies", "set_nodes", "set_years",
-                   "set_representative_hours_storage")
+        indices = (SetStorageTechnologies, SetNodes, SetYears,
+                   SetRepresentativeHoursStorage)
 
         @staticmethod
         def define(m):
@@ -49,6 +49,9 @@ if TYPE_CHECKING:
     from linopy import Variable
 
     from zen_garden.model.builder import ModelBuilder
+    from zen_garden.model.component.building_blocks import HasFormulation, HasIndices
+    from zen_garden.model.component.constraint.constraint import GenericConstraint
+    from zen_garden.model.component.expression.expression import GenericExpression
     from zen_garden.model.element_registry import ElementRegistry
     from zen_garden.model.registries.set_registry import SetRegistry
 
@@ -57,7 +60,7 @@ if TYPE_CHECKING:
 class ModelViewProtocol(Protocol):
     """What a formulation hook may use."""
 
-    component: type | None
+    component: type[HasIndices] | None
     reads: list[Any]
 
     def var(self, variable: Any, *, restrict: bool = False) -> Variable: ...
@@ -102,7 +105,9 @@ class ModelView:
             ``restrict=True`` and for error messages.
     """
 
-    def __init__(self, builder: ModelBuilder, component: type | None = None) -> None:
+    def __init__(
+        self, builder: ModelBuilder, component: type[HasIndices] | None = None
+    ) -> None:
         self._builder = builder
         self.component = component
         self.reads: list[Any] = []
@@ -277,7 +282,10 @@ class ModelView:
         return restricted.rename(renames) if renames else restricted
 
 
-def call_hook(component: type, builder: ModelBuilder):
+def call_hook(
+    component: type[GenericConstraint] | type[GenericExpression],
+    builder: ModelBuilder,
+) -> Any:
     """Run ``component.define(m)`` on a fresh view and check its reads.
 
     With a ``formulation``, the components read in code must be exactly those
@@ -289,7 +297,7 @@ def call_hook(component: type, builder: ModelBuilder):
     return value
 
 
-def check_reads(component: type, reads: Sequence[Any]) -> None:
+def check_reads(component: type[HasFormulation], reads: Sequence[Any]) -> None:
     """Raise if code reads and formulation references of a component differ.
 
     Raises:

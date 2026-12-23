@@ -410,9 +410,11 @@ class ComponentFormulation(SphinxDirective):
     The formulation is resolved with ``zen_garden.model.notation`` (symbols and
     subscripts generated from the components, domain clause appended) and
     shown as a numbered equation under the component's ``doc``. The argument
-    is the import path of the component class::
+    is the import path of the component class; it may continue on the next
+    line::
 
-        .. component_formulation:: zen_garden.model.component.expression.carrier.CostCarrier
+        .. component_formulation::
+           zen_garden.model.component.expression.carrier.CostCarrier
     """
 
     required_arguments = 1

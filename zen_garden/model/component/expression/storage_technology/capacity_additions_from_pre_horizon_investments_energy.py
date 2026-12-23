@@ -42,17 +42,21 @@ class CapacityAdditionsFromPreHorizonInvestmentsEnergy(GenericExpression):
         mapping = get_investment_time_mapping(m).rename_axis(
             index={"set_technologies": "set_storage_technologies"}
         )
-        mapping = mapping.loc[m.sets[SetStorageTechnologies]]
+        mapping = mapping.loc[m.sets[SetStorageTechnologies].members]
         investment_years = mapping.index.get_level_values("set_time_steps_construction")
-        existing = mapping[
+        pre_horizon = mapping[
             investment_years.isin(m.sets[SetYearsEntireHorizon])
             & ~investment_years.isin(m.sets[SetYears])
         ]
         parameter = m.param(CapacityInvestmentExistingEnergy).rename(
             {"set_years_entire_horizon": "set_time_steps_construction"}
         )
-        existing = existing.to_xarray().broadcast_like(parameter).fillna(0)
-        existing = existing.transpose(*template.dims, "set_time_steps_construction")
+        existing = (
+            pre_horizon.to_xarray()
+            .broadcast_like(parameter)
+            .fillna(0)
+            .transpose(*template.dims, "set_time_steps_construction")
+        )
         result = (existing * parameter.broadcast_like(existing)).sum(
             "set_time_steps_construction"
         )

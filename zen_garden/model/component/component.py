@@ -6,6 +6,7 @@ from abc import ABC
 from typing import TYPE_CHECKING, ClassVar, Sequence, TypeVar
 
 if TYPE_CHECKING:
+    from zen_garden.model.builder import ModelBuilder
     from zen_garden.model.registries.set_registry import SetRegistry
 
 ComponentType = TypeVar("ComponentType", bound="GenericComponent")
@@ -30,6 +31,11 @@ class GenericComponent(ABC):
     dependencies: ClassVar[tuple[type["GenericComponent"], ...]] = ()
     _accepts_dependencies: ClassVar[bool] = False
     _abstract_component: ClassVar[bool] = True
+
+    @classmethod
+    def build(cls, builder: ModelBuilder) -> None:
+        """Build the component into the model; each ``Generic*`` class implements it."""
+        raise NotImplementedError(f"{cls.__name__} does not implement build()")
 
     @staticmethod
     def _empty_index_set(sets: "SetRegistry", indices: Sequence[str]) -> str | None:

@@ -1,6 +1,7 @@
 """Tests for canonical ZEN domain and relation representations."""
 
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import MagicMock
 
 import pandas as pd
@@ -133,13 +134,15 @@ def make_builder(registry: SetRegistry, declarations) -> ModelBuilder:
         element_classes_ordered=(element_class,),
         config=SimpleNamespace(solver=SimpleNamespace(run_diagnostics=False)),
     )
-    return ModelBuilder(
-        model_schema=model_schema,
-        element_registry=None,
-        network_topology=None,
-        time_steps=None,
-        optimization_model=SimpleNamespace(sets=registry),
-    )
+    # Light stand-ins for the real context objects.
+    context: dict[str, Any] = {
+        "model_schema": model_schema,
+        "element_registry": None,
+        "network_topology": None,
+        "time_steps": None,
+        "optimization_model": SimpleNamespace(sets=registry),
+    }
+    return ModelBuilder(**context)
 
 
 def test_domain_set_exposes_ordered_canonical_members():

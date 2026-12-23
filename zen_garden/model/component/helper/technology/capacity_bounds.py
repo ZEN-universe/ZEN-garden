@@ -1,5 +1,7 @@
 """Finite capacity bounds for technologies with on/off operation."""
 
+from typing import cast
+
 import numpy as np
 import xarray as xr
 
@@ -39,6 +41,8 @@ def on_off_capacity_upper_bound(m: ModelViewProtocol, *, existing, addition_max,
         The upper bound over the variable's indices, or ``None`` if no
         technology of the variable has on/off operation.
     """
+    if m.component is None:
+        raise ValueError("on_off_capacity_upper_bound needs the calling variable")
     technology_set = m.component.indices[0]
     on_off_technologies = set(m.sets[SetOnOffTechnologies])
     on_off = [
@@ -73,8 +77,12 @@ def on_off_capacity_upper_bound(m: ModelViewProtocol, *, existing, addition_max,
     )
     total_addition = len(years) * m.param(addition_max, restrict=True).sel(technologies)
     capacity_limit = m.param(limit, restrict=True).sel(technologies)
-    upper = np.minimum(
-        total_addition + available_existing, capacity_limit + available_existing
+    # np.minimum keeps the DataArray type at runtime; the stubs return ndarray.
+    upper = cast(
+        xr.DataArray,
+        np.minimum(
+            total_addition + available_existing, capacity_limit + available_existing
+        ),
     )
     return upper.reindex(
         {technology_set: list(m.sets[technology_set])}, fill_value=np.inf

@@ -10,13 +10,13 @@ from sphinx.application import Sphinx
 from sphinx.util.docutils import SphinxDirective
 from sphinx.util.typing import ExtensionMetadata
 
-from zen_garden.model.notation import Notation
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.index import STRUCTURAL_INDICES, GenericIndex
 from zen_garden.model.component.parameter.parameter import GenericParameter
 from zen_garden.model.component.set.set import GenericDomainSet, GenericRelationSet
 from zen_garden.model.component.variable.variable import GenericVariable
 from zen_garden.model.element import ELEMENT_TYPE_CLASSES, EnergySystem
+from zen_garden.model.notation import Notation
 
 ModelComponent = (
     type[GenericIndex]

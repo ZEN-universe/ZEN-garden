@@ -123,7 +123,8 @@ class GenericVariable(
                 if unknown:
                     raise ValueError(
                         f"{cls.__name__}.get_bounds returned dimensions "
-                        f"{sorted(unknown)} that are not indices of the variable"
+                        f"{sorted(map(str, unknown))} that are not indices of the "
+                        "variable"
                     )
             elif bound is not None and (
                 isinstance(bound, bool) or not isinstance(bound, Real)

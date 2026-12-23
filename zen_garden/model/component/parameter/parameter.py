@@ -29,6 +29,7 @@ from zen_garden.model.component.component import GenericComponent
 
 if TYPE_CHECKING:
     from zen_garden.model.builder import ModelBuilder
+    from zen_garden.model.element.element import Element
     from zen_garden.model.model_view import ModelViewProtocol
     from zen_garden.model.registries.set import ResolvedIndex
 
@@ -180,7 +181,7 @@ class InputParameter(GenericParameter):
 
     @classmethod
     def _singleton_data(
-        cls, builder: "ModelBuilder", element_class: type
+        cls, builder: "ModelBuilder", element_class: "type[Element]"
     ) -> ParameterData:
         """Return the value stored on the only element of a singleton class."""
         sets = builder.optimization_model.sets
@@ -196,7 +197,7 @@ class InputParameter(GenericParameter):
 
     @classmethod
     def _collected_data(
-        cls, builder: "ModelBuilder", element_class: type
+        cls, builder: "ModelBuilder", element_class: "type[Element]"
     ) -> ParameterData:
         """Return the values stored on all elements of the element class."""
         resolved = builder.optimization_model.sets.resolve_component_indices(
@@ -320,9 +321,9 @@ class InputParameter(GenericParameter):
     def _set_input_names(cls) -> dict[str, str]:
         """Return ``{set name: input name}`` for the sets of ``indices``."""
         return {
-            index_set.name: index_set.input_index
+            index_set.name: input_index
             for index_set in cls._index_classes
-            if getattr(index_set, "input_index", None)
+            if (input_index := getattr(index_set, "input_index", None))
         }
 
 

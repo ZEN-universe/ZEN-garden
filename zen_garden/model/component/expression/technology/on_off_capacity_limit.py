@@ -1,6 +1,9 @@
 """Finite Big-M capacity limit for technology on/off constraints."""
 
+from typing import cast
+
 import numpy as np
+import pandas as pd
 
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.set.energy_system import (
@@ -38,7 +41,8 @@ class OnOffCapacityLimit(GenericExpression):
         capacity_limit = m.var(Capacity).upper
         binary_mask = m.var(TechOnVar).mask
         infinite = (capacity_limit.where(binary_mask) == np.inf).to_series()
-        invalid = infinite[infinite].index.droplevel(2).unique().to_list()
+        infinite_index = cast(pd.MultiIndex, infinite[infinite].index)
+        invalid = infinite_index.droplevel(2).unique().to_list()
         if infinite.any():
             raise ValueError(
                 f"On/off capacity limit is infinite for {invalid}. Configure finite "

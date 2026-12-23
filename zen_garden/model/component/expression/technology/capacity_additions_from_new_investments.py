@@ -33,15 +33,19 @@ class CapacityAdditionsFromNewInvestments(GenericExpression):
         addition = m.template(CapacityAddition)
         investment = m.var(CapacityInvestment)
         mapping = get_investment_time_mapping(m)
-        current = mapping[
+        in_horizon = mapping[
             mapping.index.get_level_values("set_time_steps_construction").isin(
                 m.sets[SetYears]
             )
         ]
-        current = current.to_xarray().broadcast_like(investment.mask).fillna(0)
-        current = current.transpose(*addition.dims, "set_time_steps_construction")
-        investment = investment.rename(
+        current = (
+            in_horizon.to_xarray()
+            .broadcast_like(investment.mask)
+            .fillna(0)
+            .transpose(*addition.dims, "set_time_steps_construction")
+        )
+        shifted = investment.rename(
             {"set_years": "set_time_steps_construction"}
         ).broadcast_like(current)
-        investment = transpose_linear_expression(1 * investment, current.dims)
-        return (current * investment).sum("set_time_steps_construction")
+        aligned = transpose_linear_expression(1 * shifted, current.dims)
+        return (current * aligned).sum("set_time_steps_construction")

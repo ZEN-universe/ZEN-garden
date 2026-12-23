@@ -35,12 +35,12 @@ class InvestmentsBeyondHorizon(GenericExpression):
     def define(m: ModelViewProtocol):
         investment = m.var(CapacityInvestment)
         mapping = get_investment_time_mapping(m)
-        current = mapping[
+        in_horizon = mapping[
             mapping.index.get_level_values("set_time_steps_construction").isin(
                 m.sets[SetYears]
             )
         ]
-        current = current.to_xarray().broadcast_like(investment.mask).fillna(0)
+        current = in_horizon.to_xarray().broadcast_like(investment.mask).fillna(0)
         outside = (1 - current).min("set_years")
         renamed = investment.rename({"set_years": "set_time_steps_construction"})
         return align_and_mask(renamed, outside)

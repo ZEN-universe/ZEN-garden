@@ -17,7 +17,7 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 from tests.unit_tests.test_component_contracts import _all_components
-from zen_garden.model.component.building_blocks import HasIndexRelations
+from zen_garden.model.component.building_blocks import HasIndexRelations, HasIndices
 from zen_garden.model.component.set.set import GenericDomainSet, GenericRelationSet
 from zen_garden.model.registries.set import DomainSet, RelationSet
 from zen_garden.model.registries.set_registry import SetRegistry
@@ -53,7 +53,10 @@ def applied_relations() -> dict[str, list[str]]:
     registry = _declared_registry(components)
     applied = {}
     for component in components:
-        if not issubclass(component, HasIndexRelations):
+        if not (
+            issubclass(component, HasIndexRelations)
+            and issubclass(component, HasIndices)
+        ):
             continue
         selected = registry._select_relations(
             tuple(component.indices),

@@ -36,15 +36,19 @@ class CapacityAdditionsFromPreHorizonInvestments(GenericExpression):
         addition = m.template(CapacityAddition)
         mapping = get_investment_time_mapping(m)
         investment_years = mapping.index.get_level_values("set_time_steps_construction")
-        existing = mapping[
+        pre_horizon = mapping[
             investment_years.isin(m.sets[SetYearsEntireHorizon])
             & ~investment_years.isin(m.sets[SetYears])
         ]
         parameter = m.param(CapacityInvestmentExisting).rename(
             {"set_years_entire_horizon": "set_time_steps_construction"}
         )
-        existing = existing.to_xarray().broadcast_like(parameter).fillna(0)
-        existing = existing.transpose(*addition.dims, "set_time_steps_construction")
+        existing = (
+            pre_horizon.to_xarray()
+            .broadcast_like(parameter)
+            .fillna(0)
+            .transpose(*addition.dims, "set_time_steps_construction")
+        )
         result = (existing * parameter.broadcast_like(existing)).sum(
             "set_time_steps_construction"
         )

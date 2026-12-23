@@ -15,6 +15,7 @@ import pytest
 import zen_garden
 from zen_garden.model import notation
 from zen_garden.model.component.building_blocks import (
+    HasIndices,
     HasMasks,
     HasSymbol,
     is_abstract_component,
@@ -30,7 +31,7 @@ from zen_garden.model.component.variable.variable import GenericVariable
 from zen_garden.model.element import ELEMENT_TYPE_CLASSES, EnergySystem
 from zen_garden.model.notation import Notation
 
-ELEMENT_CLASSES = (EnergySystem, *ELEMENT_TYPE_CLASSES.values())
+ELEMENT_CLASSES: tuple[type, ...] = (EnergySystem, *ELEMENT_TYPE_CLASSES.values())
 KINDS = {
     "sets": "own_sets",
     "parameters": "own_parameters",
@@ -62,14 +63,16 @@ def _masks() -> list[type[GenericMask]]:
         if issubclass(component, HasMasks)
         for mask in component.masks
     }
-    pending = list(GenericMask.__subclasses__())
+    pending: list[type[GenericMask]] = list(GenericMask.__subclasses__())
     while pending:
         mask = pending.pop()
         pending.extend(mask.__subclasses__())
-        if mask.__module__.startswith("zen_garden.") and not is_abstract_component(
-            mask
+        if (
+            mask.__module__.startswith("zen_garden.")
+            and not is_abstract_component(mask)
+            and mask not in found
         ):
-            found.setdefault(mask, None)
+            found[mask] = None
     return list(found)
 
 
@@ -196,7 +199,7 @@ def test_components_declare_indices_as_set_classes():
         component
         for kind in ("variables", "expressions", "constraints")
         for component in _components(kind)
-        if component.masks
+        if issubclass(component, HasMasks) and component.masks
     ],
     ids=_id,
 )
@@ -262,7 +265,11 @@ def test_indices_of_a_component_have_distinct_letters(component):
     ), f"{_id(component)} would render the subscripts {letters}"
 
 
-@pytest.mark.parametrize("component", [c for c in SYMBOLIC if c.indices], ids=_id)
+@pytest.mark.parametrize(
+    "component",
+    [c for c in SYMBOLIC if issubclass(c, HasIndices) and c.indices],
+    ids=_id,
+)
 def test_symbols_of_indexed_components_have_no_subscript(component):
     """Subscripts are generated from ``indices``; the symbol is the base only."""
     _, subscript = notation.split_subscript(component.symbol)

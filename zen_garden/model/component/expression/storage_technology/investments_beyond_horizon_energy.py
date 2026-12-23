@@ -41,13 +41,13 @@ class InvestmentsBeyondHorizonEnergy(GenericExpression):
         mapping = get_investment_time_mapping(m).rename_axis(
             index={"set_technologies": "set_storage_technologies"}
         )
-        mapping = mapping.loc[m.sets[SetStorageTechnologies]]
-        current = mapping[
+        mapping = mapping.loc[m.sets[SetStorageTechnologies].members]
+        in_horizon = mapping[
             mapping.index.get_level_values("set_time_steps_construction").isin(
                 m.sets[SetYears]
             )
         ]
-        current = current.to_xarray().broadcast_like(investment.mask).fillna(0)
+        current = in_horizon.to_xarray().broadcast_like(investment.mask).fillna(0)
         outside = (1 - current).min("set_years")
         renamed = investment.rename({"set_years": "set_time_steps_construction"})
         return align_and_mask(renamed, outside)

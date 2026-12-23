@@ -58,4 +58,8 @@ class NodalTransportOutflow(GenericExpression):
             fill_value=False,
         )
         valid_flow = carrier_mask & m.relation(RelationEdgeStartNode)
-        return flow.where(valid_flow).sum(["set_transport_technologies", "set_edges"])
+        return (
+            flow.where(valid_flow)
+            .to_linexpr()
+            .sum(["set_transport_technologies", "set_edges"])
+        )

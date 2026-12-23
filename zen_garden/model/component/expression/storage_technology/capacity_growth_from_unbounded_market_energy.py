@@ -45,7 +45,7 @@ class CapacityGrowthFromUnboundedMarketEnergy(GenericExpression):
             )[0]
             for technology in technologies
         }
-        shares = {
+        share_by_pair = {
             (technology, other): (
                 market_share
                 if other != technology
@@ -55,15 +55,15 @@ class CapacityGrowthFromUnboundedMarketEnergy(GenericExpression):
             for technology in technologies
             for other in technologies
         }
-        shares = pd.Series(shares)
-        shares.index.names = [
+        share_series = pd.Series(share_by_pair)
+        share_series.index.names = [
             "set_storage_technologies",
             "set_other_storage_technologies",
         ]
         previous_other = previous.rename(
             {"set_storage_technologies": "set_other_storage_technologies"}
         )
-        shares = shares.to_xarray().reindex(
+        shares = share_series.to_xarray().reindex(
             set_other_storage_technologies=previous_other.indexes[
                 "set_other_storage_technologies"
             ],

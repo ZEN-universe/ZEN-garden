@@ -29,12 +29,14 @@ import functools
 import logging
 import os
 import time
-from collections.abc import Callable
-from typing import TYPE_CHECKING, Any
+from collections.abc import Callable, Sequence
+from typing import TYPE_CHECKING
 
 import psutil
+from linopy import LinearExpression
 
 from zen_garden.model.component.building_blocks import HasMasks
+from zen_garden.model.component.component import GenericComponent
 from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.parameter.parameter import GenericParameter
@@ -54,7 +56,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 # Component kind -> (attribute on the element class, accepted base classes).
-_COMPONENT_KINDS: dict[str, tuple[str, tuple[type, ...]]] = {
+_COMPONENT_KINDS: dict[str, tuple[str, tuple[type[GenericComponent], ...]]] = {
     "sets": ("own_sets", (GenericDomainSet, GenericRelationSet)),
     "parameters": ("own_parameters", (GenericParameter,)),
     "variables": ("variables", (GenericVariable,)),
@@ -107,11 +109,11 @@ class ModelBuilder:
         self.time_steps = time_steps
         self.optimization_model = optimization_model
         self._lazy = LazyBuilder()
-        self._components: dict[str, list[type]] = {
+        self._components: dict[str, list[type[GenericComponent]]] = {
             kind: [] for kind in _COMPONENT_KINDS
         }
         self._masks: list[type[GenericMask]] = []
-        self._owners: dict[type, type[Element]] = {}
+        self._owners: dict[type[GenericComponent], type[Element]] = {}
 
     @property
     def config(self):
@@ -134,7 +136,11 @@ class ModelBuilder:
             ) from error
 
     def require(
-        self, kind: str, component: Any, *, build_if_undeclared: bool = False
+        self,
+        kind: str,
+        component: str | type[GenericComponent],
+        *,
+        build_if_undeclared: bool = False,
     ) -> None:
         """Build a parameter, mask or expression now unless it is built already.
 
@@ -244,7 +250,9 @@ class ModelBuilder:
         for constraint in self._components["constraints"]:
             constraint.build(self)
 
-    def _build_lazily(self, kind: str, components: list[type]) -> None:
+    def _build_lazily(
+        self, kind: str, components: Sequence[type[GenericComponent]]
+    ) -> None:
         """Declare components to the lazy builder, then build them in order."""
         for component in components:
             self._lazy.declare(
@@ -294,6 +302,11 @@ class ModelBuilder:
                 f"Objective sense {sense!r} is invalid; expected 'min' or 'max'."
             )
 
+        if not isinstance(objective, LinearExpression):
+            raise TypeError(
+                f"Objective expression {objective_name!r} must be a linear "
+                f"expression, got {type(objective).__name__}."
+            )
         objective_constant = float(objective.const.item())
         model.objective_constant = objective_constant
         model.lp_model.add_objective(objective - objective_constant, sense=sense)

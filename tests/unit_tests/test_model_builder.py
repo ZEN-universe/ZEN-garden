@@ -1,6 +1,7 @@
 """Tests for collecting the components of the element types in ModelBuilder."""
 
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -32,13 +33,15 @@ def _builder(*element_classes: type, configured: tuple[type, ...] = ()) -> Model
             ["element"] if element_class in configured else []
         )
     )
-    return ModelBuilder(
-        model_schema=SimpleNamespace(element_classes_ordered=element_classes),
-        element_registry=registry,
-        network_topology=None,
-        time_steps=None,
-        optimization_model=None,
-    )
+    # Light stand-ins for the real context objects.
+    context: dict[str, Any] = {
+        "model_schema": SimpleNamespace(element_classes_ordered=element_classes),
+        "element_registry": registry,
+        "network_topology": None,
+        "time_steps": None,
+        "optimization_model": None,
+    }
+    return ModelBuilder(**context)
 
 
 def test_components_are_collected_in_declared_order_with_their_owner():

@@ -31,6 +31,8 @@ from __future__ import annotations
 import os
 import sys
 import warnings
+from collections.abc import Callable
+from types import FrameType
 from typing import TYPE_CHECKING, Any, ClassVar
 
 if TYPE_CHECKING:
@@ -67,7 +69,12 @@ class HasIndices:
     are still accepted, but deprecated.
     """
 
-    indices: ClassVar[tuple[str, ...]]
+    # Declared as set classes and replaced by their names in __init_subclass__,
+    # so every reader sees a tuple of str. A type checker cannot express the
+    # two forms of one class attribute, hence the loose element type.
+    indices: ClassVar[tuple[Any, ...]]
+    # The declared set classes, for set metadata such as ``input_index``.
+    _index_classes: ClassVar[tuple[type[HasSetNotation], ...]]
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
@@ -80,9 +87,10 @@ class HasIndices:
         if len(set(names)) != len(names):
             raise TypeError(f"{cls.__name__}.indices must not contain duplicates")
         cls.indices = names
-        # The declared set classes, for set metadata such as ``input_index``.
         cls._index_classes = tuple(
-            index for index in indices if isinstance(index, type)
+            index
+            for index in indices
+            if isinstance(index, type) and issubclass(index, HasSetNotation)
         )
 
 
@@ -93,7 +101,7 @@ def _stacklevel_outside_this_package() -> int:
     component framework modules (whose ``__init_subclass__`` chain varies in
     depth) and outside frozen modules (``abc.ABCMeta.__new__``).
     """
-    frame = sys._getframe(1)
+    frame: FrameType | None = sys._getframe(1)
     level = 1
     while frame is not None:
         filename = frame.f_code.co_filename
@@ -297,6 +305,7 @@ class HasSetNotation:
     must not be declared.
     """
 
+    name: ClassVar[str]
     index_symbol: ClassVar[str]
     set_symbol: ClassVar[str]
     symbol: ClassVar[str]
@@ -338,6 +347,10 @@ class HasDefine:
     (:mod:`zen_garden.model.model_view`) and returns the component's value.
     Every concrete component defines it, in its own body or in a base class.
     """
+
+    # Declared for type checkers only: a value here would satisfy the check
+    # below for every subclass.
+    define: ClassVar[Callable[..., Any]]
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
