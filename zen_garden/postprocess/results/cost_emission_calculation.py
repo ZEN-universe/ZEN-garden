@@ -328,6 +328,7 @@ class CostEmissionCalculation:
         sector_index: pd.MultiIndex,
         nodes_on_edges: pd.DataFrame,
         ref_carrier: pd.Series,
+        sink_throughput: pd.DataFrame,
         rtol: float = 1e-4,
         atol: float = 1e-3,
     ) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -342,6 +343,9 @@ class CostEmissionCalculation:
                 all sectors with recorded flows.
             nodes_on_edges: A list of nodes on edges.
             ref_carrier: A Series mapping each technology to its reference carrier.
+            sink_throughput: The throughput of the virtual sink sectors (see
+                `_get_leontief_sink_throughput`). Their throughput is entirely
+                final demand.
             rtol: Relative tolerance for self-test.
             atol: Absolute tolerance for self-test.
 
@@ -363,6 +367,10 @@ class CostEmissionCalculation:
             .reindex(idx)
             .fillna(0)
         )
+        # the flow consumed by a technology without outputs leaves the system, so
+        # it is the final demand of the technology's virtual sink sector
+        sink_served = sink_throughput.reindex(idx).fillna(0)
+        demand_served = demand_served + sink_served
         flow_in_conversion_local = (
             raw["flow_in_conversion"]
             .groupby(level=["carrier", "node"])
@@ -413,6 +421,9 @@ class CostEmissionCalculation:
         X_supply = (
             flow_out_conversion_local + transport_in_net + imp + storage_discharge
         )
+        # sink sectors are not supplied through the balance of a carrier, their
+        # throughput is by definition the consumed flow
+        X_supply = X_supply + sink_served
 
         emissions_tech_pos = (
             raw["carbon_emissions_technology"]
@@ -479,15 +490,18 @@ class CostEmissionCalculation:
             "set_nodes_on_edges", scenario_name=scenario_name
         ).str.split(",", expand=True)
         raw = self._get_leontief_raw_totals(scenario_name)
-        sector_index = self._build_leontief_sector_index(raw)
-        X, demand_served = self._build_leontief_X(
-            raw, sector_index, nodes_on_edges, ref_carrier
-        )
         input_carriers = self.r.get_unprocessed_result(
             "set_input_carriers", scenario_name=scenario_name
         )
         output_carriers = self.r.get_unprocessed_result(
             "set_output_carriers", scenario_name=scenario_name
+        )
+        sink_throughput = self._get_leontief_sink_throughput(
+            raw, ref_carrier, output_carriers
+        )
+        sector_index = self._build_leontief_sector_index(raw, sink_throughput)
+        X, demand_served = self._build_leontief_X(
+            raw, sector_index, nodes_on_edges, ref_carrier, sink_throughput
         )
         inputs = (
             raw,
@@ -820,30 +834,35 @@ class CostEmissionCalculation:
             out_carriers = self._get_carriers_of_tech(output_carriers, tech)
             c_ref = cast(str, ref_carrier.loc[tech])
             sector_out_preset: tuple[str, str] | None = None
+            sink_carrier: str | None = None
             c_out: str = ""
             if len(out_carriers) == 1:
                 c_out = out_carriers[0]
             elif c_ref in out_carriers:
                 c_out = c_ref
-            elif (
-                len(out_carriers) == 0
-                and raw["carbon_intensity_technology"].loc[tech].sum() < 0
-            ):
-                sector_out_preset = ("emissions", "global")
+            elif len(out_carriers) == 0:
+                if self._is_carbon_sink(raw, tech):
+                    sector_out_preset = ("emissions", "global")
+                else:
+                    # no output at all: the consumed flow is final demand of the
+                    # technology's virtual sink sector
+                    sink_carrier = self._sink_carrier_name(tech)
             else:
                 kind = "cost" if is_cost else "emissions"
                 raise NotImplementedError(
                     f"Leontief {kind} calculation not implemented for technology "
                     f"{tech} with multiple output carriers {out_carriers} that does "
-                    f"not include its reference carrier {c_ref} or that is a carbon "
-                    f"sink."
+                    f"not include its reference carrier {c_ref}. The allocation of "
+                    f"its inputs and costs to the output carriers is ambiguous."
                 )
             in_cs = self._get_carriers_of_tech(input_carriers, tech)
             for node in set_nodes:
                 key = (tech, node)
                 if key not in capex:
                     continue
-                if sector_out_preset is None:
+                if sink_carrier is not None:
+                    sector_out = (sink_carrier, node)
+                elif sector_out_preset is None:
                     sector_out = (c_out, node)
                 else:
                     sector_out = sector_out_preset
@@ -939,8 +958,13 @@ class CostEmissionCalculation:
                     add_direct(c, "shed_demand", sector, cost_shed_demand[sector])
             elif sector in emissions_carrier:
                 add_direct(c, "fuel", sector, emissions_carrier[sector])
-            # add emissions
-            if sector in emissions_carrier:
+            # add emissions; negative carrier emissions (e.g., carbon credits
+            # for exporting a carrier) are not part of the emissions sector's
+            # throughput X (which only counts positive emissions), so like
+            # negative technology emissions they get no pass-through A edge.
+            # In the emissions system, the credit stays a negative direct
+            # "fuel" emission of the sector itself.
+            if sector in emissions_carrier and emissions_carrier[sector] > 0:
                 add_a(
                     ("emissions", "global"),
                     sector,
@@ -1083,11 +1107,89 @@ class CostEmissionCalculation:
         )
 
     @staticmethod
-    def _build_leontief_sector_index(raw: dict[str, pd.DataFrame]) -> pd.MultiIndex:
+    def _sink_carrier_name(tech: str) -> str:
+        """name of the virtual carrier of the sink sector of a technology without
+        outputs.
+
+        Args:
+            tech: The technology without outputs.
+
+        Returns:
+            The name of the virtual sink carrier.
+        """
+        return f"sink_{tech}"
+
+    @staticmethod
+    def _is_carbon_sink(raw: dict[str, pd.DataFrame], tech: str) -> bool:
+        """whether a technology without outputs has a negative carbon intensity,
+        i.e., removes carbon.
+
+        Args:
+            raw: A dictionary containing the raw totals needed to
+                build the Leontief system.
+            tech: The technology without outputs.
+
+        Returns:
+            True if the technology is a carbon sink.
+        """
+        return float(np.sum(raw["carbon_intensity_technology"].loc[tech])) < 0
+
+    def _get_leontief_sink_throughput(
+        self,
+        raw: dict[str, pd.DataFrame],
+        ref_carrier: pd.Series,
+        output_carriers: pd.Series,
+    ) -> pd.DataFrame:
+        """throughput of the virtual sink sectors. Conversion technologies that
+        consume carriers but have no output carrier and are no carbon sinks
+        (e.g., disposal) would otherwise have no sector to which their inputs and
+        costs can be assigned. Each such technology gets a virtual sink sector
+        (`sink_<technology>`, node) whose throughput is the consumed flow of the
+        technology's reference carrier, which is entirely final demand.
+
+        Args:
+            raw: A dictionary containing the raw totals needed to
+                build the Leontief system.
+            ref_carrier: A Series mapping each technology to its reference carrier.
+            output_carriers: A Series mapping each technology to its output carriers.
+
+        Returns:
+            A DataFrame with a MultiIndex of (carrier, node) of the sink sectors
+                and the years as columns, empty if there are no sink technologies.
+        """
+        sink_techs = [
+            tech
+            for tech in self.conversion_technologies
+            if tech in ref_carrier.index
+            and not self._get_carriers_of_tech(output_carriers, tech)
+            and not self._is_carbon_sink(raw, tech)
+        ]
+        flow_in = raw["flow_in_conversion"]
+        techs = flow_in.index.get_level_values("technology")
+        carriers = flow_in.index.get_level_values("carrier")
+        nodes = flow_in.index.get_level_values("node")
+        mask = np.isin(techs, sink_techs) & (
+            carriers == ref_carrier.reindex(techs).to_numpy()
+        )
+        sink_flow = flow_in[mask]
+        sink_index = pd.MultiIndex.from_arrays(
+            [
+                [self._sink_carrier_name(t) for t in techs[mask]],
+                nodes[mask],
+            ],
+            names=["carrier", "node"],
+        )
+        return sink_flow.set_axis(sink_index).groupby(level=["carrier", "node"]).sum()
+
+    @staticmethod
+    def _build_leontief_sector_index(
+        raw: dict[str, pd.DataFrame], sink_throughput: pd.DataFrame
+    ) -> pd.MultiIndex:
         """union of every (carrier, node) pair with any recorded flow
         Args:
             raw: A dictionary containing the raw totals needed to
                 build the Leontief cost system.
+            sink_throughput: The throughput of the virtual sink sectors.
 
         Returns:
             A MultiIndex of (carrier, node) representing
@@ -1102,6 +1204,7 @@ class CostEmissionCalculation:
         idx = idx.union(
             raw["flow_out_conversion"].groupby(level=["carrier", "node"]).sum().index
         )
+        idx = idx.union(sink_throughput.index)
         emissions_idx = pd.MultiIndex.from_tuples(
             [("emissions", "global")], names=["carrier", "node"]
         )
