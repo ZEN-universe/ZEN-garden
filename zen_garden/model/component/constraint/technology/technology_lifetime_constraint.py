@@ -1,6 +1,6 @@
 """End-of-year available-capacity constraint."""
 
-from zen_garden.model.algebra import align_to, combine
+from zen_garden.model.component.algebra import align_to, combine
 from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.component.expression.technology.surviving_capacity_additions import (  # noqa: E501
     SurvivingCapacityAdditions,

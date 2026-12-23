@@ -1,4 +1,4 @@
-from zen_garden.model.algebra import align_and_mask
+from zen_garden.model.component.algebra import align_and_mask
 from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.component.expression.technology.on_off_capacity_limit import (
     OnOffCapacityLimit,

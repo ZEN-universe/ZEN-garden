@@ -1,4 +1,4 @@
-"""Tests for ``zen_garden.model.algebra``."""
+"""Tests for ``zen_garden.model.component.algebra``."""
 
 import linopy as lp
 import numpy as np
@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 import xarray as xr
 
-from zen_garden.model.algebra import (
+from zen_garden.model.component.algebra import (
     align_to,
     combine,
     coordinates_of,

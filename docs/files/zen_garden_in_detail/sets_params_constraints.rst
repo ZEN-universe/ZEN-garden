@@ -22,7 +22,7 @@ symbols.
 ``set_``. Mathematical sets use calligraphic uppercase letters, parameters use
 lowercase letters, and variables and expressions use uppercase letters.
 Superscripts describe roles or types and use a fixed list of abbreviations
-(``zen_garden.model.notation.ABBREVIATIONS``). Subscripts are generated from the
+(``zen_garden.utils.notation.ABBREVIATIONS``). Subscripts are generated from the
 indices of each component: every set declares its index letter, e.g.
 :math:`n \in \mathcal{N}`, and subsets share the letter of their parent set,
 e.g. :math:`h \in \mathcal{H}^{\mathrm{stor}}`.

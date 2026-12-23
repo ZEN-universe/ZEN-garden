@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, final
 import xarray as xr
 from linopy.expressions import LinearExpression
 
-from zen_garden.model.algebra import (
+from zen_garden.model.component.algebra import (
     normalize_constant,
     transpose_linear_expression,
     validate_component_indices,

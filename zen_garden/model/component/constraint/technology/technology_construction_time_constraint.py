@@ -1,6 +1,6 @@
 """Capacity commissioning constraint."""
 
-from zen_garden.model.algebra import align_to, combine
+from zen_garden.model.component.algebra import align_to, combine
 from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.component.expression.technology.capacity_additions_from_new_investments import (  # noqa: E501
     CapacityAdditionsFromNewInvestments,

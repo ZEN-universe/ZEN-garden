@@ -1,14 +1,14 @@
-"""Tests for ``zen_garden.model.notation`` and the set notation declarations."""
+"""Tests for ``zen_garden.utils.notation`` and the set notation declarations."""
 
 from types import SimpleNamespace
 
 import pytest
 
-from zen_garden.model import notation
 from zen_garden.model.component.building_blocks import HasSetNotation
 from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.component.index import STRUCTURAL_INDICES
-from zen_garden.model.notation import Notation
+from zen_garden.utils import notation
+from zen_garden.utils.notation import Notation
 
 SETS = {
     "set_technologies": SimpleNamespace(index_symbol="h", set_symbol=r"\mathcal{H}"),

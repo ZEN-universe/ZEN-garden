@@ -4,7 +4,7 @@ import itertools
 
 import pandas as pd
 
-from zen_garden.model.algebra import transpose_linear_expression
+from zen_garden.model.component.algebra import transpose_linear_expression
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.helper.technology.lifetime import (
     get_active_vintage_years,

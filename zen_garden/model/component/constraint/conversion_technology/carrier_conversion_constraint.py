@@ -1,4 +1,4 @@
-from zen_garden.model.algebra import align_to, combine, normalize_constant
+from zen_garden.model.component.algebra import align_to, combine, normalize_constant
 from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.component.expression.conversion_technology.conversion_dependent_flow import (  # noqa: E501
     ConversionDependentFlow,

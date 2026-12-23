@@ -1,4 +1,4 @@
-from zen_garden.model.algebra import align_to
+from zen_garden.model.component.algebra import align_to
 from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.component.expression.carrier.nodal_net_supply import (
     NodalNetSupply,

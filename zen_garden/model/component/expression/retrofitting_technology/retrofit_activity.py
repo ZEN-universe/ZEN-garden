@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from zen_garden.model.algebra import map_and_expand
+from zen_garden.model.component.algebra import map_and_expand
 from zen_garden.model.component.expression.conversion_technology.conversion_reference_flow import (  # noqa: E501
     ConversionReferenceFlow,
 )

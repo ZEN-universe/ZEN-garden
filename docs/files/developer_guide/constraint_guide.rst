@@ -22,7 +22,7 @@ expression. The declaration of the class (``name``, ``indices``, ``masks``,
 Linopy uses `xarray <https://docs.xarray.dev/en/stable/>`_, so many of the
 presented concepts involve the manipulation of ``xarray`` objects. ZEN-garden
 hides the most common of them behind the model view ``m`` and the helpers in
-``zen_garden.model.algebra``.
+``zen_garden.model.component.algebra``.
 
 
 General structure of constraints
@@ -264,7 +264,7 @@ Combining terms on different coordinates
 
 Adding two linear expressions with ``+`` requires that they have the same
 coordinates. When the terms live on different coordinates and a missing term
-counts as zero, use :py:func:`combine <zen_garden.model.algebra.combine>`
+counts as zero, use :py:func:`combine <zen_garden.model.component.algebra.combine>`
 (here illustrated by the ``nodal_net_supply`` expression):
 
 .. code-block:: python
@@ -284,7 +284,7 @@ Aligning parameters
 -------------------
 
 A parameter can have more or fewer coordinates than the expression it is
-compared with. :py:func:`align_to <zen_garden.model.algebra.align_to>` brings
+compared with. :py:func:`align_to <zen_garden.model.component.algebra.align_to>` brings
 it onto the coordinates of the expression:
 
 .. code-block:: python
@@ -300,7 +300,7 @@ must have a right-hand side: Linopy turns a missing (NaN) right-hand side into
 
 Map and expand
 --------------
-``map_and_expand`` in ``zen_garden.model.algebra`` selects and
+``map_and_expand`` in ``zen_garden.model.component.algebra`` selects and
 replaces a time dimension in one operation. Storage-state expressions use it to
 select the operational hour corresponding to each year-specific storage hour:
 
@@ -323,7 +323,7 @@ Align and mask
 --------------
 Sometimes the dimensions of a mask are not the same as the dimensions of the
 variable or expression that we want to mask. ``align_and_mask`` in
-``zen_garden.model.algebra`` aligns the mask with the
+``zen_garden.model.component.algebra`` aligns the mask with the
 variable or expression and applies it:
 
 .. code-block:: python

@@ -2,7 +2,7 @@
 
 from typing import TYPE_CHECKING, final
 
-from zen_garden.model.algebra import (
+from zen_garden.model.component.algebra import (
     transpose_constraint,
     validate_component_indices,
 )

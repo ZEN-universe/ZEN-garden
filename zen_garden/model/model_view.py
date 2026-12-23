@@ -304,7 +304,7 @@ def check_reads(component: type[HasFormulation], reads: Sequence[Any]) -> None:
         ValueError: Naming the components that are read but not in the
             formulation, and those in the formulation but not read.
     """
-    from zen_garden.model.notation import referenced_components
+    from zen_garden.utils.notation import referenced_components
 
     referenced = set(referenced_components(component.formulation))
     read = {_name(key) for key in reads}

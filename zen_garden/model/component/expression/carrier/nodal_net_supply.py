@@ -1,6 +1,6 @@
 """Net carrier supply at each model node."""
 
-from zen_garden.model.algebra import combine
+from zen_garden.model.component.algebra import combine
 from zen_garden.model.component.expression.carrier.nodal_conversion_consumption import (
     NodalConversionConsumption,
 )

@@ -407,7 +407,7 @@ class ComponentDocumentation(DocstringDirective):
 class ComponentFormulation(SphinxDirective):
     """Render the ``formulation`` of a constraint or expression.
 
-    The formulation is resolved with ``zen_garden.model.notation`` (symbols and
+    The formulation is resolved with ``zen_garden.utils.notation`` (symbols and
     subscripts generated from the components, domain clause appended) and
     shown as a numbered equation under the component's ``doc``. The argument
     is the import path of the component class; it may continue on the next
@@ -422,7 +422,7 @@ class ComponentFormulation(SphinxDirective):
     def run(self) -> list[nodes.Node]:
         """Import the component and render its formulation."""
         from zen_garden.model.component.constraint.constraint import GenericConstraint
-        from zen_garden.model.notation import Notation
+        from zen_garden.utils.notation import Notation
 
         full_name = self.arguments[0]
         module_name, _, obj_name = full_name.rpartition(".")

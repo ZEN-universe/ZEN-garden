@@ -1,6 +1,6 @@
 """Capacity commissioned from decisions inside the modeled horizon."""
 
-from zen_garden.model.algebra import transpose_linear_expression
+from zen_garden.model.component.algebra import transpose_linear_expression
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.helper.technology.construction_time import (
     get_investment_time_mapping,

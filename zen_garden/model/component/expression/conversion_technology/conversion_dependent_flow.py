@@ -1,6 +1,6 @@
 """Dependent-carrier flow of conversion technologies."""
 
-from zen_garden.model.algebra import align_to, combine
+from zen_garden.model.component.algebra import align_to, combine
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.set.conversion_technology.relation_conversion_technology_dependent_carrier import (  # noqa: E501
     RelationConversionTechnologyDependentCarrier,

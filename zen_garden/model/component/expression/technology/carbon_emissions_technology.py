@@ -1,4 +1,4 @@
-from zen_garden.model.algebra import combine
+from zen_garden.model.component.algebra import combine
 from zen_garden.model.component.expression.conversion_technology.conversion_reference_flow import (  # noqa: E501
     ConversionReferenceFlow,
 )

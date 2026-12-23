@@ -4,7 +4,10 @@ import itertools
 
 import pandas as pd
 
-from zen_garden.model.algebra import normalize_constant, transpose_linear_expression
+from zen_garden.model.component.algebra import (
+    normalize_constant,
+    transpose_linear_expression,
+)
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.expression.storage_technology.cost_capex_overnight_energy import (  # noqa: E501
     CostCapexOvernightEnergy,

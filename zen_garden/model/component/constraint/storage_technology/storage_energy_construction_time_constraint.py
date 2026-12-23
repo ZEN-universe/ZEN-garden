@@ -1,4 +1,4 @@
-from zen_garden.model.algebra import align_to, combine
+from zen_garden.model.component.algebra import align_to, combine
 from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.component.expression.storage_technology.capacity_additions_from_new_investments_energy import (  # noqa: E501
     CapacityAdditionsFromNewInvestmentsEnergy,

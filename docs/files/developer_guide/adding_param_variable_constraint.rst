@@ -546,7 +546,7 @@ Check the rendering with:
 
 .. code-block:: python
 
-    from zen_garden.model.notation import Notation
+    from zen_garden.utils.notation import Notation
     print(Notation.for_model().render_formulation(StorageLevelMaxConstraint))
 
 .. _adding_elements.notation:
@@ -562,7 +562,7 @@ Notation conventions
 - ``symbol`` is the base symbol only. Subscripts are generated from
   ``indices``; a symbol of an indexed component must not contain subscripts.
 - Superscripts are ``\mathrm{word,word}`` with words from
-  ``zen_garden.model.notation.ABBREVIATIONS``. Add a new word there with its
+  ``zen_garden.utils.notation.ABBREVIATIONS``. Add a new word there with its
   meaning.
 - Full symbols (base symbol and superscript) are unique across all components.
 - Every set declares its index letter; subsets share the letter of the parent

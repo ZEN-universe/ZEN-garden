@@ -1,6 +1,6 @@
 """Reference-carrier flow of conversion technologies."""
 
-from zen_garden.model.algebra import align_to
+from zen_garden.model.component.algebra import align_to
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.set.energy_system import (
     SetNodes,

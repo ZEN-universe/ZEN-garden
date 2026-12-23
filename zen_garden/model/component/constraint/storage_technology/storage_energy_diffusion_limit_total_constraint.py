@@ -1,6 +1,6 @@
 import numpy as np
 
-from zen_garden.model.algebra import align_and_mask
+from zen_garden.model.component.algebra import align_and_mask
 from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.component.expression.storage_technology.capacity_growth_from_existing_capacity_energy import (  # noqa: E501
     CapacityGrowthFromExistingCapacityEnergy,

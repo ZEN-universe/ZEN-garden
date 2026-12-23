@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from zen_garden.model.algebra import validate_component_indices
+from zen_garden.model.component.algebra import validate_component_indices
 from zen_garden.model.component.building_blocks import (
     HasIndexRelations,
     HasIndices,

@@ -1,6 +1,6 @@
 """Investment decisions whose commissioning occurs after the horizon."""
 
-from zen_garden.model.algebra import align_and_mask
+from zen_garden.model.component.algebra import align_and_mask
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.helper.technology.construction_time import (
     get_investment_time_mapping,

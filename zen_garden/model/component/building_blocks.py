@@ -369,7 +369,7 @@ class HasFormulation:
     """Declare the mathematical formulation of a constraint or expression.
 
     ``formulation`` is a raw LaTeX string that references components with the
-    placeholders of :mod:`zen_garden.model.notation` (``\\sym{capacity}``).
+    placeholders of :mod:`zen_garden.utils.notation` (``\\sym{capacity}``).
     Only the mathematical core is written: the domain clause, and for
     expressions the defined symbol, are generated. The components read in
     ``define(m)`` and the components referenced in the formulation must match

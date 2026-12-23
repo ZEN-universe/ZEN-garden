@@ -13,7 +13,6 @@ from pathlib import Path
 import pytest
 
 import zen_garden
-from zen_garden.model import notation
 from zen_garden.model.component.building_blocks import (
     HasIndices,
     HasMasks,
@@ -29,7 +28,8 @@ from zen_garden.model.component.parameter.parameter import GenericParameter
 from zen_garden.model.component.set.set import GenericDomainSet, GenericRelationSet
 from zen_garden.model.component.variable.variable import GenericVariable
 from zen_garden.model.element import ELEMENT_TYPE_CLASSES, EnergySystem
-from zen_garden.model.notation import Notation
+from zen_garden.utils import notation
+from zen_garden.utils.notation import Notation
 
 ELEMENT_CLASSES: tuple[type, ...] = (EnergySystem, *ELEMENT_TYPE_CLASSES.values())
 KINDS = {
