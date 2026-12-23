@@ -3,6 +3,14 @@
 This file gets automatically updated in ZEN-garden's continuous integration 
 procedures. Do not edit the file manually.
 
+## [v3.6.0] - 2026-12-23 
+
+### New Features ✨
+- Support conversion technologies without output carriers and without negative carbon intensity (e.g. disposal) in the sectoral cost and emissions calculation. Each such technology gets a virtual sink sector `sink_<technology>` whose throughput is the consumed flow of its reference carrier and is entirely final demand, so its costs and emissions are reported with the full upstream. Technologies with multiple output carriers that do not include their reference carrier still raise a `NotImplementedError`, because the allocation between the outputs is ambiguous. [[🔀 PR #1385](https://github.com/ZEN-universe/ZEN-garden/pull/1385) @jacob-mannhardt]
+
+### Bug Fixes 🐛
+- Handle negative carrier emissions (carbon credits for exporting a carrier) in the sectoral cost and emissions calculation. The emissions sector's throughput only counts positive emissions, so the credit no longer adds a pass-through edge from the emissions sector to the carrier in the A matrix, which made the demand self-test fail. The credit stays a negative direct fuel emission of the exported carrier's sector. [[🔀 PR #1385](https://github.com/ZEN-universe/ZEN-garden/pull/1385) @jacob-mannhardt]
+
 ## [v3.5.0] - 2026-12-08 
 
 ### New Features ✨
