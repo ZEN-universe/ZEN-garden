@@ -1,4 +1,4 @@
-"""Registry for dependency-ordered structural model masks."""
+"""Registry for structural model masks."""
 
 from __future__ import annotations
 
@@ -9,14 +9,13 @@ from typing import TYPE_CHECKING, Any
 import xarray as xr
 
 if TYPE_CHECKING:
-    from zen_garden.model.component_types.mask import GenericMask
-    from zen_garden.model.constructor import ModelConstructor
+    from zen_garden.model.component.mask.mask import GenericMask
 
 logger = logging.getLogger(__name__)
 
 
 class MaskRegistry:
-    """Build, cache, align, and combine structural component masks."""
+    """Store, align, and combine structural component masks."""
 
     _TECHNOLOGY_DIMS = (
         "set_technologies",
@@ -31,51 +30,20 @@ class MaskRegistry:
         self._masks: dict[str, xr.DataArray] = {}
         self._types: dict[str, type[GenericMask]] = {}
 
-    def build_all(
-        self,
-        mask_owners: dict[type[GenericMask], "ModelConstructor"],
-    ) -> None:
-        """Build requested masks and their dependencies in topological order."""
-        self._masks.clear()
-        self._types.clear()
-        owners = dict(mask_owners)
+    def add(self, mask_type: type[GenericMask], mask: xr.DataArray) -> None:
+        """Store the built ``mask`` of ``mask_type`` (see ``GenericMask.build``).
 
-        def include_dependencies(
-            mask_type: type[GenericMask], owner: "ModelConstructor"
-        ) -> None:
-            existing = self._types.get(mask_type.name)
-            if existing is not None and existing is not mask_type:
-                raise ValueError(
-                    f"Multiple mask classes define {mask_type.name!r}: "
-                    f"{existing.__name__} and {mask_type.__name__}"
-                )
-            self._types[mask_type.name] = mask_type
-            owners.setdefault(mask_type, owner)
-            for dependency in mask_type.dependencies:
-                include_dependencies(dependency, owner)
-
-        for mask_type, owner in list(owners.items()):
-            include_dependencies(mask_type, owner)
-
-        remaining = set(owners)
-        completed: set[type[GenericMask]] = set()
-        while remaining:
-            ready = sorted(
-                (
-                    mask_type
-                    for mask_type in remaining
-                    if set(mask_type.dependencies).issubset(completed)
-                ),
-                key=lambda mask_type: mask_type.name,
+        Raises:
+            ValueError: If a different mask class with the same name was added.
+        """
+        existing = self._types.get(mask_type.name)
+        if existing is not None and existing is not mask_type:
+            raise ValueError(
+                f"Multiple mask classes define {mask_type.name!r}: "
+                f"{existing.__name__} and {mask_type.__name__}"
             )
-            if not ready:
-                cycle = ", ".join(sorted(mask_type.name for mask_type in remaining))
-                raise ValueError(f"Cyclic mask dependencies: {cycle}")
-            for mask_type in ready:
-                mask = mask_type.build(owners[mask_type], self)
-                self._masks[mask_type.name] = mask
-                completed.add(mask_type)
-                remaining.remove(mask_type)
+        self._types[mask_type.name] = mask_type
+        self._masks[mask_type.name] = mask
 
     def __getitem__(self, mask: str | type[GenericMask]) -> xr.DataArray:
         """Return a previously constructed canonical mask."""
@@ -105,6 +73,13 @@ class MaskRegistry:
             return None
         target = constraint.rhs
         return self._combine(masks, target)
+
+    def project_onto(self, mask: xr.DataArray, target: xr.DataArray) -> xr.DataArray:
+        """Align any boolean mask (e.g. a structural mask) to a target array.
+
+        Entries of the target that the mask does not cover are ``False``.
+        """
+        return self._project(mask, target)
 
     def _combine(
         self,

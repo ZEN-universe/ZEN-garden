@@ -11,15 +11,14 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from zen_garden.model.component_types.index import GenericIndex
-from zen_garden.model.component_types.set import GenericDomainSet, GenericRelationSet
+from zen_garden.model.component.index import GenericIndex
+from zen_garden.model.component.set.set import GenericDomainSet, GenericRelationSet
 from zen_garden.model.registries.base import Registry, component_name
 from zen_garden.model.registries.set import DomainSet, RelationSet, ResolvedIndex
 
 if TYPE_CHECKING:
     from linopy import Model as LinopyModel
 
-    from zen_garden.model.element_registry import ElementRegistry
     from zen_garden.model.schema import ModelSchema
 
 logger = logging.getLogger(__name__)
@@ -55,14 +54,9 @@ def _coordinate_array(values: Sequence[Any] | pd.Index) -> np.ndarray:
 class SetRegistry(Registry):
     """Store domains, sparse relations, and their xarray coordinates."""
 
-    def __init__(
-        self,
-        model_schema: "ModelSchema",
-        element_registry: "ElementRegistry",
-    ):
+    def __init__(self, model_schema: "ModelSchema"):
         super().__init__()
         self.model_schema = model_schema
-        self.element_registry = element_registry
         self.sets: dict[str, DomainSet] = {}
         self.relations: dict[str, RelationSet] = {}
         self.relation_docs: dict[str, str] = {}
@@ -209,15 +203,38 @@ class SetRegistry(Registry):
         return self.resolve_indices(
             requested,
             index_relations=(relation,),
+            apply_default_relations=False,
         ).structural_mask
+
+    def resolve_component_indices(
+        self, component: Any, dimensions: Sequence[str] | None = None
+    ) -> ResolvedIndex:
+        """Resolve the indices of a component with its declared relations.
+
+        ``component`` is a class with the ``HasIndexRelations`` fields.
+        ``dimensions`` defaults to ``component.indices``.
+        """
+        return self.resolve_indices(
+            component.indices if dimensions is None else dimensions,
+            index_relations=component.index_relations,
+            exclude_relations=component.exclude_relations,
+            apply_default_relations=component.apply_default_relations,
+        )
 
     def resolve_indices(
         self,
         dimensions: Sequence[str],
         *,
-        index_relations: str | Sequence[RelationKey] = "auto",
+        index_relations: Sequence[RelationKey] = (),
+        exclude_relations: Sequence[RelationKey] = (),
+        apply_default_relations: bool = True,
     ) -> ResolvedIndex:
-        """Resolve domains and selected relations with deterministic joins."""
+        """Resolve domains and relations with deterministic joins.
+
+        The applied relations are the default relations that fit the
+        dimensions (if ``apply_default_relations``), plus ``index_relations``,
+        minus ``exclude_relations``.
+        """
         dimensions_tuple = tuple(dimensions)
         unknown = set(dimensions_tuple).difference(self.sets)
         if unknown:
@@ -225,7 +242,12 @@ class SetRegistry(Registry):
         if len(set(dimensions_tuple)) != len(dimensions_tuple):
             raise ValueError(f"Index domains must be unique: {dimensions_tuple!r}")
 
-        selected_relations = self._select_relations(dimensions_tuple, index_relations)
+        selected_relations = self._select_relations(
+            dimensions_tuple,
+            index_relations,
+            exclude_relations,
+            apply_default_relations,
+        )
         relation_names = tuple(name for name, _ in selected_relations)
         if not dimensions_tuple:
             return ResolvedIndex(
@@ -299,46 +321,75 @@ class SetRegistry(Registry):
     def _select_relations(
         self,
         dimensions: tuple[str, ...],
-        index_relations: str | Sequence[RelationKey],
+        index_relations: Sequence[RelationKey],
+        exclude_relations: Sequence[RelationKey],
+        apply_default_relations: bool,
     ) -> tuple[tuple[str, dict[str, str]], ...]:
         """Select relations and map canonical dimensions to requested domains."""
-        if index_relations == "auto":
-            selected: list[tuple[str, dict[str, str]]] = []
-            for name, relation in self.relations.items():
-                if not relation.apply_by_default:
-                    continue
-                mapping = self._relation_dimension_mapping(relation, dimensions)
-                if mapping is not None:
-                    selected.append((name, mapping))
-            signatures: dict[tuple[str, ...], list[str]] = {}
-            for name, mapping in selected:
-                signature = tuple(sorted(mapping.values()))
-                signatures.setdefault(signature, []).append(name)
-            ambiguous = {
-                signature: names
-                for signature, names in signatures.items()
-                if len(names) > 1
-            }
-            if ambiguous:
-                raise ValueError(f"Ambiguous default index relations: {ambiguous!r}")
-            return tuple(selected)
-        if isinstance(index_relations, str):
+        if isinstance(index_relations, str) or isinstance(exclude_relations, str):
             raise ValueError(
-                "index_relations must be 'auto' or a sequence of relation classes"
+                "index_relations and exclude_relations must be sequences of "
+                "relation classes"
             )
-        selected_names = tuple(relation_name(relation) for relation in index_relations)
-        missing = set(selected_names).difference(self.relations)
+        excluded = tuple(relation_name(relation) for relation in exclude_relations)
+        if apply_default_relations:
+            selected = dict(self._default_relations(dimensions, excluded))
+        elif excluded:
+            raise ValueError("exclude_relations requires apply_default_relations=True")
+        else:
+            selected = {}
+
+        explicit = tuple(relation_name(relation) for relation in index_relations)
+        missing = set(explicit).difference(self.relations)
         if missing:
             raise KeyError(f"Unknown index relations {sorted(missing)!r}")
-        selected = []
-        for name in selected_names:
+        for name in explicit:
+            if name in selected:
+                continue
             mapping = self._relation_dimension_mapping(self.relations[name], dimensions)
             if mapping is None:
                 raise ValueError(
                     f"Relation {name!r} does not fit declared domains "
                     f"{dimensions!r}"
                 )
-            selected.append((name, mapping))
+            selected[name] = mapping
+        return tuple(selected.items())
+
+    def _default_relations(
+        self, dimensions: tuple[str, ...], excluded: tuple[str, ...] = ()
+    ) -> tuple[tuple[str, dict[str, str]], ...]:
+        """Return the default relations that fit the dimensions, minus excluded.
+
+        Every excluded relation must be one of those defaults; excluding one of
+        two ambiguous defaults resolves the ambiguity.
+        """
+        fitting: list[tuple[str, dict[str, str]]] = []
+        for name, relation in self.relations.items():
+            if not relation.apply_by_default:
+                continue
+            mapping = self._relation_dimension_mapping(relation, dimensions)
+            if mapping is not None:
+                fitting.append((name, mapping))
+        not_applied = set(excluded).difference(name for name, _ in fitting)
+        if not_applied:
+            raise ValueError(
+                f"Excluded relations {sorted(not_applied)!r} are not default "
+                f"relations of the domains {dimensions!r}"
+            )
+        selected = [
+            (name, mapping) for name, mapping in fitting if name not in excluded
+        ]
+        signatures: dict[tuple[str, ...], list[str]] = {}
+        for name, mapping in selected:
+            signature = tuple(sorted(mapping.values()))
+            signatures.setdefault(signature, []).append(name)
+        ambiguous = {
+            signature: names
+            for signature, names in signatures.items()
+            if len(names) > 1
+        }
+        if ambiguous:
+            raise ValueError(f"Ambiguous default index relations: {ambiguous!r}")
         return tuple(selected)
 
     def _relation_dimension_mapping(
@@ -472,78 +523,50 @@ class SetRegistry(Registry):
         mask = xr.DataArray(False, coords=coords, dims=backend_names)
         if len(index_values):
             mask.loc[index_arrs] = True
-        lower, upper = self._create_variable_bounds(
-            bounds,
-            mask,
-            index_arrs,
-            index_values,
-        )
+        lower, upper = self._create_variable_bounds(bounds, mask)
         return mask, lower, upper
 
     @staticmethod
-    def _create_variable_bounds(
-        bounds: Any,
-        mask: xr.DataArray,
-        index_arrs: tuple[xr.DataArray | np.ndarray, ...],
-        index_values: Sequence[Any] | pd.Series,
-    ) -> tuple[Any, Any]:
-        """Create explicit-dimension lower and upper bound arrays."""
-        if bounds is None:
-            return -np.inf, np.inf
-        lower = xr.full_like(mask, -np.inf, dtype=float)
-        upper = xr.full_like(mask, np.inf, dtype=float)
-        if isinstance(bounds, tuple):
-            if isinstance(bounds[0], xr.DataArray):
-                lower.loc[index_arrs] = bounds[0].loc[index_arrs]
-                upper.loc[index_arrs] = bounds[1].loc[index_arrs]
-            else:
-                lower[...] = bounds[0]
-                upper[...] = bounds[1]
-        elif isinstance(bounds, np.ndarray):
-            lower.loc[index_arrs] = bounds[:, 0]
-            upper.loc[index_arrs] = bounds[:, 1]
-        elif callable(bounds):
-            low_values: list[Any] = []
-            high_values: list[Any] = []
-            for value in index_values:
-                arguments = (
-                    value
-                    if len(index_arrs) > 1 and isinstance(value, tuple)
-                    else (value,)
-                )
-                low, high = bounds(*arguments)
-                low_values.append(low)
-                high_values.append(high)
-            lower.loc[index_arrs] = low_values
-            upper.loc[index_arrs] = high_values
-        else:
-            raise ValueError(
-                "bounds must be None, a tuple, an array, or a callable; "
-                f"received {type(bounds).__name__}"
-            )
-        return lower, upper
+    def _create_variable_bounds(bounds: Any, mask: xr.DataArray) -> tuple[Any, Any]:
+        """Broadcast ``(lower, upper)`` onto the coordinates of ``mask``.
 
-    def on_off_technologies(self, domain: SetKey = "set_technologies") -> DomainSet:
-        """Return technologies for which on/off operation must be modeled."""
-        domain_name = set_name(domain)
-        return DomainSet(
-            domain_name,
-            (
-                technology
-                for technology in self.sets[domain_name]
-                if self._check_on_off_modeled(str(technology))
-            ),
+        A bound is ``None`` (unbounded), a number (applied everywhere), or a
+        DataArray over some of the dimensions of ``mask``; a DataArray must
+        have a value wherever ``mask`` is True.
+        """
+        lower, upper = bounds if bounds is not None else (None, None)
+        if lower is None and upper is None:
+            return -np.inf, np.inf
+        return (
+            SetRegistry._broadcast_bound(lower, mask, -np.inf),
+            SetRegistry._broadcast_bound(upper, mask, np.inf),
         )
 
-    def _check_on_off_modeled(self, technology: str) -> bool:
-        """Return whether a technology needs explicit on/off behavior."""
-        element = self.element_registry.get_element_by_name(technology)
-        if element is None:
-            raise KeyError(f"Technology {technology!r} is not registered")
-        if not hasattr(element, "min_load"):
-            raise AttributeError(f"Technology {technology!r} has no min_load")
-        unique_min_load = list(set(element.min_load.values))
-        return not (len(unique_min_load) == 1 and unique_min_load[0] == 0)
+    @staticmethod
+    def _broadcast_bound(
+        bound: Any, mask: xr.DataArray, unbounded: float
+    ) -> xr.DataArray:
+        """Return ``bound`` on the coordinates of ``mask``."""
+        full = xr.full_like(mask, unbounded, dtype=float)
+        if bound is None:
+            return full
+        if not isinstance(bound, xr.DataArray):
+            full[...] = bound
+            return full
+        if mask.size == 0:
+            return full
+        aligned = bound.reindex(
+            {dimension: mask.coords[dimension].values for dimension in bound.dims}
+        )
+        aligned = aligned.broadcast_like(mask).transpose(*mask.dims)
+        missing = mask & aligned.isnull()
+        if missing.any():
+            example = missing.where(missing, drop=True).stack(_i=missing.dims)
+            raise ValueError(
+                "variable bounds have no value at "
+                f"{example['_i'].values[:3].tolist()} (and maybe more)"
+            )
+        return xr.where(mask, aligned, full)
 
     def __getitem__(self, name: SetKey) -> DomainSet:
         """Return a canonical domain by name or declarative set/index class."""

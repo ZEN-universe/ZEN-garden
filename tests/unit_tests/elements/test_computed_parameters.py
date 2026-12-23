@@ -1,11 +1,19 @@
-"""Tests for computed-parameter dependency ordering."""
+"""Tests for the load order of input parameters that declare dependencies.
+
+``get_input_data`` of an input parameter may read values that another input
+parameter stored on the element (e.g. the depreciation time defaults to the
+lifetime), so the data loading service loads parameters in this order.
+"""
 
 import pytest
 
-from zen_garden.model.component_types.parameter import GenericParameter
+from zen_garden.model.component.parameter.parameter import (
+    GenericParameter,
+    InputParameter,
+)
 
 
-class InputParameter(GenericParameter):
+class OrdinaryInput(InputParameter):
     name = "input"
     symbol = "i"
     indices = ()
@@ -13,16 +21,16 @@ class InputParameter(GenericParameter):
     unit_category = {}
 
 
-class FirstComputed(GenericParameter):
+class FirstComputed(InputParameter):
     name = "first"
     symbol = "f"
     indices = ()
     doc = "First computed parameter"
     unit_category = {}
-    dependencies = (InputParameter,)
+    dependencies = (OrdinaryInput,)
 
 
-class SecondComputed(GenericParameter):
+class SecondComputed(InputParameter):
     name = "second"
     symbol = "s"
     indices = ()
@@ -32,9 +40,9 @@ class SecondComputed(GenericParameter):
 
 
 def test_dependent_parameters_are_topologically_ordered():
-    parameters = [SecondComputed, InputParameter, FirstComputed]
+    parameters = [SecondComputed, OrdinaryInput, FirstComputed]
     assert GenericParameter.construction_order(parameters) == [
-        InputParameter,
+        OrdinaryInput,
         FirstComputed,
         SecondComputed,
     ]
@@ -42,9 +50,9 @@ def test_dependent_parameters_are_topologically_ordered():
 
 def test_all_parameters_are_globally_ordered():
     assert GenericParameter.construction_order(
-        [SecondComputed, InputParameter, FirstComputed]
+        [SecondComputed, OrdinaryInput, FirstComputed]
     ) == [
-        InputParameter,
+        OrdinaryInput,
         FirstComputed,
         SecondComputed,
     ]
@@ -59,14 +67,14 @@ def test_ignore_missing_treats_absent_dependency_as_satisfied():
 
 
 def test_unknown_dependency_is_rejected():
-    class NotRegistered(GenericParameter):
+    class NotRegistered(InputParameter):
         name = "not_registered"
         symbol = "n"
         indices = ()
         doc = "Missing dependency"
         unit_category = {}
 
-    class UnknownDependency(GenericParameter):
+    class UnknownDependency(InputParameter):
         name = "unknown_dependency"
         symbol = "u"
         indices = ()
@@ -79,14 +87,14 @@ def test_unknown_dependency_is_rejected():
 
 
 def test_computed_parameter_cycle_is_rejected():
-    class ComputedA(GenericParameter):
+    class ComputedA(InputParameter):
         name = "computed_a"
         symbol = "a"
         indices = ()
         doc = "Computed A"
         unit_category = {}
 
-    class ComputedB(GenericParameter):
+    class ComputedB(InputParameter):
         name = "computed_b"
         symbol = "b"
         indices = ()

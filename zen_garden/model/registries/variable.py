@@ -1,13 +1,13 @@
 """The VariableRegistry, which collects the model's decision variables."""
 
 import logging
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pandas as pd
 import xarray as xr
 
-from zen_garden.model.component_types.variable import GenericVariable, VariableType
+from zen_garden.model.component.variable.variable import GenericVariable, VariableType
 from zen_garden.model.registries.base import Registry, component_name
 from zen_garden.model.registries.set import DomainSet
 
@@ -97,15 +97,7 @@ class VariableRegistry(Registry):
         ),
         unit_category,
         variable_type: VariableType = "continuous",
-        # TODO: Create Type alias for bounds
-        bounds: (
-            tuple[xr.DataArray, xr.DataArray]
-            | tuple[float, float]
-            | tuple[int, int]
-            | np.ndarray
-            | Callable
-            | None
-        ) = None,
+        bounds: tuple[Any, Any] | None = None,
         doc: str = "",
         mask: xr.DataArray | None = None,
         structural_mask: xr.DataArray | None = None,
@@ -119,7 +111,7 @@ class VariableRegistry(Registry):
         :param index_sets: Tuple of index values and index names
         :param unit_category: dict defining the dimensionality of the variable's unit
         :param variable_type: Domain of the variable
-        :param bounds:  bounds of variable
+        :param bounds: ``(lower, upper)``; each None, a number or a DataArray
         :param doc: docstring of variable
         :param mask: mask of variable
         """
@@ -169,14 +161,8 @@ class VariableRegistry(Registry):
             domain = "Integers"
         elif variable_type == "binary":
             domain = "Binary"
-        elif isinstance(bounds, tuple) and isinstance(bounds[0], xr.DataArray):
-            domain = "BoundedReals"
-        elif isinstance(bounds, tuple) and bounds[0] == 0:
-            domain = "NonNegativeReals"
-        elif callable(bounds) or isinstance(bounds, np.ndarray):
-            domain = "BoundedReals"
         else:
-            domain = "Reals"
+            domain = _domain(*(bounds if bounds is not None else (None, None)))
 
         self.docs[name] = self.compile_doc_string(doc, index_list, name, domain)
         self.units[name] = self._get_var_units(
@@ -325,3 +311,18 @@ class VariableRegistry(Registry):
         :return: variable values
         """
         return self.lp_model.variables[component_name(key, GenericVariable)]
+
+
+def _domain(lower: Any, upper: Any) -> str:
+    """Return the documented domain of a continuous variable from its bounds."""
+
+    def unbounded(bound: Any, infinity: float) -> bool:
+        return bound is None or (
+            not isinstance(bound, xr.DataArray) and bound == infinity
+        )
+
+    if unbounded(lower, -np.inf) and unbounded(upper, np.inf):
+        return "Reals"
+    if not isinstance(lower, xr.DataArray) and lower == 0 and unbounded(upper, np.inf):
+        return "NonNegativeReals"
+    return "BoundedReals"

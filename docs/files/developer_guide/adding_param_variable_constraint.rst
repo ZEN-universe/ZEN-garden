@@ -11,23 +11,47 @@ Constraints are the rules that the solution must adhere to,
 such as energy balances, capacity limits, or resource availability.
 Sets are the indices that define the scope of the problem, such as locations or time periods.
 Most variables, parameters, and constraints are indexed by sets, meaning they are defined for each index in the set.
+Expressions are named linear combinations of variables and parameters that
+constraints and the objective reuse.
 
 Each component type is added the same way: as its own small,
 declarative class in its own file, added to a list that the owning element
 class (``Carrier``, ``Technology``, ``ConversionTechnology``, etc.) exposes as
 a class attribute (``own_sets``, ``own_parameters``, ``variables``,
-``constraints``). There is a single generic
-:py:class:`ModelConstructor <zen_garden.model.constructor.ModelConstructor>`
-that reads these lists off the element class and builds whatever they
-declare; you never subclass the constructor itself.
+``expressions``, ``constraints``). Component files are grouped first by kind
+and then by element, in ``zen_garden/model/component/<kind>/<element>/``
+(e.g. ``component/constraint/carrier/``), where the folder's ``__init__.py``
+holds the list. The element classes are in ``zen_garden/model/element/``. A single
+:py:class:`ModelBuilder <zen_garden.model.builder.ModelBuilder>` reads these
+lists off every element class and builds whatever they declare; you never
+subclass it. Each component's ``build`` receives the builder. Set hooks
+(``get_data``, ``get_combinations``) read the model schema, the network
+topology and the element registry from it; formulation hooks (``define``,
+``compute``, ``get_mask``, ``get_bounds``, ``should_construct``) receive the
+model view ``m`` (see :ref:`adding_elements.model_view`).
 
-All component classes share ``name``, ``doc``, and an optional immutable
-``dependencies`` tuple. Dependencies contain component classes rather than
-strings, making them easy to navigate in an editor. The framework orders
-components topologically and rejects duplicate names, missing dependencies, and
-cycles. The public ``build`` lifecycle is final; scientific model code provides
-the focused hook documented for each component type instead of overriding
-registration logic.
+All component classes share ``name`` and ``doc``. ``doc`` is one sentence; if
+a class does not set it, the class docstring is used. The public ``build``
+method is final: model code provides the focused
+hook of each component type (``get_data``, ``get_input_data``, ``compute``,
+``get_bounds``, ``get_mask``, ``define``) instead of overriding registration
+logic.
+
+Components do not list what they read. Sets, parameters, masks, variables,
+expressions and constraints are built in that order, and within parameters,
+masks and expressions a component that another one reads through the model
+view (``m.param``, ``m.mask``, ``m.expr``) is built on that first read. The
+order of the component lists therefore does not matter, and a cycle (two
+expressions that read each other) fails with an error naming it, e.g.
+``Cyclic expression reads: a -> b -> a``. Only sets and input parameters may
+declare ``dependencies`` (see below), because they are built or loaded without
+the model view.
+
+The declarations are validated when a class is defined (a wrong declaration
+fails at import time with a message naming the class), and
+``tests/unit_tests/test_component_contracts.py`` checks all registered
+components together: unique names and symbols, one-line ``doc``, known index
+sets, masks that fit the indices, and formulations that resolve.
 
 This section provides a guide on how to add these elements to ZEN-garden.
 Generally, the elements will be added to the class where they logically belong.
@@ -45,26 +69,45 @@ you would add it to the ``Carrier`` class.
 Adding Sets
 -----------
 
-A domain set is a class that inherits from
-:py:class:`GenericDomainSet <zen_garden.model.component_types.set.GenericDomainSet>`
-and declares:
+ZEN-garden has three kinds of index declarations:
 
-- ``name``: the name of the set, which should be unique.
-- ``symbol``: the raw LaTeX notation displayed in the generated notation table.
-- ``doc``: the documentation for the set, which should be a string describing the set.
+- A **domain set** (:py:class:`GenericDomainSet
+  <zen_garden.model.component.set.set.GenericDomainSet>`) has independent
+  members, e.g. the nodes or the technologies. A domain set can be a subset of
+  another one (``subset_of``), e.g. the storage technologies of the
+  technologies.
+- A **relation set** (:py:class:`GenericRelationSet
+  <zen_garden.model.component.set.set.GenericRelationSet>`) stores valid
+  combinations of members of several domain sets, e.g. which technology exists
+  at which location. Relations make indexed components sparse.
+- A **structural index** (:py:class:`GenericIndex
+  <zen_garden.model.component.index.GenericIndex>`) names a dimension
+  that is not a set of the input data, e.g. the construction time steps.
+
+A domain set declares:
+
+- ``name``: the name of the set, which should be unique and start with ``set_``.
+- ``index_symbol`` and ``set_symbol``: the LaTeX of its index letter and of the
+  set, e.g. ``h`` and ``\mathcal{H}``. The notation tables show
+  :math:`h \in \mathcal{H}`, and the subscripts of all components indexed by
+  the set are generated from ``index_symbol``. A subset uses the letter of its
+  parent set.
+- ``doc``: one sentence describing the set.
 - ``subset_of``: an optional parent domain whose relations can be reused.
-- ``get_data(cls, model_constructor)``: a classmethod that returns the data for the set,
-  as a one-dimensional iterable.
+- ``get_data(cls, builder)``: a classmethod that returns the members of the set
+  as a one-dimensional iterable. ``builder`` gives ``model_schema``,
+  ``network_topology``, ``element_registry``, ``time_steps``, the set registry
+  ``optimization_model.sets`` and ``element_class_of(cls)``, the element class
+  that declares the set.
 
-A sparse relation is a class that inherits from
-:py:class:`GenericRelationSet <zen_garden.model.component_types.set.GenericRelationSet>`
-and declares ``name``, ``doc``, ``dimensions``, and ``get_combinations()``.
-The ``dimensions`` are domain-set classes. ``apply_by_default`` controls whether
-automatic index resolution uses the relation.
+A relation set declares ``name``, ``doc``, ``dimensions``, and
+``get_combinations()``. The ``dimensions`` are domain-set classes.
+``apply_by_default`` controls whether the relation restricts the indices of
+components by default (see :ref:`adding_elements.restricting`).
 
 The class is added to the element's set list, e.g.
-:py:data:`CONVERSION_TECHNOLOGY_SETS <zen_garden.elements.conversion_technology.sets.CONVERSION_TECHNOLOGY_SETS>`
-in ``zen_garden/elements/conversion_technology/sets/__init__.py``, which the
+:py:data:`CONVERSION_TECHNOLOGY_SETS <zen_garden.model.component.set.conversion_technology.CONVERSION_TECHNOLOGY_SETS>`
+in ``zen_garden/model/component/set/conversion_technology/__init__.py``, which the
 ``ConversionTechnology`` element class exposes through its ``own_sets``
 attribute.
 
@@ -74,19 +117,20 @@ execution. For example:
 
 .. code-block:: python
 
-    # zen_garden/elements/energy_system/sets/set_technologies.py
+    # zen_garden/model/component/set/energy_system/set_technologies.py
     class SetTechnologies(GenericDomainSet):
         name = "set_technologies"
-        symbol = r"h \in \mathcal{H}"
-        doc = "Technologies available to the energy system."
+        index_symbol = r"h"
+        set_symbol = r"\mathcal{H}"
+        doc = "Set of technologies."
 
         @classmethod
-        def get_data(cls, model_constructor):
-            return model_constructor.model_schema.set_technologies
+        def get_data(cls, builder):
+            return builder.model_schema.set_technologies
 
 .. code-block:: python
 
-    # zen_garden/elements/technology/sets/relation_technology_reference_carrier.py
+    # zen_garden/model/component/set/technology/relation_technology_reference_carrier.py
     class RelationTechnologyReferenceCarrier(GenericRelationSet):
         name = "relation_technology_reference_carrier"
         doc = "Reference carrier used by each technology."
@@ -94,84 +138,113 @@ execution. For example:
         apply_by_default = False
 
         @classmethod
-        def get_combinations(cls, model_constructor):
-            references = (
-                model_constructor.element_registry.get_attribute_of_all_elements(
-                    model_constructor.element_class, "reference_carrier"
-                )
+        def get_combinations(cls, builder):
+            references = builder.element_registry.get_attribute_of_all_elements(
+                builder.element_class_of(cls), "reference_carrier"
             )
             return references.items()
 
-``SetTechnologies`` provides independent members. The relation stores valid
-technology/carrier tuples without creating a role-specific carrier domain.
-
 The registry stores independent labels as domains and cross-domain membership
-as named relations. Use ``project_relation`` for semantic selections and
-``relation_mask`` for aligned expression construction. For example, directed
+as named relations. Use ``m.sets.project_relation`` for semantic selections and
+``m.relation`` for aligned expression construction. For example, directed
 network topology uses separate ``relation_edge_start_node`` and
 ``relation_edge_end_node`` relations rather than a dictionary-backed
 ``set_nodes_on_edges`` model domain. Relations used only for lookup declare
 ``apply_by_default=False`` so they do not restrict unrelated component indices.
 
 Numerical or horizon-dependent eligibility, such as active investment vintages,
-is not a structural relation. Represent it as a derived mapping or performance
-mask instead.
+is not a structural relation. Represent it as a derived mapping or a mask
+instead.
 
 .. _adding_elements.adding_parameters:
 
 Adding Parameters
 -----------------
 
-A parameter is a class that inherits from
-:py:class:`GenericParameter <zen_garden.model.component_types.parameter.GenericParameter>`
-and declares:
+A parameter is a class that inherits from one of two classes:
+
+- :py:class:`InputParameter <zen_garden.model.component.parameter.parameter.InputParameter>`
+  for a parameter read from the input data (the common case), or
+- :py:class:`DerivedParameter <zen_garden.model.component.parameter.parameter.DerivedParameter>`
+  for a parameter computed during model construction from the configuration
+  or from other parameters (see :ref:`adding_elements.derived_parameters`).
+
+Both share the base class
+:py:class:`GenericParameter <zen_garden.model.component.parameter.parameter.GenericParameter>`
+and declare:
 
 - ``name``: the name of the parameter, matched against the parameter names used
   in the ``attributes.yaml``/``.csv`` input files (see :ref:`input_structure.attribute_files`).
-- ``symbol``: the raw LaTeX notation displayed in the generated notation table.
-- ``indices``: the sets that the parameter is indexed by in the optimization model.
-- ``doc``: the documentation for the parameter.
+- ``symbol``: the base symbol, e.g. ``d`` or ``\kappa^{\mathrm{cap}}``, without
+  subscripts (see :ref:`adding_elements.notation`).
+- ``indices``: the set classes that the parameter is indexed by in the
+  optimization model, e.g. ``(SetCarriers, SetNodes)``. The classes are
+  imported from the set package of their element, such as
+  ``zen_garden.model.component.set.energy_system``; the structural indices (e.g.
+  ``SetConstructionTimeSteps``) come from
+  ``zen_garden.model.component.index``. When the class is created,
+  ``indices`` becomes the tuple of set names. Set names given as strings
+  still work but raise a ``DeprecationWarning``.
+- ``doc``: one sentence describing the parameter.
 - ``unit_category``: a dictionary with the unit-dimensionality categories of the
   parameter and their power (``+1`` or ``-1``), used for unit conversion and
   validation (see :ref:`t_units.t_units`). For example ``{"energy_quantity": 1}``
   means the parameter is in energy-quantity units (e.g., MWh, m^3, kg). What is
   predefined is how the unit dimensionalities build the parameter unit, not the
   concrete unit itself, which comes from the input data.
-- ``dependencies``: an optional tuple of other ``GenericParameter`` classes that
-  must be registered first.
-- ``default_value`` and ``default_unit``: optional metadata used together when an
-  input may be omitted. ``default_unit`` names a parameter whose unit is reused.
-- ``time_series``: set to ``True`` if the parameter is hourly resolved, so it is
-  routed through time series aggregation instead of being read as a plain value.
+- ``dependencies`` (input parameters only): an optional tuple of other
+  ``InputParameter`` classes whose values ``get_input_data`` reads from the
+  element, so that they are loaded first (e.g. ``DepreciationTime`` defaults to
+  the ``Lifetime``).
+- ``default_value`` and ``default_unit`` (input parameters only): optional
+  metadata used together when an input may be omitted. ``default_unit`` names
+  a parameter whose unit is reused.
+- ``time_series`` (input parameters only): set to ``True`` if the parameter is
+  hourly resolved, so it is routed through time series aggregation instead of
+  being read as a plain value.
 
 For an hourly parameter that is read directly from the input data, this is the
 entire class:
 
 .. code-block:: python
 
-    # zen_garden/elements/carrier/parameters/demand.py
-    class Demand(GenericParameter):
+    # zen_garden/model/component/parameter/carrier/demand.py
+    from zen_garden.model.component.set.energy_system import (
+        SetCarriers,
+        SetNodes,
+        SetRepresentativeHours,
+        SetYears,
+    )
+    from zen_garden.model.component.parameter.parameter import InputParameter
+
+
+    class Demand(InputParameter):
         """Parameter which specifies the carrier demand."""
 
         name = "demand"
-        symbol = r"d_{c,n,y,r}"
+        symbol = r"d"
         indices = (
-            "set_carriers",
-            "set_nodes",
-            "set_years",
-            "set_representative_hours",
+            SetCarriers,
+            SetNodes,
+            SetYears,
+            SetRepresentativeHours,
         )
-        doc = "Carrier demand at each node and representative hour."
+        doc = "Parameter which specifies the carrier demand."
         unit_category = {"energy_quantity": 1, "time": -1}
         time_series = True
 
 Hourly input files remain indexed by ``set_hours``. For a ``time_series``
 parameter, preprocessing converts that input index into the separate
 ``set_years`` and ``set_representative_hours`` model indices declared above.
+The other input indices are the model indices without the element's own set,
+with ``set_location`` read as the element's location type (``set_nodes`` or
+``set_edges``) and a set that declares an ``input_index`` read under that name
+(e.g. ``SetExistingCapacityIds`` as ``set_technologies_existing``).
+``input_indices`` overrides this.
 
 The class is added to the element's parameter list, e.g.
-:py:data:`CARRIER_PARAMETERS <zen_garden.elements.carrier.parameters.CARRIER_PARAMETERS>`
-in ``zen_garden/elements/carrier/parameters/__init__.py``, which the
+:py:data:`CARRIER_PARAMETERS <zen_garden.model.component.parameter.carrier.CARRIER_PARAMETERS>`
+in ``zen_garden/model/component/parameter/carrier/__init__.py``, which the
 ``Carrier`` element class exposes through its ``own_parameters`` attribute.
 
 Every scalar or array used as a mathematical coefficient must have a registered
@@ -179,34 +252,41 @@ Every scalar or array used as a mathematical coefficient must have a registered
 index sets, predecessor relationships, and other index mappings remain
 structural metadata.
 
-The final base-class ``build`` method registers the parameter. Most parameters
-need no methods: the defaults read the named input and collect its stored values.
-Override only one of these hooks when needed:
+The final base-class ``build`` method registers the parameter. Most input
+parameters need no methods: the defaults read the named input and collect its
+stored values. Override ``get_input_data(element) -> ParameterInputData | None``
+to control preprocessing: return the raw values and units that ZEN-garden
+stores on the element (``ParameterInputData`` contains exactly ``values`` and
+``units``), or ``None`` if the values are stored on the element otherwise, e.g.
+by the time-series aggregation.
 
-- ``get_input_data(element) -> ParameterInputData | None`` controls preprocessing.
-  Return the raw values and units that ZEN-garden should store on that element.
-  Return ``None`` for a parameter calculated only during model construction.
-- ``get_parameter_value(model_constructor) -> ParameterData`` controls the final
-  value, dimensions, and units registered on the optimization model. Override it
-  for a derived parameter calculated from already-registered parameters.
+.. _adding_elements.derived_parameters:
 
-``ParameterInputData`` contains exactly ``values`` and ``units``.
-``ParameterData`` contains the final ``values``, ``indices``, and optional
-``units``.
+Derived parameters
+^^^^^^^^^^^^^^^^^^
 
-.. note::
+A parameter computed from the configuration or from other parameters inherits
+from ``DerivedParameter`` and defines ``compute(m)``, a ``@staticmethod`` that
+receives the model view ``m`` (see :ref:`adding_elements.model_view`) and
+returns an ``xarray.DataArray`` over ``indices`` (or a number for a scalar
+parameter). ``m.param`` builds a parameter it reads first if needed. A derived
+parameter has no input data.
 
-    Parameters that are *derived* from other registered parameters return
-    ``None`` from ``get_input_data`` and override ``get_parameter_value``. See,
-    for example,
-    :py:class:`ExistingCapex <zen_garden.elements.technology.parameters.existing_capex.ExistingCapex>`,
-    which aggregates existing capacities into a capex figure instead of
-    reading one from the input data.
+.. code-block:: python
 
-.. note::
+    # zen_garden/model/component/parameter/technology/existing_capex.py
+    class ExistingCapex(DerivedParameter):
+        """Outstanding capex of existing capacity still available at each year."""
 
-    Parameters are available in ``get_expression`` and ``get_constraint`` through
-    the ``model_constructor.optimization_model.parameters.<parameter_name>`` attribute.
+        name = "existing_capex"
+        symbol = r"k^{\mathrm{existing,capex}}"
+        indices = (SetTechnologies, SetLocation, SetYears)
+        doc = "Overnight capital cost associated with existing capacity."
+        unit_category = {"money": 1}
+
+        @staticmethod
+        def compute(m):
+            return compute_existing_quantity(m, CapexCapacityExisting)
 
 Handling new and renamed parameters
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -228,18 +308,18 @@ search for the old name in the input data and use the new name in the optimizati
 
 For a new parameter that is missing from existing datasets, define
 ``default_value`` (only ``0``, ``1``, or ``"inf"`` are allowed) and
-``default_unit`` on its :py:class:`GenericParameter
-<zen_garden.model.component_types.parameter.GenericParameter>` subclass.
+``default_unit`` on its :py:class:`InputParameter
+<zen_garden.model.component.parameter.parameter.InputParameter>` subclass.
 ``default_unit`` names an existing parameter whose input unit should be reused.
 
 .. code-block:: python
 
-    class NewParameter(GenericParameter):
+    class NewParameter(InputParameter):
         # other parameter metadata...
         default_value = 0
         default_unit = "existing_parameter_name_with_same_unit"
 
-In every major release, the log file is cleared, so users must update their input data 
+In every major release, the log file is cleared, so users must update their input data
 accordingly.
 
 .. _adding_elements.adding_variables:
@@ -248,139 +328,74 @@ Adding Variables
 ----------------
 
 A variable is a class that inherits from
-:py:class:`GenericVariable <zen_garden.model.component_types.variable.GenericVariable>`
+:py:class:`GenericVariable <zen_garden.model.component.variable.variable.GenericVariable>`
 and declares:
 
 - ``name``: the name of the variable.
-- ``symbol``: the raw LaTeX notation displayed in the generated notation table.
+- ``symbol``: the base symbol without subscripts, e.g. ``F^{\mathrm{imp}}``.
 - ``indices``: the sets that the variable is indexed by.
-- ``doc``: the documentation for the variable.
+- ``doc``: one sentence describing the variable.
 - ``unit_category``: a dictionary that defines the unit of the variable, in the
   same form as for parameters (see :ref:`adding_elements.adding_parameters`).
   This lets ZEN-garden infer the unit of the variable from the unit categories
   of the parameters.
 - ``variable_type``: ``"continuous"`` (the default), ``"binary"``, or
   ``"integer"``.
-- ``bounds``: optional constant bounds, such as ``(0.0, np.inf)``.
-- ``get_bounds(cls, model_constructor, index_sets)``: an optional classmethod
-  for bounds that depend on model data. If omitted, ``bounds`` is used.
-- ``masks``: an optional tuple of
-  :py:class:`GenericMask <zen_garden.model.component_types.mask.GenericMask>`
-  subclasses. Their structural masks are aligned to the variable and combined
-  with logical AND.
+- ``lower`` and ``upper``: optional constant bounds; ``None`` (the default)
+  means unbounded, e.g. ``lower = 0.0`` for a non-negative variable.
+- ``get_bounds(cls, m)``: an optional classmethod for bounds that depend on
+  model data. It returns ``(lower, upper)``, each ``None``, a number, or an
+  ``xarray.DataArray`` over some or all of the indices (broadcast over the
+  others). For example, a flow bounded by the capacity returns
+  ``capacity.lower, capacity.upper`` with
+  ``capacity = m.var(Capacity, restrict=True)``. Write it vectorized; there
+  is no per-index callback.
+- ``masks`` and ``mask_default_value``: an optional tuple of
+  :py:class:`GenericMask <zen_garden.model.component.mask.mask.GenericMask>`
+  subclasses (see :ref:`adding_elements.restricting`) and the value that
+  masked-out entries take when the variable is used in an expression.
 
 .. code-block:: python
 
-    # zen_garden/elements/carrier/variables/flow_import.py
+    # zen_garden/model/component/variable/carrier/flow_import.py
     class FlowImport(GenericVariable):
         """Variable for import flow."""
 
         name = "flow_import"
-        symbol = r"F^{\mathrm{imp}}_{c,n,y,r}"
+        symbol = r"F^{\mathrm{imp}}"
         indices = (
-            "set_carriers",
-            "set_nodes",
-            "set_years",
-            "set_representative_hours",
+            SetCarriers,
+            SetNodes,
+            SetYears,
+            SetRepresentativeHours,
         )
-        doc = "Carrier imported from the grid at each node and representative hour."
+        doc = "Node- and time-dependent carrier import from the grid."
         unit_category = {"energy_quantity": 1, "time": -1}
-
-        bounds = (0.0, np.inf)
+        lower = 0.0
 
 The class is added to the element's variable list, e.g.
-:py:data:`CARRIER_VARIABLES <zen_garden.elements.carrier.variables.CARRIER_VARIABLES>`
-in ``zen_garden/elements/carrier/variables/__init__.py``, which the ``Carrier``
+:py:data:`CARRIER_VARIABLES <zen_garden.model.component.variable.carrier.CARRIER_VARIABLES>`
+in ``zen_garden/model/component/variable/carrier/__init__.py``, which the ``Carrier``
 element class exposes through its ``variables`` attribute.
 
 The base class's ``build`` classmethod resolves ``indices`` into canonical
 domain combinations and a structural mask through the model's set registry (for
-a single set, use a one-item tuple such as ``indices = ("set_years",)``), then
-registers the variable through
-``model_constructor.optimization_model.add_variable()``.
+a single set, use a one-item tuple such as ``indices = (SetYears,)``), then
+registers the variable in the variable registry
+(``optimization_model.variables.add_variable()``).
 
 .. tip::
 
     Binary and integer variables use ``variable_type = "binary"`` or
     ``variable_type = "integer"``, respectively.
     Compare for example the ``TechnologyInstallation`` variable in
-    ``zen_garden/elements/technology/variables/technology_installation.py``.
-
-.. tip::
-
-    A variable can restrict *which* indices are actually constructed by listing
-    reusable structural masks. For example, technology operation variables use
-    ``masks = (PowerOperationMask,)``. A completely false mask keeps an
-    addressable variable in the model API but creates no solver columns.
-    Each reusable mask is a ``GenericMask`` subclass. Construction can be
-    skipped entirely for the current configuration by overriding
-    ``should_construct``.
+    ``zen_garden/model/component/variable/technology/technology_installation.py``.
 
 The notation page uses ``.. model-component-table::`` with ``sets``,
-``parameters``, or ``variables`` as its argument. The directive reads the
-registered component classes directly, so updating ``symbol``, ``doc``,
-``indices``, or ``unit_category`` updates the published table automatically.
-
-Structural masks
-^^^^^^^^^^^^^^^^
-
-A structural mask describes indices at which a variable or constraint can
-affect a feasible solution. It is distinct from a boolean condition used to
-select a branch of an equation. Create reusable masks by subclassing
-``GenericMask``:
-
-.. code-block:: python
-
-    class PowerOperationMask(GenericMask):
-        name = "power_operation"
-        indices = (
-            "set_technologies",
-            "set_location",
-            "set_years",
-            "set_representative_hours",
-        )
-        dependencies = (CapacityAvailableMask,)
-
-        @classmethod
-        def get_mask(cls, model_constructor, registry):
-            capacity = registry[CapacityAvailableMask]
-            representative_hours = list(
-                model_constructor.optimization_model.sets[
-                    "set_representative_hours"
-                ]
-            )
-            return capacity.expand_dims(
-                {"set_representative_hours": representative_hours}, axis=-1
-            )
-
-This mask keeps the existing yearly capacity dimension and expands it over the
-common within-year operational hours. Dependencies are class references, which
-support direct editor navigation. They are constructed in topological order
-after all parameters and before variables. Cycles and
-duplicate names raise errors. A mask tuple assigned to a variable or constraint is
-always combined with AND; implement intentional OR logic inside a named
-composite mask. Masks may depend on sets,
-parameters, configuration, time mappings, and other masks, but not on variables
-or constraints.
-
-Masks use canonical ``set_technologies`` and ``set_location`` dimensions. The
-``MaskRegistry`` projects these onto technology subsets and nodes or edges, and
-broadcasts across additional target dimensions such as carriers.
-
-Like parameters, variables, and constraints, every mask is defined in its own
-module inside the ``masks`` package of the element that owns it. Shared
-technology masks therefore live in ``technology/masks``, while storage- and
-transport-specific masks live in their respective element packages. Each
-package re-exports its mask classes and provides a typed ``*_MASKS`` list for
-discoverability. Mask construction remains usage-driven: variables,
-constraints, and mask dependencies determine which masks the registry builds.
-Specialized elements may depend on masks from their parent element, but parent
-elements must not import masks from specialized elements.
-
-.. note::
-
-    The variables are available in the constraint's ``get_constraint`` method through
-    the ``model_constructor.optimization_model.variables[<variable_name>]`` attribute.
+``parameters``, ``variables`` or ``expressions`` as its argument. The directive
+reads the registered component classes directly, so updating ``symbol``,
+``doc``, ``indices``, or ``unit_category`` updates the published table
+automatically.
 
 .. _adding_elements.adding_constraints:
 
@@ -388,86 +403,300 @@ Adding Constraints
 ------------------
 
 A constraint is a class that inherits from
-:py:class:`GenericConstraint <zen_garden.model.component_types.constraint.GenericConstraint>`,
-declares a unique ``name``, and implements one ``get_constraint`` classmethod.
-The final base-class ``build`` method omits empty index domains, calls
-``should_construct``, obtains the single relation, applies the class's masks,
-and registers it. The
-class is added to the element's constraint list, e.g.
-:py:data:`CARRIER_CONSTRAINTS <zen_garden.elements.carrier.constraints.CARRIER_CONSTRAINTS>`
-in ``zen_garden/elements/carrier/constraints/__init__.py``, which the
-``Carrier`` element class exposes through its ``constraints`` attribute.
-
-Please follow the constraint guide in :ref:`linopy.linopy`.
-
-A constraint class can declare an immutable tuple of structural masks:
+:py:class:`GenericConstraint <zen_garden.model.component.constraint.constraint.GenericConstraint>`.
+It declares a unique ``name`` (starting with ``constraint_``), its ``indices``,
+optional ``masks``, its mathematical ``formulation``, and a ``define(m)`` hook
+that returns the constraint. The class is added to the element's constraint
+list, e.g. :py:data:`CARRIER_CONSTRAINTS
+<zen_garden.model.component.constraint.carrier.CARRIER_CONSTRAINTS>` in
+``zen_garden/model/component/constraint/carrier/__init__.py``, which the ``Carrier``
+element class exposes through its ``constraints`` attribute.
 
 .. code-block:: python
 
-    class ExampleConstraint(GenericConstraint):
-        name = "constraint_example"
-        indices = ("set_assets", "set_years")
-        masks = (AvailableAssetMask,)
+    # zen_garden/model/component/constraint/storage_technology/storage_level_max_constraint.py
+    class StorageLevelMaxConstraint(GenericConstraint):
+        """Limit the storage level to the installed energy capacity."""
+
+        name = "constraint_storage_level_max"
+        indices = (
+            SetStorageTechnologies,
+            SetNodes,
+            SetYears,
+            SetRepresentativeHoursStorage,
+        )
+        masks = (StorageStateMask,)
+        formulation = r"\sym{storage_level} \le \sym{capacity_energy}"
+
+        @staticmethod
+        def define(m):
+            return m.var(StorageLevel) <= m.var(CapacityEnergy)
+
+``define`` is a ``staticmethod`` that receives the model view ``m``
+(:py:class:`ModelView <zen_garden.model.model_view.ModelView>`) and returns the
+comparison of a left-hand and a right-hand side (``<=``, ``>=`` or ``==``). The
+final ``build`` method then
+
+1. skips the constraint if one of its index sets is empty or
+   ``should_construct`` returns ``False``,
+2. checks that the components read in ``define`` are exactly those referenced
+   in ``formulation`` (see :ref:`adding_elements.formulation`),
+3. applies the masks and drops rows with an infinite right-hand side,
+4. checks that the dimensions of the result match ``indices`` exactly, and
+5. registers the constraint.
+
+How to write the algebra itself (selecting, aligning, summing, combining) is
+described in the constraint guide :ref:`linopy.linopy`.
+
+``should_construct(cls, m)`` is an optional classmethod for a
+side-effect-free applicability check that depends on the configuration or the
+data, e.g. "only if a carbon budget is given". It receives the model view
+``m`` too (``m.param(X)``, ``m.config``, …); its reads are not compared with
+the formulation. An empty index set does not need
+it: it already skips the constraint. Conditions that select different
+mathematical branches belong in ``define``, not in a mask.
+
+.. _adding_elements.model_view:
+
+The model view ``m``
+^^^^^^^^^^^^^^^^^^^^
+
+``m`` gives read access to everything a formulation needs, with clear error
+messages when a component is not available:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Call
+     - Returns
+   * - ``m.var(X)``
+     - The variable ``X`` (a class or its name).
+   * - ``m.param(X)``
+     - The values of parameter ``X`` as an ``xarray.DataArray``.
+   * - ``m.expr(X)``
+     - The expression ``X``. ``m.expr(X, default=0)`` returns ``0`` if ``X``
+       was skipped (empty index set or ``should_construct``); without
+       ``default``, a skipped expression raises.
+   * - ``m.var(X, restrict=True)``
+     - ``X`` restricted to the caller's indices: a dimension of ``X`` for which
+       the caller has a subset (e.g. ``set_technologies`` and
+       ``set_storage_technologies``) is selected to the subset and renamed. It
+       raises if two of the caller's indices are subsets of the same dimension.
+       Also for ``m.param`` and ``m.expr``.
+   * - ``m.mask(X)``, ``m.relation(R)``
+     - A built mask; the Boolean mask of a relation set.
+   * - ``m.sets[SetX]``
+     - The members of a set; ``m.sets`` is the set registry.
+   * - ``m.config``, ``m.time_steps``
+     - The configuration and the time-step mappings.
+   * - ``m.elements``
+     - The element registry, for the rare hook that needs an element's
+       attributes; not recorded as a read.
+   * - ``m.template(X)``
+     - Zeros on the coordinates of variable ``X``, for broadcasting only.
+
+Shared helper functions, such as ``diffusion_rate(m)`` in
+``zen_garden/model/component/helper/technology/diffusion.py``, take ``m`` as well, so the
+components they read are recorded for the formulation check. Because
+``should_construct`` also receives ``m``, the same helpers serve both hooks.
+
+.. _adding_elements.formulation:
+
+The formulation
+^^^^^^^^^^^^^^^
+
+``formulation`` is the mathematical formulation in LaTeX (a raw string). It is
+the source of truth of the documentation: the ``component_formulation``
+directive renders it on the :ref:`mathematical_formulation.mathematical_formulation`
+page, and nothing else needs to be written by hand. Components are referenced
+by name with placeholders, which are resolved from the component declarations:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Placeholder
+     - Renders as
+   * - ``\sym{capacity}``
+     - The symbol of ``capacity`` with subscripts generated from its indices,
+       e.g. :math:`K_{h,p,y}`.
+   * - ``\sym[h,n,y-1]{capacity}``
+     - The symbol with explicit subscripts, e.g. for a previous year or when
+       the caller uses a subset index.
+   * - ``\sym[]{capacity}``
+     - The symbol without subscripts.
+   * - ``\idx{set_nodes}``, ``\set{set_nodes}``
+     - The index letter :math:`n` and the set :math:`\mathcal{N}`.
+
+A constraint renders as ``<formulation> \quad \forall <domain>`` and an
+expression as ``<symbol> := <formulation> \quad \forall <domain>``. The domain
+is generated from ``indices``; do not write it. Write the natural mathematical
+form, e.g. :math:`F \le \ell K`, even if the code builds ``ℓK - F >= 0``.
+
+When the component is built, ``build`` compares the components read through
+``m`` (``m.var``, ``m.param``, ``m.expr``, also inside helpers) with the
+``\sym{...}`` references of the formulation. Both sets must be equal, otherwise
+``build`` raises a ``ValueError`` that lists the differences. So the
+documented formulation cannot drift away from the code. A read that is only
+needed for a shape uses ``m.template(X)``. If a term is optional, read it with
+``m.expr(X, default=0)``: the read is recorded even when ``X`` was skipped.
+
+Check the rendering with:
+
+.. code-block:: python
+
+    from zen_garden.utils.notation import Notation
+    print(Notation.for_model().render_formulation(StorageLevelMaxConstraint))
+
+.. _adding_elements.notation:
+
+Notation conventions
+^^^^^^^^^^^^^^^^^^^^
+
+- Parameters use lower-case letters, variables and expressions upper-case
+  letters. Typical base letters: :math:`F` hourly flows, :math:`K` and
+  :math:`E` power and energy capacity, :math:`\Delta K` capacity additions,
+  :math:`M` emissions, :math:`C` costs, :math:`I` overnight investment cost,
+  :math:`z` binary variables.
+- ``symbol`` is the base symbol only. Subscripts are generated from
+  ``indices``; a symbol of an indexed component must not contain subscripts.
+- Superscripts are ``\mathrm{word,word}`` with words from
+  ``zen_garden.utils.notation.ABBREVIATIONS``. Add a new word there with its
+  meaning.
+- Full symbols (base symbol and superscript) are unique across all components.
+- Every set declares its index letter; subsets share the letter of the parent
+  set. Letters are unique across set families, and a component never uses the
+  same letter twice.
+
+The contract test checks all of these rules.
+
+.. _adding_elements.restricting:
+
+Restricting where a component exists
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A component is indexed by the full product of its index sets unless something
+makes it sparse. Choose the mechanism by what decides the sparsity:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 40 35
+
+   * - Mechanism
+     - Use when
+     - Example
+   * - Subset index
+     - The component exists for a subset of a domain (a subset declared with
+       ``subset_of``).
+     - ``indices = (SetStorageTechnologies, ...)``
+   * - Relation set (default)
+     - A structural combination of domain members is valid or not; it applies
+       to every variable and parameter on these dimensions unless
+       ``apply_by_default = False``.
+     - ``RelationTechnologyLocation``: technologies only at their locations.
+   * - ``index_relations`` / ``exclude_relations``
+     - A component needs a relation that is not applied by default, or must
+       not use a default relation. Constraints apply no default relations;
+       their ``index_relations`` add some explicitly.
+     - ``index_relations = (RelationTechnologyReferenceCarrier,)``
+   * - Mask (``masks``)
+     - The sparsity depends on parameter data or the configuration, e.g. a
+       technology without capacity cannot operate.
+     - ``masks = (PowerOperationMask,)``
+   * - ``should_construct``
+     - The whole component is switched on or off by the configuration or data.
+     - Only build the budget constraint if a budget is given.
+   * - ``.where(...)`` in ``define``
+     - A condition selects between branches of one equation, not where the
+       component exists.
+     - Set the right-hand side to zero where a price is infinite.
+
+Masks are reusable :py:class:`GenericMask
+<zen_garden.model.component.mask.mask.GenericMask>` classes:
+
+.. code-block:: python
+
+    class PowerOperationMask(GenericMask):
+        name = "power_operation"
+        indices = (
+            SetTechnologies,
+            SetLocation,
+            SetYears,
+            SetRepresentativeHours,
+        )
 
         @classmethod
-        def get_constraint(cls, model_constructor):
-            return ...
+        def get_mask(cls, m):
+            capacity = m.mask(CapacityAvailableMask)
+            representative_hours = list(m.sets[SetRepresentativeHours])
+            return capacity.expand_dims(
+                {"set_representative_hours": representative_hours}, axis=-1
+            )
 
-An empty registered index set automatically omits the constraint, so
-``should_construct`` is only needed for other configuration-dependent behavior.
-``GenericConstraint.build`` aligns and combines these masks with the
-constraint's own Linopy mask and finite right-hand side. Use
-``should_construct`` only for a side-effect-free applicability check. Conditions
-that formulate different mathematical branches should remain in
-``get_constraint`` rather than being extracted into structural masks. The final
-``build`` method verifies that the returned constraint dimensions exactly match
-the declared ``indices`` tuple before registration.
+Masks are built after all parameters and before variables; ``m.mask(X)``
+builds mask ``X`` first if needed. A tuple of masks is combined with logical
+AND; implement intentional
+OR logic inside a named composite mask. Masks may depend on sets, parameters,
+configuration, time mappings, and other masks, but not on variables or
+constraints. Masks use the canonical ``set_technologies`` and ``set_location``
+dimensions; the ``MaskRegistry`` projects them onto technology subsets and
+nodes or edges, and broadcasts them across additional dimensions such as
+carriers. Every mask lives in its own module in the ``masks`` package of the
+element that owns it; specialized elements may use masks of their parent
+element, but not the other way round.
+
+.. _adding_elements.adding_expressions:
 
 Reusable Expressions
 --------------------
 
 Algebra reused by constraints or objectives, and logically independent parts of
-a complicated equation, should be a named ``GenericExpression`` in the owning
-element's ``expressions`` package. Each expression module contains one class:
+a complicated equation, should be a named :py:class:`GenericExpression
+<zen_garden.model.component.expression.expression.GenericExpression>` in the owning
+element's ``expressions`` package. An expression is declared like a
+constraint, with a ``symbol`` and a ``unit_category`` in addition:
 
 .. code-block:: python
 
-    class AnnualImportQuantity(GenericExpression):
-        """Annual imported energy by carrier, node, and year.
+    # zen_garden/model/component/expression/transport_technology/flow_transport_loss.py
+    class FlowTransportLoss(GenericExpression):
+        """Hourly carrier flow lost along a transport edge."""
 
-        Dimensions: set_carriers, set_nodes, set_years.
-        Dependencies: none.
-        """
+        name = "flow_transport_loss"
+        symbol = r"F^{\mathrm{loss}}"
+        unit_category = {"energy_quantity": 1, "time": -1}
+        indices = (
+            SetTransportTechnologies,
+            SetEdges,
+            SetYears,
+            SetRepresentativeHours,
+        )
+        masks = (PowerOperationMask, FiniteTransportRouteMask)
+        mask_default_value = 0.0
+        formulation = r"\sym{transport_loss_factor} \, \sym{flow_transport}"
 
-        name = "annual_import_quantity"
-        indices = ("set_carriers", "set_nodes", "set_years")
-        dependencies = ()
+        @staticmethod
+        def define(m):
+            return m.param(TransportLossFactor) * m.var(FlowTransport)
 
-        @classmethod
-        def get_expression(cls, model_constructor):
-            model = model_constructor.optimization_model
-            return (
-                model.variables["flow_import"]
-                * model.parameters.weight_representative_hours
-            ).sum("set_representative_hours")
+It renders as
 
-List the class in the owning element's ``*_EXPRESSIONS`` registry. Dependencies
-refer to expression classes and may cross element packages. Construction rejects
-duplicate names, missing dependencies, and dependency cycles. Consumers access
-the result through ``optimization_model.expressions[<name>]``. ``indices`` lists
-the returned public dimensions and omits Linopy's internal ``_term`` dimension;
-the final ``build`` method verifies this declaration before registration. An
-expression whose declared registered index set is empty is omitted automatically.
-Document the expression's physical meaning in its class docstring and declare
-its indices and named expression dependencies on the class.
+.. math::
 
-Keep the complete formulation owned by one expression in ``get_expression``.
-When a small class-local calculation improves readability, implement it as a
-private static method. Use a module-level utility only when multiple components
-consume the same independently meaningful domain operation; selecting different
-formulations through a helper argument is not considered reuse.
+    F^{\mathrm{loss}}_{h,e,y,r} := \lambda^{\mathrm{trans}}_{h,e} \,
+    F^{\mathrm{trans}}_{h,e,y,r} \quad \forall h \in \mathcal{H}^{\mathrm{trans}},\
+    e \in \mathcal{E},\ y \in \mathcal{Y},\ r \in \mathcal{R}_{y}
 
-Every concrete constraint module must contain exactly one class, one ``name``,
-and one ``get_constraint``. Splitting related equations is intentional; share
-their algebra through expressions rather than emitting multiple constraints
-from one class.
+List the class in the owning element's ``*_EXPRESSIONS`` registry, in any
+position: ``m.expr(X)`` builds expression ``X`` on first read, also across
+element packages. Construction rejects duplicate names and expressions that
+read each other in a cycle. ``indices`` lists the returned dimensions
+and omits Linopy's internal ``_term`` dimension; the final ``build`` method
+verifies this declaration. An expression whose index set is empty is skipped
+and other components read it with ``m.expr(X, default=0)``.
+
+A module contains one component class, and a constraint class returns one
+relation. Related equations use separate modules and share expressions or
+helper functions that take ``m``. Selecting different formulations through a
+helper argument is not reuse; write two components instead.

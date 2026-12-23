@@ -20,9 +20,12 @@ symbols.
 
 **Naming conventions.** Code names use ``snake_case`` and set names begin with
 ``set_``. Mathematical sets use calligraphic uppercase letters, parameters use
-lowercase letters, and variables use uppercase letters. Superscripts describe
-roles or types; subscripts are indices and are omitted when implied—for example,
-:math:`t \in \mathcal{T}_y` already identifies year :math:`y`.
+lowercase letters, and variables and expressions use uppercase letters.
+Superscripts describe roles or types and use a fixed list of abbreviations
+(``zen_garden.utils.notation.ABBREVIATIONS``). Subscripts are generated from the
+indices of each component: every set declares its index letter, e.g.
+:math:`n \in \mathcal{N}`, and subsets share the letter of their parent set,
+e.g. :math:`h \in \mathcal{H}^{\mathrm{stor}}`.
 
 .. _notation.sets:
 
@@ -44,3 +47,14 @@ Variables
 =========
 
 .. model-component-table:: variables
+
+.. _notation.expressions:
+
+Expressions
+===========
+
+Expressions are named linear combinations of variables and parameters that
+constraints and the objective reuse. An expression without a symbol is shown
+with a dash.
+
+.. model-component-table:: expressions

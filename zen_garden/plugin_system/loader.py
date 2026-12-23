@@ -10,7 +10,7 @@ from types import ModuleType
 
 from zen_garden.config import Config, ConfigBase
 from zen_garden.plugin_system.events import EventPublisher
-from zen_garden.workflow_step import workflow_step
+from zen_garden.utils.workflow_step import workflow_step
 
 ENTRY_POINT_GROUP = "zen_garden.plugins"
 

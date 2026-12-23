@@ -41,7 +41,7 @@ Each of these elements is described in detail below:
   classes into the documentation (see :ref:`documentation.docstrings`). It
   also contains ``workflow_diagram.py``, which generates the run-sequence
   diagram on the :ref:`API reference <api_reference.api_reference>` page from
-  the ``@workflow_step`` markers in :py:mod:`zen_garden.workflow_step`, so
+  the ``@workflow_step`` markers in :py:mod:`zen_garden.utils.workflow_step`, so
   that diagram cannot drift from the code it describes.
 
 * ``dataset_examples`` - a folder containing the input files for the
@@ -410,24 +410,24 @@ are followed by the dotted path of a class or method, respectively.
 
 .. code::
 
-    .. docstring_class:: zen_garden.elements.carrier.Carrier
+    .. docstring_class:: zen_garden.model.element.carrier.Carrier
 
-    .. docstring_method:: zen_garden.elements.conversion_technology.constraints.CapacityFactorConversionConstraint.get_constraint
+.. _documentation.component_formulation:
 
-Constraint docstrings are divided into ``Summary:``, ``Formulation:``, and
-``Notation:`` sections. Use the ``sections`` option to select any subset and
-control its rendering order. For example, the mathematical formulation pages
-exclude the notation definitions because those are maintained in the notation
-tables:
+Formulations of constraints and expressions
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The mathematical formulation of a constraint or an expression is written in
+its ``formulation`` attribute (see :ref:`adding_elements.formulation`), not in a
+docstring. The ``component_formulation`` directive renders it as a numbered
+equation, under a heading made from the component's ``name`` and its
+one-sentence ``doc``:
 
 .. code::
 
-    .. docstring_method:: zen_garden.elements.conversion_technology.constraints.CapacityFactorConversionConstraint.get_constraint
-       :sections: summary, formulation
+    .. component_formulation:: zen_garden.model.component.constraint.conversion_technology.CapacityFactorConversionConstraint
 
-Equations inserted with ``docstring_method`` are numbered automatically. The
-extension gives each unlabeled ``math`` directive an internal label based on
-the current documentation page, the fully qualified method name, and the
-equation's position within that method. This keeps labels unique when the same
-docstring is rendered on multiple pages while equation numbers remain local to
-each page. Explicit labels, if present, are preserved.
+The placeholders of the formulation are resolved from the component
+declarations, and the domain (``\forall ...``) is generated from ``indices``.
+Changing a symbol or an index set therefore updates every formulation that
+uses it.

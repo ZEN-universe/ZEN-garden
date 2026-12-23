@@ -1,16 +1,16 @@
 """The optimization model: the linopy model plus the component registries
-(sets, parameters, expressions, variables, constraints) from all elements."""
+(sets, parameters, masks, variables, expressions, constraints) from all elements.
+
+It only holds the result of a construction run; the components are built into
+it by :class:`~zen_garden.model.builder.ModelBuilder`.
+"""
 
 from typing import TYPE_CHECKING
 
 from linopy import Model as LinopyModel
 
 from zen_garden.model.registries.constraint import ConstraintRegistry
-from zen_garden.model.registries.expression import (
-    ExpressionKey,
-    ExpressionRegistry,
-    ExpressionValue,
-)
+from zen_garden.model.registries.expression import ExpressionRegistry
 from zen_garden.model.registries.mask import MaskRegistry
 from zen_garden.model.registries.parameter import ParameterRegistry
 from zen_garden.model.registries.set_registry import SetRegistry
@@ -18,7 +18,7 @@ from zen_garden.model.registries.variable import VariableRegistry
 
 if TYPE_CHECKING:
     from zen_garden.model.schema import ModelSchema
-    from zen_garden.service_container import ServiceContainer
+    from zen_garden.utils.service_container import ServiceContainer
 
 
 class OptimizationModel:
@@ -50,27 +50,3 @@ class OptimizationModel:
     def config(self):
         """Return the canonical configuration from the model schema."""
         return self.model_schema.config
-
-    def add_variable(self, *args, **kwargs):
-        """Add variables to the model.
-        See :meth:`zen_garden.model.registries.variable.VariableRegistry.add_variable`.
-        """
-        self.variables.add_variable(*args, **kwargs)
-
-    def add_parameter(self, *args, **kwargs):
-        """Add parameters to the model.
-        See :meth:`~zen_garden.model.registries.parameter.ParameterRegistry`.
-        """
-        self.parameters.add_parameter(*args, **kwargs)
-
-    def add_expression(
-        self, name: ExpressionKey, expression: ExpressionValue, **metadata
-    ) -> None:
-        """Register a reusable expression created during model construction."""
-        self.expressions.add(name, expression, **metadata)
-
-    def add_constraint(self, *args, **kwargs):
-        """Add constraints to the model.
-        See :meth:`~zen_garden.model.registries.constraint.ConstraintRegistry`.
-        """
-        self.constraints.add_constraint(*args, **kwargs)

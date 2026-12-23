@@ -10,44 +10,49 @@ from linopy import Model
 from pint import UnitRegistry
 
 from zen_garden.config import Analysis, Solver, System
-from zen_garden.elements.carrier.expressions import CARRIER_EXPRESSIONS
-from zen_garden.elements.carrier.variables import CARRIER_VARIABLES
-from zen_garden.elements.energy_system.expressions import ENERGY_SYSTEM_EXPRESSIONS
-from zen_garden.elements.energy_system.variables import ENERGY_SYSTEM_VARIABLES
-from zen_garden.elements.storage_technology.expressions import (
+from zen_garden.model.builder import ModelBuilder
+from zen_garden.model.component.expression.carrier import CARRIER_EXPRESSIONS
+from zen_garden.model.component.expression.energy_system import (
+    ENERGY_SYSTEM_EXPRESSIONS,
+)
+from zen_garden.model.component.expression.expression import GenericExpression
+from zen_garden.model.component.expression.storage_technology import (
     STORAGE_TECHNOLOGY_EXPRESSIONS,
 )
-from zen_garden.elements.storage_technology.expressions.capacity_previous_energy import (  # noqa: E501
+from zen_garden.model.component.expression.storage_technology.capacity_previous_energy import (  # noqa: E501
     CapacityPreviousEnergy,
 )
-from zen_garden.elements.storage_technology.masks import (
-    EnergyCapacityAvailableMask,
-)
-from zen_garden.elements.storage_technology.variables import (
-    STORAGE_TECHNOLOGY_VARIABLES,
-)
-from zen_garden.elements.storage_technology.variables.capacity_addition_energy import (  # noqa: E501
-    CapacityAdditionEnergy,
-)
-from zen_garden.elements.storage_technology.variables.capacity_energy import (
-    CapacityEnergy,
-)
-from zen_garden.elements.technology.expressions import TECHNOLOGY_EXPRESSIONS
-from zen_garden.elements.technology.expressions.capacity_previous import (
+from zen_garden.model.component.expression.technology import TECHNOLOGY_EXPRESSIONS
+from zen_garden.model.component.expression.technology.capacity_previous import (
     CapacityPrevious,
 )
-from zen_garden.elements.technology.masks import CapacityAvailableMask
-from zen_garden.elements.technology.variables import TECHNOLOGY_VARIABLES
-from zen_garden.elements.technology.variables.capacity import Capacity
-from zen_garden.elements.technology.variables.capacity_addition import CapacityAddition
-from zen_garden.elements.transport_technology.expressions import (
+from zen_garden.model.component.expression.transport_technology import (
     TRANSPORT_TECHNOLOGY_EXPRESSIONS,
 )
-from zen_garden.elements.transport_technology.variables import (
+from zen_garden.model.component.mask.storage_technology import (
+    EnergyCapacityAvailableMask,
+)
+from zen_garden.model.component.mask.technology import CapacityAvailableMask
+from zen_garden.model.component.variable.carrier import CARRIER_VARIABLES
+from zen_garden.model.component.variable.energy_system import ENERGY_SYSTEM_VARIABLES
+from zen_garden.model.component.variable.storage_technology import (
+    STORAGE_TECHNOLOGY_VARIABLES,
+)
+from zen_garden.model.component.variable.storage_technology.capacity_addition_energy import (  # noqa: E501
+    CapacityAdditionEnergy,
+)
+from zen_garden.model.component.variable.storage_technology.capacity_energy import (
+    CapacityEnergy,
+)
+from zen_garden.model.component.variable.technology import TECHNOLOGY_VARIABLES
+from zen_garden.model.component.variable.technology.capacity import Capacity
+from zen_garden.model.component.variable.technology.capacity_addition import (
+    CapacityAddition,
+)
+from zen_garden.model.component.variable.transport_technology import (
     TRANSPORT_TECHNOLOGY_VARIABLES,
 )
-from zen_garden.model.component_types.expression import GenericExpression
-from zen_garden.model.construction_service import ModelConstructionService
+from zen_garden.model.model_view import call_hook
 from zen_garden.model.registries.expression import ExpressionRegistry
 from zen_garden.postprocess.postprocess import Postprocess
 from zen_garden.postprocess.results.component_map import ComponentMap
@@ -86,9 +91,11 @@ class _DimensionlessExpression(GenericExpression):
     indices = ()
     unit_category = {}
     doc = "The dimensionless constant one."
+    symbol = "X^{one}"
+    formulation = "1"
 
-    @classmethod
-    def get_expression(cls, model_constructor):
+    @staticmethod
+    def define(m):
         return xr.DataArray(1.0)
 
 
@@ -97,9 +104,11 @@ class _IndexedExpression(GenericExpression):
     indices = ("set_test",)
     unit_category = {"money": 1}
     doc = "A test expression indexed by the test set."
+    symbol = "X^{test}"
+    formulation = "1"
 
-    @classmethod
-    def get_expression(cls, model_constructor):
+    @staticmethod
+    def define(m):
         return xr.DataArray([1.0], dims="set_test")
 
 
@@ -111,23 +120,41 @@ def test_expression_contract_and_selection():
 
             name = "missing_units"
             indices = ()
+            symbol = "X"
+            formulation = "1"
 
-            @classmethod
-            def get_expression(cls, model_constructor):
+            @staticmethod
+            def define(m):
                 return xr.DataArray(1.0)
 
-    with pytest.raises(TypeError, match="must not define 'symbol'"):
+    class _ExpressionWithSymbol(GenericExpression):
+        """Expressions may declare a symbol."""
 
-        class _ExpressionWithSymbol(GenericExpression):
-            """Expression intentionally declaring a forbidden symbol."""
+        name = "expression_with_symbol"
+        indices = ()
+        unit_category = {}
+        symbol = "X"
+        formulation = "1"
 
-            name = "expression_with_symbol"
+        @staticmethod
+        def define(m):
+            return xr.DataArray(1.0)
+
+    assert _ExpressionWithSymbol.symbol == "X"
+
+    with pytest.raises(TypeError, match="symbol must be a non-empty string"):
+
+        class _ExpressionWithEmptySymbol(GenericExpression):
+            """Expression intentionally declaring an empty symbol."""
+
+            name = "expression_with_empty_symbol"
             indices = ()
             unit_category = {}
-            symbol = "X"
+            symbol = " "
+            formulation = "1"
 
-            @classmethod
-            def get_expression(cls, model_constructor):
+            @staticmethod
+            def define(m):
                 return xr.DataArray(1.0)
 
     assert _DimensionlessExpression.unit_category == {}
@@ -313,8 +340,7 @@ def test_previous_capacity_expression():
     capacity = xr.DataArray([[[5.0]], [[4.0]], [[np.nan]]], coords=coordinates)
     additions = xr.DataArray([[[0.0]], [[1.5]], [[np.nan]]], coords=coordinates)
     model = SimpleNamespace(variables={Capacity: capacity, CapacityAddition: additions})
-    constructor = SimpleNamespace(optimization_model=model)
-    previous = CapacityPrevious.get_expression(constructor)
+    previous = CapacityPrevious.define(SimpleNamespace(var=model.variables.get))
     assert previous.sel(set_technologies="existing").item() == 5.0
     assert previous.sel(set_technologies="new").item() == 2.5
     assert np.isnan(previous.sel(set_technologies="inactive").item())
@@ -331,8 +357,9 @@ def test_previous_capacity_expression():
             CapacityAdditionEnergy: xr.DataArray([[[3.0]]], coords=energy_coordinates),
         }
     )
-    energy_previous = CapacityPreviousEnergy.get_expression(
-        SimpleNamespace(optimization_model=energy_model)
+    energy_previous = call_hook(
+        CapacityPreviousEnergy,
+        SimpleNamespace(optimization_model=energy_model),
     )
     assert energy_previous.item() == 5.0
     assert CapacityPreviousEnergy.masks == (EnergyCapacityAvailableMask,)
@@ -349,7 +376,7 @@ def test_objective_requires_scalar_expression(sense):
         lp_model=lp_model,
         objective_constant=0.0,
     )
-    service = ModelConstructionService.__new__(ModelConstructionService)
+    service = ModelBuilder.__new__(ModelBuilder)
     service.optimization_model = optimization_model
     service.model_schema = SimpleNamespace(
         config=SimpleNamespace(
@@ -357,13 +384,13 @@ def test_objective_requires_scalar_expression(sense):
             solver=SimpleNamespace(run_diagnostics=False),
         )
     )
-    service._construct_objective()
+    service._build_objective()
     assert lp_model.objective.sense == sense
     assert optimization_model.objective_constant == 2.0
 
     service.model_schema.config.analysis.objective = "unknown_expression"
     with pytest.raises(KeyError, match="Available expressions"):
-        service._construct_objective()
+        service._build_objective()
 
     dimensional_model = Model()
     dimensional_variable = dimensional_model.add_variables(
@@ -378,7 +405,7 @@ def test_objective_requires_scalar_expression(sense):
     )
     service.model_schema.config.analysis.objective = "indexed_expression"
     with pytest.raises(ValueError, match="explicit sum or selection"):
-        service._construct_objective()
+        service._build_objective()
 
     mismatch_registry = ExpressionRegistry()
     mismatch_registry.add(_DimensionlessExpression, dimensional_variable)
@@ -389,7 +416,7 @@ def test_objective_requires_scalar_expression(sense):
     )
     service.model_schema.config.analysis.objective = "dimensionless_expression"
     with pytest.raises(ValueError, match=r"despite declaring indices=\(\)"):
-        service._construct_objective()
+        service._build_objective()
 
     unit_registry = UnitRegistry()
     postprocess = Postprocess.__new__(Postprocess)

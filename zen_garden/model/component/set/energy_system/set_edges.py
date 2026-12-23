@@ -1,0 +1,15 @@
+from zen_garden.model.component.set.set import GenericDomainSet
+
+from .set_location import SetLocation
+
+
+class SetEdges(GenericDomainSet):
+    name = "set_edges"
+    index_symbol = r"e"
+    set_symbol = r"\mathcal{E}"
+    doc = "Set of edges."
+    subset_of = SetLocation
+
+    @classmethod
+    def get_data(cls, builder):
+        return builder.network_topology.set_edges

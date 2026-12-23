@@ -7,14 +7,14 @@ from typing import TYPE_CHECKING, Any, cast
 import numpy as np
 import pandas as pd
 
-from zen_garden.model.element import Element
+from zen_garden.model.element.element import Element
 
 if TYPE_CHECKING:
     from zen_garden.input.attribute_data_loader import AttributeDataLoader
     from zen_garden.model.element_registry import ElementRegistry
     from zen_garden.model.schema import ModelSchema
     from zen_garden.model.time_steps import TimeStepsDicts
-    from zen_garden.types import YearSpecificTs
+    from zen_garden.utils.types import YearSpecificTs
 
 logger = logging.getLogger(__name__)
 

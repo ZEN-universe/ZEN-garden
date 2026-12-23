@@ -14,4 +14,4 @@ Input data
     zen_garden.input.unit_converter
     zen_garden.input.time_series_aggregation
     zen_garden.input.data_loading_service
-    zen_garden.workflow.scaling
+    zen_garden.utils.scaling

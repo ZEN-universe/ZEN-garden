@@ -8,7 +8,7 @@ from typing import Sequence, TypeVar
 import pandas as pd
 import xarray as xr
 
-from zen_garden.model.component_types.component import GenericComponent
+from zen_garden.model.component.component import GenericComponent
 from zen_garden.model.registries.set import DomainSet
 
 logger = logging.getLogger(__name__)

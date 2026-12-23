@@ -64,24 +64,50 @@ inherited unchanged from ``Element``.
    title: Model Construction
    ---
    classDiagram
-       class ModelConstructor
-       class ElementRegistry
+       class ModelBuilder {
+           +optimization_model
+           +model_schema
+           +element_registry
+           +network_topology
+           +time_steps
+           +build()
+           +require(kind, component)
+           +element_class_of(component)
+       }
+       class LazyBuilder {
+           +declare(kind, name, build)
+           +require(kind, name)
+           +require_all(kind)
+       }
+       class ModelView {
+           +var() param() expr() mask()
+           +sets config time_steps elements
+           +reads
+       }
        class OptimizationModel
+       class ElementRegistry
        class ModelSchema
        class NetworkTopology
        class TimeStepsDicts
 
-       ModelConstructor --> ElementRegistry
-       ModelConstructor --> OptimizationModel
-       ModelConstructor --> ModelSchema
-       ModelConstructor --> NetworkTopology
-       ModelConstructor --> TimeStepsDicts
+       ModelBuilder *-- LazyBuilder
+       ModelBuilder --> OptimizationModel : builds into
+       ModelBuilder --> ModelSchema
+       ModelBuilder --> ElementRegistry
+       ModelBuilder --> NetworkTopology
+       ModelBuilder --> TimeStepsDicts
+       ModelView --> ModelBuilder : require()
 
-There is one ``ModelConstructor`` instance per element *type* (not per
-concrete element); it reads that type's declared sets, parameters, variables,
-and constraints off the element class and builds them through the
-collaborators shown above. No subclassing is needed to add a new element
-type.
+There is one ``ModelBuilder`` per construction run. It reads the declared
+sets, parameters, variables, expressions and constraints off every element
+class, builds them in phases into the ``OptimizationModel`` and finally sets
+the objective. Each component's ``build`` receives the builder: set hooks
+(``get_data``, ``get_combinations``) read the schema, the network topology and
+the element registry from it, while formulation hooks (``define``,
+``compute``, ``get_mask``, ``get_bounds``, ``should_construct``) receive a
+``ModelView`` ``m``. A parameter, mask or expression read through ``m`` is
+built on that first read (``LazyBuilder``). No subclassing is needed to add a
+new element type.
 
 
 .. mermaid::
@@ -135,6 +161,8 @@ type.
        class GenericDomainSet
        class GenericRelationSet
        class GenericParameter
+       class InputParameter
+       class DerivedParameter
        class GenericVariable
        class GenericConstraint
 
@@ -151,6 +179,8 @@ type.
        OptimizationModel *-- ConstraintRegistry
        GenericDomainSet ..> SetRegistry : build()
        GenericRelationSet ..> SetRegistry : build()
+       GenericParameter <|-- InputParameter
+       GenericParameter <|-- DerivedParameter
        GenericParameter ..> ParameterRegistry : build()
        GenericVariable ..> VariableRegistry : build()
        GenericConstraint ..> ConstraintRegistry : build()
@@ -161,7 +191,8 @@ independent domains and sparse typed relations, respectively.
 ``GenericParameter``, ``GenericVariable``, and ``GenericConstraint`` declare the
 other model components (see :ref:`adding_elements.structure` and
 :ref:`linopy.linopy`); each subclass's ``build`` method populates the matching
-registry.
+registry. A parameter is an ``InputParameter`` (read from the input data) or a
+``DerivedParameter`` (computed during model construction).
 
 
 .. mermaid::
@@ -182,5 +213,4 @@ registry.
        class UnitConverter
        class Scaling
        class DatasetPathResolver
-       class ModelConstructionService
        class ElementFactory

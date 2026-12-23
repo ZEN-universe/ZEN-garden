@@ -14,13 +14,16 @@ calculations are documented separately in :ref:`api_reference.expressions`.
 
    Important notes on the development and maintenance of this formulation:
 
-   * Constraint ``get_constraint`` docstrings are the source of truth for equations and
-     implementation-specific conditions. They expand reused expressions into variables
-     and parameters. Each constraint is rendered under its declared name using only the
-     summary and formulation sections. Do not write constraint equations into this file.
-     If an equation changes, its docstring should be updated in the same change.
-   * Objective formulas come from the selected expression's declarative ``doc`` field.
-     Update that field when an objective expression changes.
+   * The ``formulation`` attribute of each constraint and expression is the source
+     of truth for equations and implementation-specific conditions. It is rendered
+     with the ``component_formulation`` directive under the component's declared
+     name and one-line ``doc``; symbols, subscripts and the domain are generated
+     from the referenced components. Do not write equations into this file. If an
+     equation changes, update the ``formulation`` in the same change (a build-time
+     check requires it to reference exactly the components that ``define(m)``
+     reads).
+   * Objectives are rendered the same way from the ``formulation`` of the selected
+     expression.
    * :ref:`notation.notation` is the source of truth for sets, parameters,
      variables, symbols, time-step types, descriptions, and units. If a
      symbol or component description changes, its entry in the notation tables
@@ -37,8 +40,7 @@ Total discounted system cost
 The default ``total_cost`` objective minimizes the complete discounted system
 cost over all modeled years.
 
-.. component_documentation:: zen_garden.elements.energy_system.expressions.TotalCost
-   :include-summary:
+.. component_formulation:: zen_garden.model.component.expression.energy_system.TotalCost
 
 Total carbon emissions
 ^^^^^^^^^^^^^^^^^^^^^^
@@ -46,8 +48,7 @@ Total carbon emissions
 The previously supported emissions objective, ``total_carbon_emissions``,
 selects cumulative emissions at the final modeled year.
 
-.. component_documentation:: zen_garden.elements.energy_system.expressions.TotalCarbonEmissions
-   :include-summary:
+.. component_formulation:: zen_garden.model.component.expression.energy_system.TotalCarbonEmissions
 
 Other objectives
 ^^^^^^^^^^^^^^^^
@@ -72,20 +73,22 @@ exports; shed demand reduces served demand. Their notation is defined in
 
 .. _mathematical_formulation.nodal_carrier_balance:
 
-.. docstring_method:: zen_garden.elements.carrier.constraints.NodalEnergyBalanceConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.carrier.NodalEnergyBalanceConstraint
+
+.. component_formulation:: zen_garden.model.component.expression.carrier.NodalNetSupply
 
 Setting an import or export availability to infinity removes the corresponding
 availability limit.
 
-.. docstring_method:: zen_garden.elements.carrier.constraints.AvailabilityImportConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.carrier.AvailabilityImportConstraint
 
-.. docstring_method:: zen_garden.elements.carrier.constraints.AvailabilityExportConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.carrier.AvailabilityExportConstraint
 
-.. docstring_method:: zen_garden.elements.carrier.constraints.AvailabilityImportYearlyConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.carrier.AvailabilityImportYearlyConstraint
 
-.. docstring_method:: zen_garden.elements.carrier.constraints.AvailabilityExportYearlyConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.carrier.AvailabilityExportYearlyConstraint
 
-.. docstring_method:: zen_garden.elements.carrier.constraints.LimitShedDemandConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.carrier.LimitShedDemandConstraint
 
 
 .. _model_formulation_docstrings.emissions:
@@ -98,13 +101,13 @@ The parameter and variable definitions used by these constraints are provided
 in :ref:`notation.notation`. The emissions calculations used by the limits are
 documented in :ref:`api_reference.expressions`.
 
-.. docstring_method:: zen_garden.elements.energy_system.constraints.CarbonEmissionsAnnualLimitConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.energy_system.CarbonEmissionsAnnualLimitConstraint
 
-.. docstring_method:: zen_garden.elements.energy_system.constraints.CarbonEmissionsAnnualOvershootConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.energy_system.CarbonEmissionsAnnualOvershootConstraint
 
-.. docstring_method:: zen_garden.elements.energy_system.constraints.CarbonEmissionsBudgetConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.energy_system.CarbonEmissionsBudgetConstraint
 
-.. docstring_method:: zen_garden.elements.energy_system.constraints.CarbonEmissionsBudgetOvershootConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.energy_system.CarbonEmissionsBudgetOvershootConstraint
 
 
 Operational technology constraints
@@ -113,15 +116,15 @@ Operational technology constraints
 Conversion, storage, transport, and retrofit technology notation is defined in
 the corresponding sections of :ref:`notation.notation`.
 
-.. docstring_method:: zen_garden.elements.conversion_technology.constraints.CapacityFactorConversionConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.conversion_technology.CapacityFactorConversionConstraint
 
-.. docstring_method:: zen_garden.elements.conversion_technology.constraints.CarrierConversionConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.conversion_technology.CarrierConversionConstraint
 
 This constraint is currently available only for conversion technologies.
 
-.. docstring_method:: zen_garden.elements.conversion_technology.constraints.MinimumFullLoadHoursConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.conversion_technology.MinimumFullLoadHoursConstraint
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.CapacityFactorStorageConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.CapacityFactorStorageConstraint
 
 When ``storage_periodicity`` is enabled, the first storage level of a period is
 coupled to the last level, closing the storage balance across the period
@@ -131,39 +134,39 @@ The storage-level formulation maps storage time steps to operational time
 steps. The canonical storage variables and temporal parameters are listed in
 :ref:`notation.notation`.
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.CoupleStorageLevelConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.CoupleStorageLevelConstraint
 
 Because storage flows are constant within an aggregated time step, the storage
 level cannot have an unmodeled peak between its start and end. Enforcing the
 capacity limit at both endpoints therefore also enforces it throughout the
 step.
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageLevelMaxConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.StorageLevelMaxConstraint
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.FlowStorageSpillageConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.FlowStorageSpillageConstraint
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.ChargeStorageBinaryConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.ChargeStorageBinaryConstraint
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.DischargeStorageBinaryConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.DischargeStorageBinaryConstraint
 
-.. docstring_method:: zen_garden.elements.transport_technology.constraints.CapacityFactorTransportConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.transport_technology.CapacityFactorTransportConstraint
 
-.. docstring_method:: zen_garden.elements.retrofitting_technology.constraints.RetrofitFlowCouplingConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.retrofitting_technology.RetrofitFlowCouplingConstraint
 
 This generic constraint applies the appropriate activity-flow expression for
 each technology type.
 
 .. _mathematical_formulation.technology_on_off:
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyOnOffCapacityHelperConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.technology.TechnologyOnOffCapacityHelperConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyOnOffCapacityHelperLowerBoundConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.technology.TechnologyOnOffCapacityHelperLowerBoundConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyOnOffCapacityHelperUpperBoundConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.technology.TechnologyOnOffCapacityHelperUpperBoundConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyOnOffOperationLowerBoundConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.technology.TechnologyOnOffOperationLowerBoundConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyOnOffOperationUpperBoundConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.technology.TechnologyOnOffOperationUpperBoundConstraint
 
 
 Investment and capacity constraints
@@ -174,45 +177,45 @@ remains active, and which bounds apply to additions and total installed
 capacity. General technology notation is defined in
 :ref:`notation.notation`.
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyLifetimeConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.technology.TechnologyLifetimeConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyLifetimePreviousConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.technology.TechnologyLifetimePreviousConstraint
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyLifetimeConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.StorageEnergyLifetimeConstraint
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyLifetimePreviousConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.StorageEnergyLifetimePreviousConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyCapacityLimitReachedConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.technology.TechnologyCapacityLimitReachedConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyCapacityLimitNotReachedConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.technology.TechnologyCapacityLimitNotReachedConstraint
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyCapacityLimitReachedConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.StorageEnergyCapacityLimitReachedConstraint
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyCapacityLimitNotReachedConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.StorageEnergyCapacityLimitNotReachedConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyCapacityLowerLimitConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.technology.TechnologyCapacityLowerLimitConstraint
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyCapacityLowerLimitConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.StorageEnergyCapacityLowerLimitConstraint
 
 .. _mathematical_formulation.minimum_capacity_addition:
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyMinCapacityAdditionConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.technology.TechnologyMinCapacityAdditionConstraint
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyMinCapacityAdditionConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.StorageEnergyMinCapacityAdditionConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyMaxCapacityAdditionConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.technology.TechnologyMaxCapacityAdditionConstraint
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyMaxCapacityAdditionConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.StorageEnergyMaxCapacityAdditionConstraint
 
 .. _mathematical_formulation.construction_time:
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyConstructionTimeConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.technology.TechnologyConstructionTimeConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyConstructionTimeOutsideConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.technology.TechnologyConstructionTimeOutsideConstraint
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyConstructionTimeConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.StorageEnergyConstructionTimeConstraint
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyConstructionTimeOutsideConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.StorageEnergyConstructionTimeOutsideConstraint
 
 The diffusion limit controls how quickly a technology can be deployed. It links
 the permitted capacity addition to the accumulated installation knowledge from
@@ -248,14 +251,14 @@ energy capacity.
 
 .. _mathematical_formulation.technology_diffusion:
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyDiffusionLimitTotalConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.technology.TechnologyDiffusionLimitTotalConstraint
 
-.. docstring_method:: zen_garden.elements.technology.constraints.TechnologyDiffusionLimitLocationConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.technology.TechnologyDiffusionLimitLocationConstraint
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyDiffusionLimitTotalConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.StorageEnergyDiffusionLimitTotalConstraint
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.StorageEnergyDiffusionLimitLocationConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.StorageEnergyDiffusionLimitLocationConstraint
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.CapacityEnergyToPowerRatioMinConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.CapacityEnergyToPowerRatioMinConstraint
 
-.. docstring_method:: zen_garden.elements.storage_technology.constraints.CapacityEnergyToPowerRatioMaxConstraint.get_constraint
+.. component_formulation:: zen_garden.model.component.constraint.storage_technology.CapacityEnergyToPowerRatioMaxConstraint

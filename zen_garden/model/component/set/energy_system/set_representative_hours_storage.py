@@ -1,0 +1,22 @@
+from zen_garden.model.component.set.set import GenericDomainSet
+
+
+class SetRepresentativeHoursStorage(GenericDomainSet):
+    """Canonical domain of storage representative hours."""
+
+    name = "set_representative_hours_storage"
+    index_symbol = r"\tilde{r}"
+    set_symbol = r"\widetilde{\mathcal{R}}_{y}"
+    doc = "Set of representative storage hours used to track storage levels."
+
+    @classmethod
+    def get_data(cls, builder):
+        representative_hours = builder.time_steps.representative_hours_storage
+        assert representative_hours is not None
+        return list(
+            dict.fromkeys(
+                hour
+                for year in builder.model_schema.set_years
+                for hour in representative_hours[year]
+            )
+        )

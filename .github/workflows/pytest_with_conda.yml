@@ -5,11 +5,10 @@ on:
   schedule:
     - cron:  '30 4 1 * *'
 
+  # Every pull request, whatever its target branch. The jobs below run only
+  # in ZEN-universe/ZEN-garden (for a pull request, the repository it targets).
   pull_request:
-    branches:
-      - main
-      - v3
-    types: [opened, edited, synchronize]
+    types: [opened, reopened, edited, synchronize]
 
   push:
     branches:
