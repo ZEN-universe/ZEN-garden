@@ -18,9 +18,9 @@ class LifetimeExisting(InputParameter):
     dependencies = (Lifetime,)
 
     @classmethod
-    def get_input_data(cls, element):
+    def get_input_data(cls, loader):
         """Extract remaining lifetime for existing capacity vintages."""
-        value = element.element_data_loader.extract_lifetime_existing(
-            "capacity_existing", index_sets=cls._input_indices(element)
+        value = loader.extract_lifetime_existing(
+            "capacity_existing", index_sets=cls._input_indices(loader)
         )
-        return ParameterInputData(value, element.units.get(cls.name))
+        return ParameterInputData(value, loader.units.get(cls.name))

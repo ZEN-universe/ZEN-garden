@@ -5,20 +5,20 @@ import logging
 import os
 import warnings
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pandas as pd
 
 if TYPE_CHECKING:
+    from zen_garden.config import Config
     from zen_garden.input.attribute_data_loader import AttributeDataLoader
+    from zen_garden.input.input_data import ElementId, LoadedInputData
     from zen_garden.input.input_data_checks import InputDataChecks
     from zen_garden.input.network_topology import NetworkTopology
     from zen_garden.input.scenario_dict import ScenarioDict
     from zen_garden.input.unit_converter import UnitConverter
-    from zen_garden.model.element.element import Element
     from zen_garden.model.schema import ModelSchema
-    from zen_garden.utils.types import YearSpecificTs
 
 logger = logging.getLogger(__name__)
 
@@ -77,26 +77,28 @@ def _get_multi_index(index_list, index_name_list) -> pd.MultiIndex:
 
 
 class ElementDataLoader:
-    """Class to extract input data."""
+    """Read the input folder of one element.
+
+    ``attribute_dict`` has the attributes file. It is changed while it is read:
+    missing parameters are added with their default.
+    """
 
     def __init__(
         self,
-        element: "Element",
+        element: "ElementId",
+        input_data: "LoadedInputData",
         model_schema: "ModelSchema",
         network_topology: "NetworkTopology",
         unit_converter: "UnitConverter",
         scenario_dict: "ScenarioDict",
         input_data_checks: "InputDataChecks",
-        year_specific_ts: "YearSpecificTs",
         folder_path: Path,
         attribute_data_loader: "AttributeDataLoader",
     ):
         """Data input object to extract input data.
 
         :param element: element for which data is extracted
-        :param system: dictionary defining the system
-        :param analysis: dictionary defining the analysis framework
-        :param solver: dictionary defining the solver
+        :param input_data: container the data is stored in
         :param model_schema: global model schema
         :param unit_converter: instance of class <UnitConverter> to convert units
         """
@@ -106,7 +108,7 @@ class ElementDataLoader:
         self.unit_converter = unit_converter
         self.scenario_dict = scenario_dict
         self.input_data_checks = input_data_checks
-        self.year_specific_ts = year_specific_ts
+        self.input_data = input_data
         # extract folder path
         self.folder_path = folder_path
         self.attribute_data_loader = attribute_data_loader
@@ -114,6 +116,26 @@ class ElementDataLoader:
         self.index_names = self.model_schema.config.analysis.header_data_inputs
         # load attributes file
         self.attribute_dict = self.attribute_data_loader.load_attribute_file()
+
+    @property
+    def config(self) -> "Config":
+        """Return the canonical configuration from the model schema."""
+        return self.model_schema.config
+
+    @property
+    def values(self) -> dict[str, Any]:
+        """Return the values that are already loaded for this element."""
+        return self.input_data.values[self.element]
+
+    @property
+    def units(self) -> dict[str, Any]:
+        """Return the units of the parameters of this element."""
+        return self.input_data.units[self.element]
+
+    @property
+    def location_type(self) -> str | None:
+        """Return the set of locations of a technology, otherwise ``None``."""
+        return getattr(self.element.type, "location_type", None)
 
     def extract_input_data(
         self,
@@ -419,15 +441,15 @@ class ElementDataLoader:
             # kWh/kWh would become 1 (however, conversion factors' unit consistency
             # must be checked with the corresponding carriers)
             if attribute_name == "conversion_factor":
-                if attribute_name not in self.element.units:
-                    self.element.units[attribute_name] = {}
-                self.element.units[attribute_name][subelement] = {
+                if attribute_name not in self.units:
+                    self.units[attribute_name] = {}
+                self.units[attribute_name][subelement] = {
                     "unit_category": unit_category,
                     "unit": attribute_unit,
                 }
             elif attribute_name == "retrofit_flow_coupling_factor":
-                self.element.units[attribute_name] = {
-                    str(self.element.reference_carrier[0]): {
+                self.units[attribute_name] = {
+                    str(self.input_data.reference_carrier[self.element.name][0]): {
                         "unit_category": unit_category,
                         "unit": attribute_unit,
                     }
@@ -438,7 +460,7 @@ class ElementDataLoader:
                 pd.isna(attribute_value)
                 and attribute_name in ["input_carrier", "output_carrier"]
             ):
-                self.element.units[attribute_name] = {
+                self.units[attribute_name] = {
                     "unit_category": unit_category,
                     "unit_in_base_units": attribute_unit_in_base_units,
                 }
@@ -527,7 +549,7 @@ class ElementDataLoader:
         df_output_generic,
     ):
         """Reads and saves the year specific time series data. The year specific
-        time series are saved in the dictionary self.year_specific_ts.
+        time series are saved in the loaded input data.
 
         :param file_name: name of selected file
         :param index_name_list: list of name of indices
@@ -566,9 +588,8 @@ class ElementDataLoader:
                         default_value,
                         index_sets,
                     )
-                if i not in self.year_specific_ts:
-                    self.year_specific_ts[i] = {}
-                self.year_specific_ts[i][(self.element.name, file_name)] = (
+                year_specific = self.input_data.year_specific.setdefault(i, {})
+                year_specific[(self.element.name, file_name)] = (
                     df_output_specific * scenario_factor
                 )
 
@@ -586,6 +607,7 @@ class ElementDataLoader:
         index_sets.remove("set_hours")
         index_sets.append("set_years")
         # add Yearly_variation to file_name
+        time_series_name = file_name
         file_name += "_yearly_variation"
         # read input data
         f_name, scenario_factor = self.scenario_dict.get_param_file(
@@ -605,8 +627,6 @@ class ElementDataLoader:
                 file_name=file_name,
                 manual_default_value=1,
             )
-            # set yearly variation attribute to df_output
-            name_yearly_variation = file_name
             df_output = self._extract_general_input_data(
                 df_input,
                 df_output,
@@ -617,7 +637,7 @@ class ElementDataLoader:
             )
             # apply the scenario_factor
             df_output = df_output * scenario_factor
-            setattr(self, name_yearly_variation, df_output)
+            self.input_data.yearly_variation[self.element][time_series_name] = df_output
 
     def extract_carriers(self, carrier_type):
         """Reads input data and extracts conversion carriers.
@@ -728,11 +748,11 @@ class ElementDataLoader:
             )
             # get reference year
             reference_year = self.model_schema.config.system.reference_year
-            if not hasattr(self.element, "lifetime"):
+            if "lifetime" not in self.values:
                 raise TypeError("Construction years require a technology element")
             # calculate remaining lifetime
             df_output[df_output > 0] = (
-                -reference_year + df_output[df_output > 0] + self.element.lifetime[0]
+                -reference_year + df_output[df_output > 0] + self.values["lifetime"][0]
             )
         # apply scenario factor
         return df_output * scenario_factor
@@ -815,10 +835,10 @@ class ElementDataLoader:
             index_name_list.append(self.index_names[index])
             if index in TIME_STEP_TYPES:
                 index_list.append(getattr(self.model_schema, index))
-            elif index == "set_technologies_existing" and hasattr(
-                self.element, "set_technologies_existing"
-            ):
-                index_list.append(self.element.set_technologies_existing)  # type: ignore[attr-defined]
+            elif index == "set_technologies_existing":
+                index_list.append(
+                    self.input_data.existing_capacity_ids[self.element.name]
+                )
             elif index in type(self.model_schema.config.system).model_fields:
                 index_list.append(self.model_schema.config.system[index])
             elif hasattr(self.model_schema, index):

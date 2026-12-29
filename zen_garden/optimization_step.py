@@ -19,10 +19,12 @@ from linopy.expressions import LinearExpression
 from linopy.variables import Variable
 
 from zen_garden.model.builder import ModelBuilder
+from zen_garden.model.component.set.energy_system.set_technologies import (
+    SetTechnologies,
+)
 from zen_garden.model.component.set.technology.set_storage_technologies import (
     SetStorageTechnologies,
 )
-from zen_garden.model.element.technology import Technology
 from zen_garden.model.optimization_model import OptimizationModel
 from zen_garden.postprocess.postprocess import Postprocess
 from zen_garden.utils import IISConstraintParser, StringUtils
@@ -30,9 +32,10 @@ from zen_garden.utils.scaling import Scaling
 from zen_garden.utils.workflow_step import workflow_step
 
 if TYPE_CHECKING:
+    from zen_garden.input.input_data import PreparedInputData
     from zen_garden.input.scenario_dict import ScenarioDict
     from zen_garden.input.unit_converter import UnitConverter
-    from zen_garden.model.element_registry import ElementRegistry
+    from zen_garden.model.horizon_state import HorizonState
     from zen_garden.model.schema import ModelSchema
     from zen_garden.model.time_steps import TimeStepsDicts
     from zen_garden.utils.service_container import ServiceContainer
@@ -57,7 +60,8 @@ class OptimizationStep:
         self,
         service_container: "ServiceContainer",
         model_schema: "ModelSchema",
-        element_registry: "ElementRegistry",
+        input_data: "PreparedInputData",
+        horizon_state: "HorizonState",
         unit_converter: "UnitConverter",
         scenario_dict: "ScenarioDict",
         time_steps: "TimeStepsDicts",
@@ -80,7 +84,8 @@ class OptimizationStep:
         """
         self.service_container = service_container
         self.model_schema = model_schema
-        self.element_registry = element_registry
+        self.input_data = input_data
+        self.horizon_state = horizon_state
         self.unit_converter = unit_converter
         self.scenario_dict = scenario_dict
         self.time_steps = time_steps
@@ -98,11 +103,6 @@ class OptimizationStep:
     def config(self):
         """Return the canonical configuration from the model schema."""
         return self.model_schema.config
-
-    @property
-    def energy_system(self):
-        """Return the canonical energy-system element from the schema."""
-        return self.model_schema.energy_system
 
     def run_step(
         self,
@@ -184,8 +184,9 @@ class OptimizationStep:
         ):
             os.makedirs(self.config.solver.solver_dir)
 
-        # Injected services: model_schema, element_registry, network_topology,
-        # time_steps, optimization_model; explicit arguments: none.
+        # Injected services: model_schema, input_data, horizon_state,
+        # unit_converter, network_topology, time_steps, optimization_model;
+        # explicit arguments: none.
         self.service_container.build(ModelBuilder).build()
 
         # Injected services: none; explicit arguments: lp_model, algorithm,
@@ -445,12 +446,7 @@ class OptimizationStep:
         invest_capacity_energy[invest_capacity_energy <= rounding_value] = 0
         cost_capex_overnight_energy[cost_capex_overnight_energy <= rounding_value] = 0
 
-        for tech in self.element_registry.all_elements_of_type(Technology):
-            if not isinstance(tech, Technology):
-                raise TypeError(
-                    f"Element {tech.name} is not of type Technology, "
-                    f"but of type {type(tech)}"
-                )
+        for tech in self.input_data.elements_of(SetTechnologies):
             # new capacity
             capacity_addition_tech = capacity_addition.loc[tech.name].unstack()
             capacity_investment = invest_capacity.loc[tech.name].unstack()
@@ -469,16 +465,19 @@ class OptimizationStep:
                 capacity_addition_tech_energy = None
                 capacity_investment_energy_tech = None
                 cost_capex_tech_energy = None
-            tech.add_new_capacity_addition_tech(
+            self.horizon_state.add_capacity_addition(
+                tech,
+                self.input_data.values[tech]["lifetime"][0],
+                decision_horizon,
                 capacity_addition_tech,
                 cost_capex_tech,
-                decision_horizon,
                 capacity_addition_tech_energy,
                 cost_capex_tech_energy,
             )
-            tech.add_new_capacity_investment(
-                capacity_investment,
+            self.horizon_state.add_capacity_investment(
+                tech,
                 decision_horizon,
+                capacity_investment,
                 capacity_investment_energy_tech,
             )
 
@@ -524,7 +523,6 @@ class OptimizationStep:
             None
 
         """
-        interval_between_years = self.config.system.interval_between_years
         last_year = decision_horizon[-1]
         carbon_emissions_cumulative = (
             self._component_solution("carbon_emissions_cumulative")
@@ -534,9 +532,8 @@ class OptimizationStep:
         carbon_emissions_annual = (
             self._component_solution("carbon_emissions_annual").loc[last_year].item()
         )
-        self.energy_system.carbon_emissions_cumulative_existing = (
-            carbon_emissions_cumulative
-            + carbon_emissions_annual * (interval_between_years - 1)
+        self.horizon_state.set_cumulative_emissions(
+            carbon_emissions_cumulative, carbon_emissions_annual
         )
 
     @workflow_step(

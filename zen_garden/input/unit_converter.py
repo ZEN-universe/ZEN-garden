@@ -15,14 +15,16 @@ import yaml
 from pint import UnitRegistry
 from pint.util import column_echelon_form
 
-from zen_garden.model.element.carrier import Carrier
-from zen_garden.model.element.energy_system import EnergySystem
-from zen_garden.model.element.retrofitting_technology import RetrofittingTechnology
-from zen_garden.model.element.technology import Technology
+from zen_garden.input.input_data import ENERGY_SYSTEM_ELEMENT
+from zen_garden.model.component.set.energy_system.set_carriers import SetCarriers
+from zen_garden.model.component.set.energy_system.set_technologies import (
+    SetTechnologies,
+)
+from zen_garden.model.element_type import type_name
 
 if TYPE_CHECKING:
     from zen_garden.config import Config
-    from zen_garden.model.element_registry import ElementRegistry
+    from zen_garden.input.input_data import ElementId, LoadedInputData
 
 logger = logging.getLogger(__name__)
 
@@ -557,7 +559,7 @@ class UnitConverter:
     def consistency_checks_input_units(
         self,
         config: "Config",
-        element_registry: "ElementRegistry",
+        input_data: "LoadedInputData",
     ):
         """Performs unit consistency checks on the input data.
 
@@ -571,20 +573,19 @@ class UnitConverter:
         Args:
             config (Config): The configuration object containing settings for
                 the optimization, including unit consistency checks.
+            input_data (LoadedInputData): The loaded input data with its units.
+
         Raises:
             AssertionError: If unit inconsistencies are found in the input
                 files or optimization setup.
         """
         if not config.solver.check_unit_consistency:
             return
-        all_elements = element_registry.all_elements()
-        energy_systems = element_registry.all_elements_of_type(EnergySystem)
-        assert len(energy_systems) == 1
-        energy_system = energy_systems[0]
-        elements = [
-            element for element in all_elements if not isinstance(element, EnergySystem)
-        ]
-        items = [*elements, energy_system]
+        technologies = input_data.elements_of(SetTechnologies)
+        carriers = input_data.elements_of(SetCarriers)
+        # carriers after technologies, because the units of the conversion factors
+        # are added to those of the carriers
+        items = [*technologies, *carriers, ENERGY_SYSTEM_ELEMENT]
         conversion_factor_units: dict[str, Any] = {}
         retrofit_flow_coupling_factors: dict[str, Any] = {}
         dimensionless = self.ureg("dimensionless")
@@ -593,21 +594,19 @@ class UnitConverter:
         for item in items:
             energy_quantity_units: dict[str, Any] = {}
             # copy to not add the reference carrier units to the element units
-            unit_dict = dict(item.units)
-            reference_carrier: Carrier | None = None
+            unit_dict = dict(input_data.units[item])
+            reference_carrier: ElementId | None = None
             # since technology elements have a lot of parameters related to
             # their reference carrier, their unit consistency must be checked
             # together (second if for retrofit techs)
-            if isinstance(item, Technology):
-                reference_carrier = element_registry.get_element(
-                    Carrier, item.reference_carrier[0]
+            if item in technologies:
+                reference_carrier = input_data.get_element(
+                    input_data.reference_carrier[item.name][0], SetCarriers
                 )
-                assert reference_carrier is not None
-                unit_dict.update(reference_carrier.units)
+                unit_dict.update(input_data.units[reference_carrier])
             # add units of conversion factors/flow coupling factors to carrier
-            # units to perform consistency checks (works only since carriers
-            # are located at end of ELEMENT_TYPE_CLASSES)
-            if isinstance(item, Carrier):
+            # units to perform consistency checks
+            if item in carriers:
                 for tech_name, cf_dict in conversion_factor_units.items():
                     for dependent_carrier, unit_pair in cf_dict.items():
                         units_to_check = [
@@ -643,33 +642,26 @@ class UnitConverter:
             # conduct consistency checks
             for attribute_name, unit_specs in unit_dict.items():
                 if attribute_name == "conversion_factor":
-                    assert isinstance(item, Technology)
                     assert reference_carrier is not None
                     conversion_factor_units[item.name] = (
                         self._get_conversion_factor_units(
-                            item, unit_specs, reference_carrier, elements
+                            item, unit_specs, reference_carrier, input_data
                         )
                     )
                 elif attribute_name == "retrofit_flow_coupling_factor":
-                    assert isinstance(item, RetrofittingTechnology)
-                    retrofit_base_technology = item.retrofit_base_technology
-                    base_technology = element_registry.get_element(
-                        Technology, retrofit_base_technology[0]
+                    base_technology = input_data.retrofit_base_technology[item.name][0]
+                    reference_carrier = input_data.get_element(
+                        input_data.reference_carrier[base_technology][0], SetCarriers
                     )
-                    assert base_technology is not None
-                    reference_carrier = element_registry.get_element(
-                        Carrier, base_technology.reference_carrier[0]
-                    )
-                    assert reference_carrier is not None
                     retrofit_flow_coupling_factors[item.name] = (
                         self._get_conversion_factor_units(
-                            item, unit_specs, reference_carrier, elements
+                            item, unit_specs, reference_carrier, input_data
                         )
                     )
                 elif unit_specs["unit_category"] == {}:
                     assert unit_specs["unit_in_base_units"] == dimensionless, (
                         f"The attribute {attribute_name} of "
-                        f"{item.__class__.__name__} {item.name} is per "
+                        f"{item.name} ({type_name(item.type)}) is per "
                         "definition dimensionless. However, its unit was "
                         f"defined as {unit_specs['unit_in_base_units']}."
                     )
@@ -705,7 +697,6 @@ class UnitConverter:
             )
             # check if units are consistent
             self.assert_unit_consistency(
-                elements,
                 energy_quantity_units,
                 energy_quantity_units_check,
                 item,
@@ -714,7 +705,7 @@ class UnitConverter:
                 unit_dict,
             )
         logger.info("Parameter unit consistency is fulfilled!")
-        self.save_carrier_energy_quantities(element_registry)
+        self.save_carrier_energy_quantities(input_data)
 
     def _check_for_power_power(
         self, energy_quantity_units, energy_quantity_units_check
@@ -764,7 +755,6 @@ class UnitConverter:
 
     def assert_unit_consistency(
         self,
-        elements,
         energy_quantity_units,
         energy_quantity_units_check,
         item,
@@ -781,12 +771,11 @@ class UnitConverter:
         conform to dimensional analysis and resolves any inconsistencies.
 
         Args:
-            elements (list): List of all elements in the system.
             energy_quantity_units (dict): Dictionary of attribute names and
                 their corresponding energy quantity units.
             energy_quantity_units_check (dict): Dictionary of energy quantity
                 units in base units for consistency checking.
-            item: The specific element or energy system being checked.
+            item (ElementId): The specific element or energy system being checked.
             config (Config): The configuration object containing settings for
                 the optimization, including unit consistency checks.
             reference_carrier_name (str): The name of the reference carrier
@@ -801,7 +790,8 @@ class UnitConverter:
             self._get_attributes_with_least_often_appearing_unit(energy_quantity_units)
         )
         # assert unit consistency
-        if item in elements and self._is_inconsistent(energy_quantity_units_check):
+        is_energy_system = item == ENERGY_SYSTEM_ELEMENT
+        if not is_energy_system and self._is_inconsistent(energy_quantity_units_check):
             # check if there is a conversion factor with wrong units
             wrong_cf_atts = {
                 att: unit
@@ -844,7 +834,7 @@ class UnitConverter:
                     f"unit(s) of the retrofit flow coupling factor(s) with "
                     f"dependent carrier {name_pairs_rf} are wrong."
                 )
-            if item.__class__ is Carrier:
+            if item.type is SetCarriers:
                 self._write_inconsistent_units_file(
                     energy_quantity_units,
                     item.name,
@@ -854,8 +844,8 @@ class UnitConverter:
                     wrong_atts=attributes_with_lowest_appearance, unit_dict=unit_dict
                 )
                 raise AssertionError(
-                    f"The attribute units of the {item.__class__.__name__} "
-                    f"{item.name} are not consistent! Most probably, the "
+                    f"The attribute units of {item.name} "
+                    f"({type_name(item.type)}) are not consistent! Most probably, the "
                     f"unit(s) of the attribute(s) "
                     f"{units_of_wrong_attributes} are wrong."
                 )
@@ -870,15 +860,15 @@ class UnitConverter:
                     wrong_atts=attributes_with_lowest_appearance, unit_dict=unit_dict
                 )
                 raise AssertionError(
-                    f"The attribute units of the {item.__class__.__name__} "
-                    f"{item.name} and its reference carrier "
+                    f"The attribute units of {item.name} "
+                    f"({type_name(item.type)}) and its reference carrier "
                     f"{reference_carrier_name} are not consistent! Most "
                     f"probably, the unit(s) of the attribute(s) "
                     f"{units_of_wrong_attributes} are wrong."
                 )
         # since energy system doesn't have any attributes with energy dimension,
         # its dict must be empty
-        elif item not in elements and len(energy_quantity_units_check) != 0:
+        elif is_energy_system and len(energy_quantity_units_check) != 0:
             self._write_inconsistent_units_file(
                 energy_quantity_units, item.name, analysis=config.analysis
             )
@@ -1065,7 +1055,11 @@ class UnitConverter:
         return correct_value
 
     def _get_conversion_factor_units(
-        self, conversion_element, unit_specs, reference_carrier, elements
+        self,
+        technology: "ElementId",
+        unit_specs,
+        reference_carrier: "ElementId",
+        input_data: "LoadedInputData",
     ):
         """Splits conversion factor units into dependent and reference carrier units.
 
@@ -1074,14 +1068,13 @@ class UnitConverter:
         necessary when dealing with complex unit formats like "MW/MW".
 
         Args:
-            conversion_element (object): The conversion technology element the
-                conversion factor belongs to.
+            technology (ElementId): The conversion technology the conversion
+                factor belongs to.
             unit_specs (dict): Dictionary containing unit category and unit as
                 pint Quantity in base units.
-            reference_carrier (Carrier): The reference carrier object for the
+            reference_carrier (ElementId): The reference carrier of the
                 conversion technology.
-            elements (list): List of all elements in the system, used to find
-                dependent carriers.
+            input_data (LoadedInputData): The units of the carriers.
 
         Returns:
             dict:
@@ -1092,7 +1085,7 @@ class UnitConverter:
         for dependent_carrier_name, cf_unit_specs in unit_specs.items():
             assert cf_unit_specs["unit"] != "1", (
                 f"Since there doesn't exist a conversion_factor file for the "
-                f"technology {conversion_element.name}, the attribute "
+                f"technology {technology.name}, the attribute "
                 f"conversion_factor_default must be defined with units to "
                 f"ensure unit consistency"
             )
@@ -1107,7 +1100,7 @@ class UnitConverter:
             ]
             assert all(correct_unit_string), (
                 f"The conversion factor string(s)"
-                f"{conversion_factors} of technology {conversion_element.name} "
+                f"{conversion_factors} of technology {technology.name} "
                 f"must not contain an asterisk '*' unless it is enclosed "
                 "in parentheses '()'"
             )
@@ -1118,27 +1111,25 @@ class UnitConverter:
             # method: compare number of division signs of conversion factor
             # unit with number of division signs of corresponding carrier
             # element energy/power quantity
-            dependent_carrier = [
-                carrier
-                for carrier in elements
-                if carrier.name == dependent_carrier_name
-            ][0]
+            dependent_carrier = input_data.get_element(
+                dependent_carrier_name, SetCarriers
+            )
 
             div_signs_dependent_carrier_energy = self._get_division_signs_of_carrier(
-                dependent_carrier
+                input_data, dependent_carrier
             )
             div_signs_ref_carrier_energy = self._get_division_signs_of_carrier(
-                reference_carrier
+                input_data, reference_carrier
             )
             number_of_division_signs_energy = (
                 div_signs_dependent_carrier_energy + div_signs_ref_carrier_energy
             )
 
             div_signs_dependent_carrier_power = self._get_division_signs_of_carrier(
-                dependent_carrier, power=True
+                input_data, dependent_carrier, power=True
             )
             div_signs_ref_carrier_power = self._get_division_signs_of_carrier(
-                reference_carrier, power=True
+                input_data, reference_carrier, power=True
             )
             number_of_division_signs_power = (
                 div_signs_ref_carrier_power + div_signs_dependent_carrier_power
@@ -1168,7 +1159,7 @@ class UnitConverter:
             else:
                 raise AssertionError(
                     f"The conversion factor units of technology "
-                    f"{conversion_element.name} must be defined as power/power "
+                    f"{technology.name} must be defined as power/power "
                     f"or energy/energy of input/output carrier divided by "
                     f"reference carrier, e.g. MW/MW, MW/kg/s or GWh/GWh, "
                     f"kg/MWh etc."
@@ -1179,10 +1170,13 @@ class UnitConverter:
             conversion_factor_units[dependent_carrier_name] = factor_units
         return conversion_factor_units
 
-    def _get_division_signs_of_carrier(self, carrier, power=False):
+    def _get_division_signs_of_carrier(
+        self, input_data: "LoadedInputData", carrier: "ElementId", power=False
+    ):
         """Cached number of division signs in a carrier's energy or power unit.
 
-        :param carrier: carrier element
+        :param input_data: the units of the carriers
+        :param carrier: carrier
         :param power: if True, count the division signs in the power unit
         :return: number of division signs
         """
@@ -1190,7 +1184,7 @@ class UnitConverter:
         if key not in self._division_signs_cache:
             self._division_signs_cache[key] = (
                 self._get_number_of_division_signs_energy_quantity(
-                    carrier.units, power=power
+                    input_data.units[carrier], power=power
                 )
             )
         return self._division_signs_cache[key]
@@ -1277,7 +1271,7 @@ class UnitConverter:
             self._base_unit_of_dimension[dim_name] = self.ureg(dim_unit)
         return self._base_unit_of_dimension[dim_name]
 
-    def save_carrier_energy_quantities(self, element_registry: "ElementRegistry"):
+    def save_carrier_energy_quantities(self, input_data: "LoadedInputData"):
         """Saves energy quantity units of carriers after consistency checks.
 
         This method stores the energy quantities of the carriers after they
@@ -1286,17 +1280,16 @@ class UnitConverter:
         use in calculations.
 
         Args:
-            element_registry (ElementRegistry): The registry containing all elements in
-                the system, used to retrieve carrier elements.
+            input_data (LoadedInputData): The loaded input data with its units.
 
         Returns:
             dict:
                 A dictionary containing the carrier units.
         """
-        for carrier in element_registry.all_elements_of_type(Carrier):
+        for carrier in input_data.elements_of(SetCarriers):
             self.carrier_energy_quantities[carrier.name] = (
                 self._remove_non_energy_units(
-                    carrier.units["demand"], attribute_name=None
+                    input_data.units[carrier]["demand"], attribute_name=None
                 )[None]
             )
 

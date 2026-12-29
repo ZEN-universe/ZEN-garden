@@ -14,8 +14,8 @@ from zen_garden.model.registries.set import DomainSet
 if TYPE_CHECKING:
     from linopy import Model as LinopyModel
 
+    from zen_garden.input.input_data import PreparedInputData
     from zen_garden.input.unit_converter import UnitConverter
-    from zen_garden.model.element_registry import ElementRegistry
     from zen_garden.model.registries.set_registry import SetRegistry
     from zen_garden.model.schema import ModelSchema
 
@@ -58,7 +58,7 @@ class VariableRegistry(Registry):
         sets: "SetRegistry",
         lp_model: "LinopyModel",
         model_schema: "ModelSchema",
-        element_registry: "ElementRegistry",
+        input_data: "PreparedInputData",
     ):
         """Initialization of a variable.
 
@@ -66,7 +66,7 @@ class VariableRegistry(Registry):
         :param sets: SetRegistry object
         :param lp_model: LinopyModel object
         :param model_schema: global model schema
-        :param element_registry: ElementRegistry object
+        :param input_data: Input data with the reference carriers
         """
         super().__init__()
 
@@ -74,7 +74,7 @@ class VariableRegistry(Registry):
         self.sets = sets
         self.lp_model = lp_model
         self.model_schema = model_schema
-        self.element_registry = element_registry
+        self.input_data = input_data
 
         self.units: dict[str, pd.Series | None] = {}
         self.structural_masks: dict[str, xr.DataArray] = {}
@@ -291,11 +291,9 @@ class VariableRegistry(Registry):
             energy_quantities = self.unit_converter.carrier_energy_quantities
             # map the units per technology at once instead of masking per technology
             unit_by_tech = {}
-            for technology in self.element_registry.all_elements_by_type_name(
-                "Technology"
-            ):
-                energy_quantity = energy_quantities[technology.reference_carrier[0]]
-                unit_by_tech[technology.name] = str(
+            for technology, [carrier] in self.input_data.reference_carrier.items():
+                energy_quantity = energy_quantities[carrier]
+                unit_by_tech[technology] = str(
                     (unit * energy_quantity ** unit_category["energy_quantity"]).units
                 )
             var_units[:] = np.asarray(

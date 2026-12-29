@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from zen_garden.input.dataset_path_resolver import DatasetPathResolver
-    from zen_garden.model.element_registry import ElementRegistry
+    from zen_garden.input.input_data import LoadedInputData
     from zen_garden.model.schema import ModelSchema
 
 
@@ -38,7 +38,6 @@ class ScenarioDict(dict):
         # set the attributes and expand the dict
         self.dataset_path_resolver = dataset_path_resolver
         self.model_schema = model_schema
-        self.element_type_classes = model_schema.configurable_element_type_classes
 
         self.dict = self.expand_subsets(init_dict)
 
@@ -251,9 +250,12 @@ class ScenarioDict(dict):
         :param init_dict: The initial dict
         :return: A new dict which can be used for the scenario analysis
         """
+        # imported here, because the configuration imports this module
+        from zen_garden.model.component_registry import ELEMENT_SETS
+
         new_dict = init_dict.copy()
-        for element_class in reversed(list(self.element_type_classes.values())):
-            current_set = element_class.label
+        for element_set in reversed(ELEMENT_SETS):
+            current_set = element_set.name
             if current_set not in new_dict:
                 continue
 
@@ -304,14 +306,13 @@ class ScenarioDict(dict):
                         f"contains invalid entries: {diff}!"
                     )
 
-    def check_if_all_elements_in_model(self, element_registry: "ElementRegistry"):
-        """Checks if all elements in scenario_dict are present in the element_dict.
+    def check_if_all_elements_in_model(self, input_data: "LoadedInputData"):
+        """Checks if all elements in scenario_dict are present in the model.
 
         This is used to ensure that all elements in the scenario are defined in
         the model.
 
-        :param scenario_dict: Dictionary containing the scenario elements
-        :param element_dict: Dictionary containing the element definitions
+        :param input_data: The input data with all elements of the model
         """
         ignored_elements = (
             ScenarioDict._setting_elements
@@ -320,7 +321,7 @@ class ScenarioDict(dict):
             + ["EnergySystem"]
         )
         relevant_elements = set(self.keys()) - set(ignored_elements)
-        existing_elements = [e.name for e in element_registry.all_elements()]
+        existing_elements = [element.name for element in input_data.elements]
         for element in relevant_elements:
             if element not in existing_elements:
                 raise KeyError(

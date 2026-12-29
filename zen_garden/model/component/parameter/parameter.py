@@ -1,7 +1,7 @@
 """Parameter declarations: values read from the input data or derived from it.
 
 A parameter is either an :class:`InputParameter`, whose values are read from the
-input files during preprocessing and stored on the elements, or a
+input files during preprocessing and stored in the input data, or a
 :class:`DerivedParameter`, whose values are computed during model construction
 by ``compute(m)`` from configuration and already registered parameters. Both
 share :meth:`GenericParameter.build`, which registers the value on the
@@ -26,10 +26,12 @@ from zen_garden.model.component.building_blocks import (
     is_abstract_component,
 )
 from zen_garden.model.component.component import GenericComponent
+from zen_garden.model.element_type import ENERGY_SYSTEM, lineage, type_name
 
 if TYPE_CHECKING:
+    from zen_garden.input.element_data_loader import ElementDataLoader
+    from zen_garden.input.input_data import ElementId
     from zen_garden.model.builder import ModelBuilder
-    from zen_garden.model.element.element import Element
     from zen_garden.model.model_view import ModelViewProtocol
     from zen_garden.model.registries.set import ResolvedIndex
 
@@ -39,6 +41,18 @@ ParameterValues = xr.DataArray | pd.Series | dict | float | int
 An ``xarray.DataArray`` over the parameter's indices, a ``pandas.Series`` with
 one index level per index, a ``dict`` of values per index tuple (no data for
 any element), or a number for a scalar parameter.
+"""
+
+
+_FALLBACK_UNITS: dict[str, tuple[str, str | None]] = {
+    "capex_capacity_existing": ("opex_specific_fixed", None),
+    "capex_capacity_existing_energy": ("opex_specific_fixed_energy", None),
+    "capex_specific_transport": ("opex_specific_fixed", None),
+    "capex_per_distance_transport": ("opex_specific_fixed", "[length]"),
+}
+"""Units of parameters that are not in the input files.
+
+The parameter whose unit is used, and the dimension by which it is divided.
 """
 
 
@@ -128,16 +142,16 @@ class InputParameter(GenericParameter):
     Lifecycle:
 
     * :meth:`get_input_data` returns the values during preprocessing;
-      :meth:`load_input_data` stores them on each element.
+      :meth:`load_input_data` stores them for each element.
     * :meth:`build` collects the stored values of all elements of the owning
-      element class and registers them.
+      element type and registers them.
 
     ``time_series`` parameters are read over ``set_hours`` and aggregated to
     the representative hours. ``input_name`` and ``input_indices`` override
     the name and the indices used in the input files; ``default_value`` and
     ``default_unit`` apply when an input file omits the parameter.
     ``dependencies`` lists the input parameters whose values
-    :meth:`get_input_data` reads from the element, so they are loaded first.
+    :meth:`get_input_data` reads from the loader, so they are loaded first.
     """
 
     dependencies: ClassVar[tuple[type["InputParameter"], ...]] = ()
@@ -174,43 +188,62 @@ class InputParameter(GenericParameter):
     @classmethod
     def _parameter_data(cls, builder: "ModelBuilder") -> ParameterData:
         """Collect the stored values, model indices and units of all elements."""
-        element_class = builder.element_class_of(cls)
-        if element_class.singleton:
-            return cls._singleton_data(builder, element_class)
-        return cls._collected_data(builder, element_class)
+        owner = builder.owner_of(cls)
+        elements = builder.input_data.elements_of(owner)
+        if owner == ENERGY_SYSTEM:
+            return cls._energy_system_data(builder, elements[0])
+        return cls._collected_data(builder, elements)
 
     @classmethod
-    def _singleton_data(
-        cls, builder: "ModelBuilder", element_class: "type[Element]"
+    def _energy_system_data(
+        cls, builder: "ModelBuilder", energy_system: "ElementId"
     ) -> ParameterData:
-        """Return the value stored on the only element of a singleton class."""
+        """Return the value of the energy system, without an index over elements."""
         sets = builder.optimization_model.sets
         resolved = sets.resolve_component_indices(cls, list(cls.indices))
-        element = builder.element_registry.get_singleton(element_class)
-        component_data = getattr(element, cls.name)
+        component_data = cls._stored_value(builder, energy_system)
         if cls.set_time_steps is not None:
             component_data = component_data[sets[cls.set_time_steps]]
         elif cls.squeeze_singleton and not isinstance(component_data, float):
             component_data = component_data.squeeze()
-        units = element.units.get(cls.name, {})
+        units = builder.input_data.units[energy_system].get(cls.name, {})
         return ParameterData(component_data, cls.indices, units, resolved)
 
     @classmethod
     def _collected_data(
-        cls, builder: "ModelBuilder", element_class: "type[Element]"
+        cls, builder: "ModelBuilder", elements: "list[ElementId]"
     ) -> ParameterData:
-        """Return the values stored on all elements of the element class."""
+        """Return the values of all elements, indexed by the element name first."""
         resolved = builder.optimization_model.sets.resolve_component_indices(
             cls, list(cls.indices)
         )
         custom_set = resolved.values
-        component_data, units, attribute_is_series = (
-            builder.element_registry.get_attribute_of_all_elements_with_units(
-                element_class, cls.name
-            )
-        )
+        component_data: Any = {}
+        units: dict[str, Any] = {}
+        has_series = False
+        for element in elements:
+            value = cls._stored_value(builder, element)
+            if value is None:
+                continue
+            if isinstance(value, dict):
+                component_data.update(
+                    {(element.name, key): item for key, item in value.items()}
+                )
+            elif isinstance(value, pd.Series):
+                unit = cls._stored_unit(builder, element)
+                if unit is not None:
+                    units[element.name] = unit
+                # Preserve non-default indices, such as single-directed transport
+                # edges, so that pd.concat retains their dimension downstream.
+                is_scalar = len(value) == 1 and value.index[0] == 0
+                component_data[element.name] = value.squeeze() if is_scalar else value
+                has_series |= not is_scalar
+            else:
+                component_data[element.name] = (
+                    [value] if isinstance(value, int) else value
+                )
         if np.size(custom_set):
-            if attribute_is_series:
+            if has_series:
                 component_data = pd.concat(component_data, keys=component_data.keys())
             else:
                 component_data = pd.Series(component_data)
@@ -218,6 +251,42 @@ class InputParameter(GenericParameter):
         return ParameterData(
             component_data, tuple(resolved.dimensions), units, resolved
         )
+
+    @classmethod
+    def _stored_value(cls, builder: "ModelBuilder", element: "ElementId") -> Any:
+        """Return the stored value of an element, ``None`` if it has no data."""
+        values = builder.horizon_state.values[element]
+        if cls.name not in values:
+            values = builder.input_data.values[element]
+        assert cls.name in values, f"{element.name} has no value for {cls.name}"
+        value = values[cls.name]
+        assert not isinstance(value, pd.DataFrame), (
+            f"The value of {cls.name} for {element.name} must be a Series, not a "
+            "DataFrame"
+        )
+        return value
+
+    @classmethod
+    def _stored_unit(cls, builder: "ModelBuilder", element: "ElementId") -> Any:
+        """Return the unit of an element's values, ``None`` if it is not known."""
+        units = builder.input_data.units[element]
+        name, divisor = cls.name, None
+        if name not in units:
+            if name not in _FALLBACK_UNITS:
+                return None
+            name, divisor = _FALLBACK_UNITS[name]
+        if cls.name in ("conversion_factor", "retrofit_flow_coupling_factor"):
+            return units[name]
+        unit = units[name]["unit_in_base_units"].units
+        if divisor is not None:
+            converter = builder.unit_converter
+            base_unit = next(
+                key
+                for key, dimension in converter.base_units.items()
+                if dimension == divisor
+            )
+            unit = unit / converter.ureg(base_unit)
+        return unit
 
     @classmethod
     def _select_model_index(cls, component_data, custom_set):
@@ -245,43 +314,47 @@ class InputParameter(GenericParameter):
                 ) from err
 
     @classmethod
-    def get_input_data(cls, element: Any) -> ParameterInputData | None:
-        """Return this parameter's values from the input dataset.
+    def get_input_data(cls, loader: "ElementDataLoader") -> ParameterInputData | None:
+        """Return this parameter's values from the input folder of one element.
 
-        Return ``None`` if the values are stored on the element otherwise, e.g.
-        by the time-series aggregation.
+        ``loader`` reads the input files (``loader.extract_input_data``) and gives
+        the values (``loader.values``) and units (``loader.units``) that are
+        already loaded for this element.
+
+        Return ``None`` if the values are stored otherwise, e.g. by the
+        time-series aggregation.
         """
         name = cls.input_name or cls.name
-        indices = cls._input_indices(element)
-        value = element.element_data_loader.extract_input_data(
+        indices = cls._input_indices(loader)
+        value = loader.extract_input_data(
             name,
             index_sets=indices,
             unit_category=cls.unit_category,
             parameter_default_value=cls.default_value,
             parameter_default_unit=cls.default_unit,
         )
-        return ParameterInputData(value, element.units.get(name))
+        return ParameterInputData(value, loader.units.get(name))
 
     @classmethod
-    def load_input_data(cls, element: Any) -> None:
-        """Store this parameter's returned input data on its owning element."""
-        data = cls.get_input_data(element)
+    def load_input_data(cls, loader: "ElementDataLoader") -> None:
+        """Store this parameter's returned input data for its element."""
+        data = cls.get_input_data(loader)
         if data is None:
             return
-        cls._store_value(element, cls.name, data.values)
+        cls._store_value(loader, cls.name, data.values)
         if data.units is not None:
-            element.units[cls.name] = data.units
+            loader.units[cls.name] = data.units
 
     @classmethod
-    def _store_value(cls, element: Any, name: str, value: Any) -> None:
+    def _store_value(cls, loader: "ElementDataLoader", name: str, value: Any) -> None:
         """Store a loaded value in its time-series or scalar destination."""
         if cls.time_series:
-            element.raw_time_series[name] = value
+            loader.input_data.time_series[loader.element][name] = value
         else:
-            setattr(element, name, value)
+            loader.values[name] = value
 
     @classmethod
-    def _input_indices(cls, element: Any) -> list[str]:
+    def _input_indices(cls, loader: "ElementDataLoader") -> list[str]:
         """Return the indices of this parameter in the element's input files.
 
         Without ``input_indices``, these are the model indices except the
@@ -293,20 +366,16 @@ class InputParameter(GenericParameter):
         if cls.input_indices is not None:
             indices = list(cls.input_indices)
         else:
-            owner_labels = {
-                base.__dict__["label"]
-                for base in type(element).mro()
-                if "label" in base.__dict__
-            }
-            indices = [index for index in cls.indices if index not in owner_labels]
+            own_sets = {type_name(owner) for owner in lineage(loader.element.type)}
+            indices = [index for index in cls.indices if index not in own_sets]
             if cls.time_series:
                 hourly = ("set_years", "set_representative_hours")
                 indices = [index for index in indices if index not in hourly]
                 indices.append("set_hours")
 
-        location_type = getattr(element, "location_type", None)
+        location_type = loader.location_type
         if "set_location" in indices and location_type is None:
-            raise ValueError(f"Element {element.name!r} has no location type")
+            raise ValueError(f"Element {loader.element.name!r} has no location type")
         input_names = cls._set_input_names()
         return [
             (

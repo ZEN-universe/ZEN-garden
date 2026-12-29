@@ -30,7 +30,16 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from zen_garden.model.component_registry import ComponentKind, ComponentRegistry
+
+_KINDS_WITH_SYMBOL: tuple[ComponentKind, ...] = (
+    "parameters",
+    "variables",
+    "expressions",
+)
 
 # Words allowed in superscripts, ``^{\mathrm{word,word}}``, with their meaning.
 # Upper-case entries are established acronyms.
@@ -207,35 +216,33 @@ class Notation:
         self.components: Mapping[str, Any] = components or {}
 
     @classmethod
-    def for_model(cls, element_classes: Iterable[type] | None = None) -> Notation:
+    def for_model(cls, components: ComponentRegistry | None = None) -> Notation:
         """Return the notation of the model's sets and components.
 
-        The sets are the structural indices and the domain sets in
-        ``own_sets``; the components are those in ``own_parameters``,
-        ``variables`` and ``expressions`` of each element class.
+        The sets are the structural indices and the domain sets; the components
+        are the parameters, variables and expressions.
 
         Args:
-            element_classes: Element classes to collect from. Default: the
-                energy system and all element types.
+            components: The components of a model, e.g.
+                ``model_schema.components``. Default: the built-in components.
         """
         from zen_garden.model.component.index import STRUCTURAL_INDICES
         from zen_garden.model.component.set.set import GenericDomainSet
 
-        if element_classes is None:
-            from zen_garden.model.element import ELEMENT_TYPE_CLASSES, EnergySystem
+        if components is None:
+            from zen_garden.model.component_registry import ComponentRegistry
 
-            element_classes = (EnergySystem, *ELEMENT_TYPE_CLASSES.values())
+            components = ComponentRegistry.built_in()
         sets: dict[str, Any] = {index.name: index for index in STRUCTURAL_INDICES}
-        components: dict[str, Any] = {}
-        for element_class in element_classes:
-            declared = element_class.__dict__
-            for declaration in declared.get("own_sets", ()):
-                if issubclass(declaration, GenericDomainSet):
-                    sets[declaration.name] = declaration
-            for attribute in ("own_parameters", "variables", "expressions"):
-                for component in declared.get(attribute, ()):
-                    components[component.name] = component
-        return cls(sets, components)
+        for declaration in components.of_kind("sets"):
+            if issubclass(declaration, GenericDomainSet):
+                sets[declaration.name] = declaration
+        with_symbol: dict[str, Any] = {
+            component.name: component
+            for kind in _KINDS_WITH_SYMBOL
+            for component in components.of_kind(kind)
+        }
+        return cls(sets, with_symbol)
 
     # Sets ----------------------------------------------------------------
 

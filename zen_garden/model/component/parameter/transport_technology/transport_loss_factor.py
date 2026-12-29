@@ -20,16 +20,16 @@ class TransportLossFactor(InputParameter):
     dependencies = (Distance,)
 
     @classmethod
-    def get_input_data(cls, element):
+    def get_input_data(cls, loader):
         """Calculate transport loss from its linear or exponential input."""
-        attributes = element.element_data_loader.attribute_dict
+        attributes = loader.attribute_dict
         has_linear = "transport_loss_factor_linear" in attributes
         has_exponential = "transport_loss_factor_exponential" in attributes
         if has_linear and has_exponential:
             raise AttributeError("Only one transport loss factor can be specified.")
         if not has_linear and not has_exponential:
             raise AttributeError(
-                f"The transport technology {element.name} has neither of the "
+                f"The transport technology {loader.element.name} has neither of the "
                 "attributes transport_loss_factor_linear nor "
                 "transport_loss_factor_exponential."
             )
@@ -39,14 +39,14 @@ class TransportLossFactor(InputParameter):
             if has_linear
             else "transport_loss_factor_exponential"
         )
-        factor = element.element_data_loader.extract_input_data(
+        factor = loader.extract_input_data(
             input_name, index_sets=[], unit_category={"distance": -1}
         )[0]
         if has_linear:
-            value = factor * element.distance
+            value = factor * loader.values["distance"]
         else:
-            value = 1 - np.exp(-factor * element.distance)
-            element.config.system.set_transport_technologies_loss_exponential.append(
-                element.name
+            value = 1 - np.exp(-factor * loader.values["distance"])
+            loader.config.system.set_transport_technologies_loss_exponential.append(
+                loader.element.name
             )
-        return ParameterInputData(value, element.units.get(input_name))
+        return ParameterInputData(value, loader.units.get(input_name))

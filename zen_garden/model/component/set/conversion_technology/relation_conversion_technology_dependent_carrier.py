@@ -14,18 +14,10 @@ class RelationConversionTechnologyDependentCarrier(GenericRelationSet):
 
     @classmethod
     def get_combinations(cls, builder):
-        registry = builder.element_registry
-        element_class = builder.element_class_of(cls)
-        inputs = registry.get_attribute_of_all_elements(element_class, "input_carrier")
-        outputs = registry.get_attribute_of_all_elements(
-            element_class, "output_carrier"
-        )
-        references = registry.get_attribute_of_all_elements(
-            element_class, "reference_carrier"
-        )
+        data = builder.input_data
         dependent = {}
-        for technology in inputs:
-            carriers = inputs[technology] + outputs[technology]
-            carriers.remove(references[technology][0])
+        for technology, inputs in data.input_carrier.items():
+            carriers = inputs + data.output_carrier[technology]
+            carriers.remove(data.reference_carrier[technology][0])
             dependent[technology] = carriers
         return cls.pairs(dependent)

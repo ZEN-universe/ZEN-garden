@@ -24,8 +24,8 @@ A component writes its formulation in a static ``define`` hook::
   index set is empty or ``should_construct()`` returned False.
 * ``m.sets``, ``m.config``, ``m.time_steps`` and ``m.relation(R)`` give the
   sets, the configuration, the time steps and relation masks.
-* ``m.elements`` gives the element registry, for the rare hook that needs an
-  element's attributes; it is not recorded as a read.
+* ``m.input_data`` gives the input data, for the rare hook that needs more than
+  the components; it is not recorded as a read.
 * ``m.template(X)`` gives zeros on the coordinates of variable ``X``, for
   broadcasting; it is not recorded as a read.
 * ``m.reads`` records the components a hook read, in order.
@@ -48,11 +48,11 @@ import xarray as xr
 if TYPE_CHECKING:
     from linopy import Variable
 
+    from zen_garden.input.input_data import PreparedInputData
     from zen_garden.model.builder import ModelBuilder
     from zen_garden.model.component.building_blocks import HasFormulation, HasIndices
     from zen_garden.model.component.constraint.constraint import GenericConstraint
     from zen_garden.model.component.expression.expression import GenericExpression
-    from zen_garden.model.element_registry import ElementRegistry
     from zen_garden.model.registries.set_registry import SetRegistry
 
 
@@ -89,7 +89,7 @@ class ModelViewProtocol(Protocol):
     def time_steps(self) -> Any: ...
 
     @property
-    def elements(self) -> ElementRegistry: ...
+    def input_data(self) -> PreparedInputData: ...
 
 
 def _name(key: Any) -> str:
@@ -222,9 +222,9 @@ class ModelView:
         return self._builder.time_steps
 
     @property
-    def elements(self) -> ElementRegistry:
-        """The element registry; not recorded as a read."""
-        return self._builder.element_registry
+    def input_data(self) -> PreparedInputData:
+        """The input data; not recorded as a read."""
+        return self._builder.input_data
 
     # Helpers -----------------------------------------------------------------
 

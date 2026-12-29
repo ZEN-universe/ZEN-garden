@@ -98,7 +98,7 @@ class InputDataChecks:
         Besides validating that every configured technology has an input folder
         with a supported attributes file, this derives ``set_technologies`` (the
         flat list of all technologies) from the per-type subset lists and folds
-        nested subsets into their parent set. Both are needed by ``ElementFactory``
+        nested subsets into their parent set. Both are needed by ``InputDataLoader``
         and downstream code but are not authored in the config.
 
         WARNING: this mutates the config object.
@@ -145,10 +145,8 @@ class InputDataChecks:
                             "No supported attributes file exists for the "
                             f"technology {technology}"
                         )
-                    self.config.system[set_name].extend(self.config.system[subset])
-                    self.config.system.set_technologies.extend(
-                        self.config.system[subset]
-                    )
+                self.config.system[set_name].extend(self.config.system[subset])
+                self.config.system.set_technologies.extend(self.config.system[subset])
 
     def check_existing_carrier_data(self, carriers: list[str]):
         """Checks the existing carrier data and only regards those carriers for

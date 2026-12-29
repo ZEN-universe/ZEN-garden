@@ -17,15 +17,13 @@ class CarbonIntensityTechnology(InputParameter):
     dependencies = (Distance,)
 
     @classmethod
-    def get_input_data(cls, element):
+    def get_input_data(cls, loader):
         """Load carbon intensity after all transport distances are available."""
-        data = super().get_input_data(element)
+        data = super().get_input_data(loader)
         assert data is not None
         unit = data.units["unit_in_base_units"].units
-        if getattr(element, "location_type", None) == "set_edges" and (
-            "/ kilometer" in str(unit)
-        ):
-            value = element.element_data_loader.extract_input_data(
+        if loader.location_type == "set_edges" and ("/ kilometer" in str(unit)):
+            value = loader.extract_input_data(
                 cls.name,
                 index_sets=["set_edges"],
                 unit_category={
@@ -34,5 +32,7 @@ class CarbonIntensityTechnology(InputParameter):
                     "distance": -1,
                 },
             )
-            return ParameterInputData(value * element.distance, element.units[cls.name])
+            return ParameterInputData(
+                value * loader.values["distance"], loader.units[cls.name]
+            )
         return data

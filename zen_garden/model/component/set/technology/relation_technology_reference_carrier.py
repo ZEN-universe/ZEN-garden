@@ -14,9 +14,4 @@ class RelationTechnologyReferenceCarrier(GenericRelationSet):
 
     @classmethod
     def get_combinations(cls, builder):
-        return cls.pairs(
-            builder.element_registry.get_attribute_of_all_elements(
-                builder.element_class_of(cls),
-                "reference_carrier",
-            )
-        )
+        return cls.pairs(builder.input_data.reference_carrier)

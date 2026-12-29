@@ -38,20 +38,21 @@ class ConversionFactor(InputParameter):
     index_relations = (RelationConversionTechnologyDependentCarrier,)
 
     @classmethod
-    def get_input_data(cls, element):
+    def get_input_data(cls, loader):
         """Load one conversion-factor series per dependent carrier."""
+        data, technology = loader.input_data, loader.element.name
         dependent_carriers = list(
-            set(element.input_carrier + element.output_carrier).difference(
-                element.reference_carrier
-            )
+            set(
+                data.input_carrier[technology] + data.output_carrier[technology]
+            ).difference(data.reference_carrier[technology])
         )
         if not dependent_carriers:
             return ParameterInputData(None, None)
 
         values = {
-            carrier: element.element_data_loader.extract_input_data(
+            carrier: loader.extract_input_data(
                 cls.input_name or cls.name,
-                index_sets=cls._input_indices(element),
+                index_sets=cls._input_indices(loader),
                 unit_category=cls.unit_category,
                 subelement=carrier,
             )
@@ -62,5 +63,5 @@ class ConversionFactor(InputParameter):
         combined = combined.stack()
         levels = [combined.index.names[-1], *combined.index.names[:-1]]
         return ParameterInputData(
-            combined.reorder_levels(levels), element.units.get(cls.name)
+            combined.reorder_levels(levels), loader.units.get(cls.name)
         )

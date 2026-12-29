@@ -55,7 +55,9 @@ def _builder(**registries) -> ModelBuilder:
     # Light stand-ins for the real context objects.
     context: dict[str, Any] = {
         "model_schema": SimpleNamespace(config="config"),
-        "element_registry": "elements",
+        "input_data": "input_data",
+        "horizon_state": None,
+        "unit_converter": None,
         "network_topology": None,
         "time_steps": "time_steps",
         "optimization_model": model,
@@ -214,7 +216,7 @@ def test_context_properties_and_relation_masks():
 
     assert view.config == "config"
     assert view.time_steps == "time_steps"
-    assert view.elements == "elements"
+    assert view.input_data == "input_data"
     assert view.sets is sets
     assert view.mask("mask_a") == "built"
     assert view.relation("relation_a", ("set_nodes",)) == "mask"

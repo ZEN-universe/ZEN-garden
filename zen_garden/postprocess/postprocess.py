@@ -236,7 +236,6 @@ class Postprocess:
         self.model_schema = model_schema
         self.unit_converter = unit_converter
         self.optimization_model = optimization_model
-        self.energy_system = model_schema.energy_system
 
         self.lp_model = optimization_model.lp_model
 

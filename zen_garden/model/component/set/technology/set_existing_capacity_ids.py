@@ -12,14 +12,10 @@ class SetExistingCapacityIds(GenericDomainSet):
 
     @classmethod
     def get_data(cls, builder):
-        capacities = builder.element_registry.get_attribute_of_all_elements(
-            builder.element_class_of(cls),
-            "set_technologies_existing",
-        )
         return list(
             dict.fromkeys(
                 identifier
-                for identifiers in capacities.values()
+                for identifiers in builder.horizon_state.existing_capacity_ids.values()
                 for identifier in identifiers
             )
         )

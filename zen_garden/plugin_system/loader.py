@@ -71,7 +71,7 @@ def register_plugins(
     config: Config,
     source_package: str | None = None,
 ) -> dict[str, ModuleType]:
-    """Import configured plugins and apply their configuration.
+    """Import configured plugins, apply their configuration and activate them.
 
     Installed plugins are normally discovered through entry points in the
     ``zen_garden.plugins`` group.
@@ -127,6 +127,10 @@ def register_plugins(
         config.plugins[plugin_name] = validated_config.model_dump()
         loaded_plugins[plugin_name] = plugin_module
 
+    # A plugin in a package may define observers in any module of the package.
+    EventPublisher.activate_plugins(
+        module.__package__ or module.__name__ for module in loaded_plugins.values()
+    )
     return loaded_plugins
 
 

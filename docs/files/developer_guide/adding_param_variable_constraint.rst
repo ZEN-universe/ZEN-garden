@@ -14,21 +14,22 @@ Most variables, parameters, and constraints are indexed by sets, meaning they ar
 Expressions are named linear combinations of variables and parameters that
 constraints and the objective reuse.
 
-Each component type is added the same way: as its own small,
-declarative class in its own file, added to a list that the owning element
-class (``Carrier``, ``Technology``, ``ConversionTechnology``, etc.) exposes as
-a class attribute (``own_sets``, ``own_parameters``, ``variables``,
-``expressions``, ``constraints``). Component files are grouped first by kind
-and then by element, in ``zen_garden/model/component/<kind>/<element>/``
-(e.g. ``component/constraint/carrier/``), where the folder's ``__init__.py``
-holds the list. The element classes are in ``zen_garden/model/element/``. A single
-:py:class:`ModelBuilder <zen_garden.model.builder.ModelBuilder>` reads these
-lists off every element class and builds whatever they declare; you never
-subclass it. Each component's ``build`` receives the builder. Set hooks
-(``get_data``, ``get_combinations``) read the model schema, the network
-topology and the element registry from it; formulation hooks (``define``,
-``compute``, ``get_mask``, ``get_bounds``, ``should_construct``) receive the
-model view ``m`` (see :ref:`adding_elements.model_view`).
+Each component type is added the same way: as its own small, declarative class
+in its own file, added to the list of its kind and element type. Component
+files are grouped first by kind and then by element type, in
+``zen_garden/model/component/<kind>/<element>/`` (e.g.
+``component/constraint/carrier/``), where the folder's ``__init__.py`` holds the
+list. A plugin adds its components to the model schema instead (see
+:ref:`adding_elements.plugins`).
+
+The :py:class:`ModelSchema <zen_garden.model.schema.ModelSchema>` collects all
+lists, and a single :py:class:`ModelBuilder <zen_garden.model.builder.ModelBuilder>`
+builds whatever the schema holds; you never subclass it. Each component's
+``build`` receives the builder. Set hooks (``get_data``, ``get_combinations``)
+read the model schema, the network topology and the input data from it;
+formulation hooks (``define``, ``compute``, ``get_mask``, ``get_bounds``,
+``should_construct``) receive the model view ``m`` (see
+:ref:`adding_elements.model_view`).
 
 All component classes share ``name`` and ``doc``. ``doc`` is one sentence; if
 a class does not set it, the class docstring is used. The public ``build``
@@ -54,9 +55,9 @@ components together: unique names and symbols, one-line ``doc``, known index
 sets, masks that fit the indices, and formulations that resolve.
 
 This section provides a guide on how to add these elements to ZEN-garden.
-Generally, the elements will be added to the class where they logically belong.
+Generally, a component is added to the element type where it logically belongs.
 For example, if you wanted to add a constraint to set a minimum import flow of a carrier,
-you would add it to the ``Carrier`` class.
+you would add it to the carrier constraints.
 
 .. tip::
 
@@ -96,22 +97,20 @@ A domain set declares:
 - ``subset_of``: an optional parent domain whose relations can be reused.
 - ``get_data(cls, builder)``: a classmethod that returns the members of the set
   as a one-dimensional iterable. ``builder`` gives ``model_schema``,
-  ``network_topology``, ``element_registry``, ``time_steps``, the set registry
-  ``optimization_model.sets`` and ``element_class_of(cls)``, the element class
-  that declares the set.
+  ``network_topology``, ``input_data``, ``horizon_state``, ``time_steps``, the
+  set registry ``optimization_model.sets`` and ``owner_of(cls)``, the element type that the
+  set belongs to.
 
 A relation set declares ``name``, ``doc``, ``dimensions``, and
 ``get_combinations()``. The ``dimensions`` are domain-set classes.
 ``apply_by_default`` controls whether the relation restricts the indices of
 components by default (see :ref:`adding_elements.restricting`).
 
-The class is added to the element's set list, e.g.
+The class is added to the set list of the element type, e.g.
 :py:data:`CONVERSION_TECHNOLOGY_SETS <zen_garden.model.component.set.conversion_technology.CONVERSION_TECHNOLOGY_SETS>`
-in ``zen_garden/model/component/set/conversion_technology/__init__.py``, which the
-``ConversionTechnology`` element class exposes through its ``own_sets``
-attribute.
+in ``zen_garden/model/component/set/conversion_technology/__init__.py``.
 
-The same ``own_sets`` collection contains both declaration types. Construction
+The same list contains both declaration types. Construction
 partitions it into domains and relations, so declaration order does not control
 execution. For example:
 
@@ -139,10 +138,7 @@ execution. For example:
 
         @classmethod
         def get_combinations(cls, builder):
-            references = builder.element_registry.get_attribute_of_all_elements(
-                builder.element_class_of(cls), "reference_carrier"
-            )
-            return references.items()
+            return cls.pairs(builder.input_data.reference_carrier)
 
 The registry stores independent labels as domains and cross-domain membership
 as named relations. Use ``m.sets.project_relation`` for semantic selections and
@@ -193,8 +189,8 @@ and declare:
   predefined is how the unit dimensionalities build the parameter unit, not the
   concrete unit itself, which comes from the input data.
 - ``dependencies`` (input parameters only): an optional tuple of other
-  ``InputParameter`` classes whose values ``get_input_data`` reads from the
-  element, so that they are loaded first (e.g. ``DepreciationTime`` defaults to
+  ``InputParameter`` classes whose values ``get_input_data`` reads from
+  ``loader.values``, so that they are loaded first (e.g. ``DepreciationTime`` defaults to
   the ``Lifetime``).
 - ``default_value`` and ``default_unit`` (input parameters only): optional
   metadata used together when an input may be omitted. ``default_unit`` names
@@ -242,10 +238,14 @@ with ``set_location`` read as the element's location type (``set_nodes`` or
 (e.g. ``SetExistingCapacityIds`` as ``set_technologies_existing``).
 ``input_indices`` overrides this.
 
-The class is added to the element's parameter list, e.g.
+The class is added to the parameter list of the element type, e.g.
 :py:data:`CARRIER_PARAMETERS <zen_garden.model.component.parameter.carrier.CARRIER_PARAMETERS>`
-in ``zen_garden/model/component/parameter/carrier/__init__.py``, which the
-``Carrier`` element class exposes through its ``own_parameters`` attribute.
+in ``zen_garden/model/component/parameter/carrier/__init__.py``. The list decides
+from which input folders the parameter is read: a carrier parameter from the
+folder of every carrier, a technology parameter from the folder of every
+conversion, storage and transport technology, and an energy-system parameter
+from ``energy_system``. The first index of a carrier or technology parameter is
+the set of these elements.
 
 Every scalar or array used as a mathematical coefficient must have a registered
 ``GenericParameter`` specification. Build switches remain configuration, while
@@ -254,11 +254,17 @@ structural metadata.
 
 The final base-class ``build`` method registers the parameter. Most input
 parameters need no methods: the defaults read the named input and collect its
-stored values. Override ``get_input_data(element) -> ParameterInputData | None``
-to control preprocessing: return the raw values and units that ZEN-garden
-stores on the element (``ParameterInputData`` contains exactly ``values`` and
-``units``), or ``None`` if the values are stored on the element otherwise, e.g.
-by the time-series aggregation.
+stored values. Override ``get_input_data(loader) -> ParameterInputData | None``
+to control preprocessing: return the raw values and units of one element
+(``ParameterInputData`` contains exactly ``values`` and ``units``), or ``None``
+if the values are stored otherwise, e.g. by the time-series aggregation.
+``loader`` is the
+:py:class:`ElementDataLoader <zen_garden.input.element_data_loader.ElementDataLoader>`
+of the element: ``loader.extract_input_data(...)`` reads an input file,
+``loader.attribute_dict`` is the attributes file, ``loader.values["lifetime"]``
+is a parameter in ``dependencies``, and ``loader.units``, ``loader.config``,
+``loader.location_type`` and ``loader.element.name`` give the units, the
+configuration, the type of location and the name of the element.
 
 .. _adding_elements.derived_parameters:
 
@@ -373,10 +379,9 @@ and declares:
         unit_category = {"energy_quantity": 1, "time": -1}
         lower = 0.0
 
-The class is added to the element's variable list, e.g.
+The class is added to the variable list of the element type, e.g.
 :py:data:`CARRIER_VARIABLES <zen_garden.model.component.variable.carrier.CARRIER_VARIABLES>`
-in ``zen_garden/model/component/variable/carrier/__init__.py``, which the ``Carrier``
-element class exposes through its ``variables`` attribute.
+in ``zen_garden/model/component/variable/carrier/__init__.py``.
 
 The base class's ``build`` classmethod resolves ``indices`` into canonical
 domain combinations and a structural mask through the model's set registry (for
@@ -406,11 +411,10 @@ A constraint is a class that inherits from
 :py:class:`GenericConstraint <zen_garden.model.component.constraint.constraint.GenericConstraint>`.
 It declares a unique ``name`` (starting with ``constraint_``), its ``indices``,
 optional ``masks``, its mathematical ``formulation``, and a ``define(m)`` hook
-that returns the constraint. The class is added to the element's constraint
-list, e.g. :py:data:`CARRIER_CONSTRAINTS
+that returns the constraint. The class is added to the constraint
+list of the element type, e.g. :py:data:`CARRIER_CONSTRAINTS
 <zen_garden.model.component.constraint.carrier.CARRIER_CONSTRAINTS>` in
-``zen_garden/model/component/constraint/carrier/__init__.py``, which the ``Carrier``
-element class exposes through its ``constraints`` attribute.
+``zen_garden/model/component/constraint/carrier/__init__.py``.
 
 .. code-block:: python
 
@@ -490,9 +494,9 @@ messages when a component is not available:
      - The members of a set; ``m.sets`` is the set registry.
    * - ``m.config``, ``m.time_steps``
      - The configuration and the time-step mappings.
-   * - ``m.elements``
-     - The element registry, for the rare hook that needs an element's
-       attributes; not recorded as a read.
+   * - ``m.input_data``
+     - The input data, for the rare hook that needs more than the components;
+       not recorded as a read.
    * - ``m.template(X)``
      - Zeros on the coordinates of variable ``X``, for broadcasting only.
 
@@ -700,3 +704,68 @@ A module contains one component class, and a constraint class returns one
 relation. Related equations use separate modules and share expressions or
 helper functions that take ``m``. Selecting different formulations through a
 helper argument is not reuse; write two components instead.
+
+.. _adding_elements.plugins:
+
+Adding components in a plugin
+-----------------------------
+
+A plugin does not change the lists in ``zen_garden/model/component/``. It adds
+its components to the ``ModelSchema`` that it receives with the event
+``after_model_schema_creation``:
+
+.. code-block:: python
+
+    from zen_garden import ConfigBase, Event, EventPublisher, ModelSchema
+
+
+    class Config(ConfigBase):
+        include_constraint: bool = True
+
+
+    @EventPublisher.register(Event.after_model_schema_creation)
+    def add_components(model_schema: ModelSchema) -> None:
+        config = model_schema.config.plugins["my_plugin"]
+        if config["include_constraint"]:
+            model_schema.add_parameter(NewParameter)
+            model_schema.add_variable(NewVariable)
+            model_schema.add_constraint(NewConstraint)
+
+``add_set`` and ``add_expression`` work the same way. The components are only
+added to this model: other runs in the same Python process are not affected.
+
+Every component belongs to an element type, its *owner*. For a parameter, the
+owner decides from which input folders it is read. By default, the owner follows
+from the first index:
+
+- ``(SetTechnologies, SetYears)``: the technologies. The parameter is read from
+  the folder of every conversion, storage and transport technology.
+- ``(SetStorageTechnologies, SetNodes)``: the storage technologies only.
+- ``(SetNodes,)`` or ``()``: the energy system. The parameter is read from the
+  ``energy_system`` folder.
+- ``(SetNodes, SetTechnologies)``: an error for an input parameter. Declare
+  ``SetTechnologies`` first if the values are in the technology folders.
+
+For all other components, the owner only matters for retrofitting: components of
+``SetRetrofittingTechnologies`` are skipped if no retrofitting technology is
+configured. If the first index does not give the right owner, pass it
+explicitly:
+
+.. code-block:: python
+
+    model_schema.add_expression(
+        RetrofitExpression, owner=SetRetrofittingTechnologies
+    )
+    model_schema.add_parameter(
+        NodeTechnologyParameter, owner="energy_system"
+    )
+
+.. note::
+
+    Up to ZEN-garden v3, plugins appended their components to the lists
+    ``own_parameters``, ``parameters``, ``variables`` and ``constraints`` of an
+    element class such as ``Technology``. The element classes in
+    ``zen_garden/model/element/`` no longer exist. The type of an element is now
+    given by its set, e.g. ``SetTechnologies``, and its data is in
+    ``m.input_data``. ``get_input_data`` of a parameter receives the loader of an
+    element instead of the element.

@@ -1,9 +1,11 @@
 """Tests for InputParameter and DerivedParameter."""
 
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
+from zen_garden.input.input_data import ElementId
 from zen_garden.model.component.parameter.parameter import (
     DerivedParameter,
     GenericParameter,
@@ -15,7 +17,10 @@ from zen_garden.model.component.set.energy_system import (
     SetTechnologies,
     SetYears,
 )
-from zen_garden.model.component.set.technology import SetExistingCapacityIds
+from zen_garden.model.component.set.technology import (
+    SetConversionTechnologies,
+    SetExistingCapacityIds,
+)
 
 
 def _body(**attributes):
@@ -78,12 +83,12 @@ def test_default_values_are_checked_on_input_parameters():
         type("_Default", (InputParameter,), _body(default_value=0))
 
 
-class _Element:
-    label = "set_technologies"
-
-    def __init__(self, location_type="set_nodes"):
-        self.name = "boiler"
-        self.location_type = location_type
+def _loader(location_type: str | None = "set_nodes") -> Any:
+    """Return a light stand-in for the loader of a technology."""
+    return SimpleNamespace(
+        element=ElementId("boiler", SetConversionTechnologies),
+        location_type=location_type,
+    )
 
 
 def test_input_indices_drop_the_element_set_and_read_locations_by_type():
@@ -93,9 +98,9 @@ def test_input_indices_drop_the_element_set_and_read_locations_by_type():
         _body(indices=(SetTechnologies, SetLocation, SetYears)),
     )
 
-    assert parameter._input_indices(_Element()) == ["set_nodes", "set_years"]
+    assert parameter._input_indices(_loader()) == ["set_nodes", "set_years"]
     with pytest.raises(ValueError, match="has no location type"):
-        parameter._input_indices(_Element(location_type=None))
+        parameter._input_indices(_loader(location_type=None))
 
 
 def test_time_series_are_read_over_hours():
@@ -108,7 +113,7 @@ def test_time_series_are_read_over_hours():
         ),
     )
 
-    assert parameter._input_indices(_Element()) == ["set_nodes", "set_hours"]
+    assert parameter._input_indices(_loader()) == ["set_nodes", "set_hours"]
 
 
 def test_sets_with_an_input_index_are_read_under_that_name():
@@ -118,7 +123,7 @@ def test_sets_with_an_input_index_are_read_under_that_name():
         _body(indices=(SetTechnologies, SetLocation, SetExistingCapacityIds)),
     )
 
-    assert parameter._input_indices(_Element()) == [
+    assert parameter._input_indices(_loader()) == [
         "set_nodes",
         "set_technologies_existing",
     ]

@@ -20,12 +20,12 @@ class CapexSpecificStorage(InputParameter):
     unit_category = {"money": 1, "energy_quantity": -1, "time": 1}
 
     @classmethod
-    def get_input_data(cls, element):
+    def get_input_data(cls, loader):
         """Load storage power-capacity CAPEX."""
         indices = ["set_nodes", "set_years"]
-        value = element.element_data_loader.extract_input_data(
+        value = loader.extract_input_data(
             cls.name,
             indices,
             {"money": 1, "energy_quantity": -1, "time": -1},
         )
-        return ParameterInputData(value, element.units.get(cls.name))
+        return ParameterInputData(value, loader.units.get(cls.name))

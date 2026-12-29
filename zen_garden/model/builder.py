@@ -3,12 +3,12 @@
 One :class:`ModelBuilder` is created per construction run. It is both the
 orchestrator and the build context:
 
-* :meth:`ModelBuilder.build` collects the components declared on the element
-  classes and builds them in phases: sets, parameters, masks, variables,
-  expressions, constraints and finally the objective.
+* :meth:`ModelBuilder.build` collects the components of the model schema and
+  builds them in phases: sets, parameters, masks, variables, expressions,
+  constraints and finally the objective.
 * Every component's ``build`` receives the builder. Set hooks (``get_data``,
   ``get_combinations``) read the model schema, the network topology and the
-  element registry from it. Formulation hooks (``define``, ``compute``,
+  input data from it. Formulation hooks (``define``, ``compute``,
   ``get_mask``, ``get_bounds``, ``should_construct``) receive a
   :class:`~zen_garden.model.model_view.ModelView` on the builder, whose reads
   go through :meth:`ModelBuilder.require`.
@@ -17,10 +17,8 @@ orchestrator and the build context:
   through ``m`` is built at that moment, so the order of the component lists
   does not matter.
 
-The element class is the single source of truth for the components of its
-type: they are read from its ``own_sets``, ``own_parameters``, ``variables``,
-``expressions`` and ``constraints`` (declared at that class level, not
-inherited).
+The model schema is the single source of truth for the components and the
+element types they belong to (see :mod:`zen_garden.model.component_registry`).
 """
 
 from __future__ import annotations
@@ -37,32 +35,22 @@ from linopy import LinearExpression
 
 from zen_garden.model.component.building_blocks import HasMasks
 from zen_garden.model.component.component import GenericComponent
-from zen_garden.model.component.constraint.constraint import GenericConstraint
-from zen_garden.model.component.expression.expression import GenericExpression
-from zen_garden.model.component.parameter.parameter import GenericParameter
 from zen_garden.model.component.set.set import GenericDomainSet, GenericRelationSet
-from zen_garden.model.component.variable.variable import GenericVariable
+from zen_garden.model.component_registry import COMPONENT_KINDS, ComponentKind
 from zen_garden.model.lazy_build import LazyBuilder
 
 if TYPE_CHECKING:
+    from zen_garden.input.input_data import PreparedInputData
     from zen_garden.input.network_topology import NetworkTopology
+    from zen_garden.input.unit_converter import UnitConverter
     from zen_garden.model.component.mask.mask import GenericMask
-    from zen_garden.model.element.element import Element
-    from zen_garden.model.element_registry import ElementRegistry
+    from zen_garden.model.element_type import Owner
+    from zen_garden.model.horizon_state import HorizonState
     from zen_garden.model.optimization_model import OptimizationModel
     from zen_garden.model.schema import ModelSchema
     from zen_garden.model.time_steps import TimeStepsDicts
 
 logger = logging.getLogger(__name__)
-
-# Component kind -> (attribute on the element class, accepted base classes).
-_COMPONENT_KINDS: dict[str, tuple[str, tuple[type[GenericComponent], ...]]] = {
-    "sets": ("own_sets", (GenericDomainSet, GenericRelationSet)),
-    "parameters": ("own_parameters", (GenericParameter,)),
-    "variables": ("variables", (GenericVariable,)),
-    "expressions": ("expressions", (GenericExpression,)),
-    "constraints": ("constraints", (GenericConstraint,)),
-}
 
 
 def measure_run_time(func: Callable) -> Callable:
@@ -88,8 +76,11 @@ class ModelBuilder:
     """Build the components of all element types into one optimization model.
 
     Args:
-        model_schema: The model schema (configuration and element classes).
-        element_registry: The configured elements.
+        model_schema: The model schema (configuration and components).
+        input_data: The parameter values, units and carriers of all elements.
+        horizon_state: The input data that changes between the steps of a rolling
+            horizon, e.g. the existing capacity.
+        unit_converter: The base units.
         network_topology: Nodes and edges.
         time_steps: The time-step mappings.
         optimization_model: The (empty) model the components are built into.
@@ -98,22 +89,25 @@ class ModelBuilder:
     def __init__(
         self,
         model_schema: "ModelSchema",
-        element_registry: "ElementRegistry",
+        input_data: "PreparedInputData",
+        horizon_state: "HorizonState",
+        unit_converter: "UnitConverter",
         network_topology: "NetworkTopology",
         time_steps: "TimeStepsDicts",
         optimization_model: "OptimizationModel",
     ):
         self.model_schema = model_schema
-        self.element_registry = element_registry
+        self.input_data = input_data
+        self.horizon_state = horizon_state
+        self.unit_converter = unit_converter
         self.network_topology = network_topology
         self.time_steps = time_steps
         self.optimization_model = optimization_model
         self._lazy = LazyBuilder()
-        self._components: dict[str, list[type[GenericComponent]]] = {
-            kind: [] for kind in _COMPONENT_KINDS
+        self._components: dict[ComponentKind, list[type[GenericComponent]]] = {
+            kind: [] for kind in COMPONENT_KINDS
         }
         self._masks: list[type[GenericMask]] = []
-        self._owners: dict[type[GenericComponent], type[Element]] = {}
 
     @property
     def config(self):
@@ -122,18 +116,13 @@ class ModelBuilder:
 
     # Build context -------------------------------------------------------------
 
-    def element_class_of(self, component: type) -> "type[Element]":
-        """Return the element class that declares ``component``.
+    def owner_of(self, component: type[GenericComponent]) -> "Owner":
+        """Return the element type that ``component`` belongs to.
 
         Raises:
-            KeyError: If no active element class declares it.
+            KeyError: If the component is not part of the model schema.
         """
-        try:
-            return self._owners[component]
-        except KeyError as error:
-            raise KeyError(
-                f"{component.__name__} is not declared by an element type of this model"
-            ) from error
+        return self.model_schema.components.owner_of(component)
 
     def require(
         self,
@@ -171,49 +160,31 @@ class ModelBuilder:
         self._build_constraints()
         self._build_objective()
 
-    def _is_active(self, element_class: "type[Element]") -> bool:
-        """Return whether the components of an element type are built.
+    def _is_active(self, component: type[GenericComponent]) -> bool:
+        """Return whether a component is built in this model.
 
-        Mandatory types (``always_construct``) are always built; optional types
-        only when at least one element of them is configured.
+        The components of an optional element type (``always_construct`` is
+        ``False``) are only built when at least one such element is configured.
         """
-        if getattr(element_class, "always_construct", True):
+        owner = self.owner_of(component)
+        if isinstance(owner, str) or owner.always_construct:
             return True
-        return bool(self.element_registry.all_names_of_elements(element_class))
+        return bool(self.input_data.elements_of(owner))
 
     def _collect(self) -> None:
-        """Collect the components of all active element types, in declared order.
-
-        Raises:
-            TypeError: If a component is not of the kind it is listed under.
-            ValueError: If two components of one kind share a name.
-        """
-        names: dict[str, dict[str, type]] = {kind: {} for kind in _COMPONENT_KINDS}
-        for element_class in self.model_schema.element_classes_ordered:
-            if not self._is_active(element_class):
-                continue
-            for kind, (attribute, bases) in _COMPONENT_KINDS.items():
-                for component in element_class.__dict__.get(attribute, ()):
-                    if not (
-                        isinstance(component, type) and issubclass(component, bases)
-                    ):
-                        raise TypeError(
-                            f"{getattr(component, '__name__', component)} in "
-                            f"{element_class.__name__}.{attribute} is not a "
-                            f"{' or '.join(base.__name__ for base in bases)}"
-                        )
-                    if component.name in names[kind]:
-                        raise ValueError(
-                            f"Multiple {kind.removesuffix('s')} specifications "
-                            f"define {component.name!r}"
-                        )
-                    names[kind][component.name] = component
-                    self._components[kind].append(component)
-                    self._owners[component] = element_class
-                    if issubclass(component, HasMasks):
-                        self._masks.extend(
-                            mask for mask in component.masks if mask not in self._masks
-                        )
+        """Collect the active components of the model schema, in declared order."""
+        components = self.model_schema.components
+        for kind in COMPONENT_KINDS:
+            self._components[kind] = [
+                component
+                for component in components.of_kind(kind)
+                if self._is_active(component)
+            ]
+            for component in self._components[kind]:
+                if issubclass(component, HasMasks):
+                    self._masks.extend(
+                        mask for mask in component.masks if mask not in self._masks
+                    )
 
     @measure_run_time
     def _build_sets(self) -> None:

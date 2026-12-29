@@ -21,15 +21,15 @@ class OpexSpecificFixed(InputParameter):
     dependencies = (Distance,)
 
     @classmethod
-    def get_input_data(cls, element):
+    def get_input_data(cls, loader):
         """Load fixed opex, including transport inputs specified per distance."""
-        if getattr(element, "location_type", None) != "set_edges":
-            return super().get_input_data(element)
+        if loader.location_type != "set_edges":
+            return super().get_input_data(loader)
 
-        attributes = element.element_data_loader.attribute_dict
+        attributes = loader.attribute_dict
         indices = ["set_edges", "set_years"]
         if "opex_specific_fixed_per_distance" in attributes:
-            per_distance = element.element_data_loader.extract_input_data(
+            per_distance = loader.extract_input_data(
                 "opex_specific_fixed_per_distance",
                 indices,
                 {
@@ -39,14 +39,12 @@ class OpexSpecificFixed(InputParameter):
                     "time": 1,
                 },
             )
-            value = per_distance * element.distance
+            value = per_distance * loader.values["distance"]
         elif cls.name in attributes:
-            value = element.element_data_loader.extract_input_data(
-                cls.name, indices, cls.unit_category
-            )
+            value = loader.extract_input_data(cls.name, indices, cls.unit_category)
         else:
             raise AttributeError(
-                f"The transport technology {element.name} has neither "
+                f"The transport technology {loader.element.name} has neither "
                 "opex_specific_fixed_per_distance nor opex_specific_fixed attribute."
             )
-        return ParameterInputData(value, element.units.get(cls.name))
+        return ParameterInputData(value, loader.units.get(cls.name))

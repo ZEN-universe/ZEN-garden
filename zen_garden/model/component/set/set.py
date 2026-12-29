@@ -20,14 +20,20 @@ class GenericDomainSet(HasSetNotation, GenericComponent):
     ``index_symbol`` and ``set_symbol`` give its notation (see
     ``HasSetNotation``); a subset inherits the index letter of ``subset_of``.
     ``input_index`` is the name of this dimension in the input files, if it
-    differs from ``name``. ``dependencies`` lists sets that must be built
-    first.
+    differs from ``name``. ``location_type`` is the set of locations of a set of
+    technologies: ``"set_nodes"`` or ``"set_edges"``. ``dependencies`` lists sets
+    that must be built first. ``always_construct`` only matters for a set of
+    elements: if it is ``False``, the components that belong to these elements are
+    only built when the set has members. Element types that others read
+    unconditionally (e.g. the carrier balance) must keep the default.
     """
 
     name: ClassVar[str]
     doc: ClassVar[str]
     subset_of: ClassVar[type[GenericDomainSet] | None] = None
     input_index: ClassVar[str | None] = None
+    location_type: ClassVar[str | None] = None
+    always_construct: ClassVar[bool] = True
     _accepts_dependencies = True
     _abstract_component = True
 

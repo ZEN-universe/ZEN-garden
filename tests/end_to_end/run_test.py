@@ -523,6 +523,63 @@ def test_3i(folder_path):
     check_get_total_get_full_ts(res)
 
 
+def test_3j(folder_path):
+    # run the test
+    data_set_name = "test_3j"
+    run(
+        config=os.path.join(folder_path, "config.yaml"),
+        dataset=os.path.join(folder_path, data_set_name),
+        folder_output=os.path.join(os.path.dirname(folder_path), "outputs"),
+    )
+
+    # read the results and check again
+    res = Results(os.path.join(os.path.dirname(folder_path), "outputs", data_set_name))
+    compare_variables_results(data_set_name, res, folder_path)
+    # test functions get_total() and get_full_ts()
+    check_get_total_get_full_ts(res)
+
+    # The values in test_variables.yaml only cover the first horizon step. These
+    # results depend on what the previous steps pass on: the capacity they built, the
+    # boilers they ordered (one year of construction), the remaining lifetimes (50 GW
+    # of boilers expire after 2023), the capital costs and the carbon emissions.
+    capacity = res.get_total("capacity").loc[:, [2024, 2025]]
+    expected_capacity = {
+        ("natural_gas_boiler", "power", "CH"): [35, 40.827696],
+        ("natural_gas_boiler", "power", "DE"): [212.0206, 231.2952],
+        ("natural_gas_storage", "power", "DE"): [233.22266, 254.42472],
+        ("natural_gas_storage", "energy", "DE"): [596.785663, 651.051623],
+    }
+    for index, expected in expected_capacity.items():
+        np.testing.assert_allclose(capacity.loc[index], expected, rtol=1e-3)
+    capacity_addition = res.get_total("capacity_addition").loc[:, [2024, 2025]]
+    expected_capacity_addition = {
+        ("natural_gas_boiler", "power", "CH"): [0, 5.827696],
+        ("natural_gas_boiler", "power", "DE"): [62.0206, 19.2746],
+        ("natural_gas_storage", "power", "DE"): [21.20206, 21.20206],
+        ("natural_gas_storage", "energy", "DE"): [54.242644, 54.265959],
+    }
+    for index, expected in expected_capacity_addition.items():
+        np.testing.assert_allclose(
+            capacity_addition.loc[index], expected, rtol=1e-3, atol=1e-6
+        )
+    np.testing.assert_allclose(
+        res.get_total("carbon_emissions_cumulative").loc[[2024, 2025]],
+        [2.366148, 3.728236],
+        rtol=1e-3,
+    )
+    np.testing.assert_allclose(
+        res.get_total("carbon_emissions_budget_overshoot").loc[[2024, 2025]],
+        [0, 1.228236],
+        rtol=1e-3,
+        atol=1e-6,
+    )
+    np.testing.assert_allclose(
+        res.get_total("cost_capex_yearly_total").loc[[2024, 2025]],
+        [78.395042, 86.417034],
+        rtol=1e-3,
+    )
+
+
 def test_4a(folder_path):
     # run the test
     data_set_name = "test_4a"
