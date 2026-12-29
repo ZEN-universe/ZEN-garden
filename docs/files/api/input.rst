@@ -4,6 +4,7 @@ Input data
 .. autosummary::
    :toctree: generated
 
+    zen_garden.input.input_data
     zen_garden.input.attribute_data_loader
     zen_garden.input.element_data_loader
     zen_garden.input.dataset_path_resolver

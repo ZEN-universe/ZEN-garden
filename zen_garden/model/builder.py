@@ -8,7 +8,7 @@ orchestrator and the build context:
   constraints and finally the objective.
 * Every component's ``build`` receives the builder. Set hooks (``get_data``,
   ``get_combinations``) read the model schema, the network topology and the
-  element registry from it. Formulation hooks (``define``, ``compute``,
+  input data from it. Formulation hooks (``define``, ``compute``,
   ``get_mask``, ``get_bounds``, ``should_construct``) receive a
   :class:`~zen_garden.model.model_view.ModelView` on the builder, whose reads
   go through :meth:`ModelBuilder.require`.
@@ -40,10 +40,11 @@ from zen_garden.model.component_registry import COMPONENT_KINDS, ComponentKind
 from zen_garden.model.lazy_build import LazyBuilder
 
 if TYPE_CHECKING:
+    from zen_garden.input.input_data import LoadedInputData
     from zen_garden.input.network_topology import NetworkTopology
+    from zen_garden.input.unit_converter import UnitConverter
     from zen_garden.model.component.mask.mask import GenericMask
-    from zen_garden.model.element.element import Element
-    from zen_garden.model.element_registry import ElementRegistry
+    from zen_garden.model.element_type import Owner
     from zen_garden.model.optimization_model import OptimizationModel
     from zen_garden.model.schema import ModelSchema
     from zen_garden.model.time_steps import TimeStepsDicts
@@ -75,7 +76,8 @@ class ModelBuilder:
 
     Args:
         model_schema: The model schema (configuration and components).
-        element_registry: The configured elements.
+        input_data: The parameter values, units and carriers of all elements.
+        unit_converter: The base units.
         network_topology: Nodes and edges.
         time_steps: The time-step mappings.
         optimization_model: The (empty) model the components are built into.
@@ -84,13 +86,15 @@ class ModelBuilder:
     def __init__(
         self,
         model_schema: "ModelSchema",
-        element_registry: "ElementRegistry",
+        input_data: "LoadedInputData",
+        unit_converter: "UnitConverter",
         network_topology: "NetworkTopology",
         time_steps: "TimeStepsDicts",
         optimization_model: "OptimizationModel",
     ):
         self.model_schema = model_schema
-        self.element_registry = element_registry
+        self.input_data = input_data
+        self.unit_converter = unit_converter
         self.network_topology = network_topology
         self.time_steps = time_steps
         self.optimization_model = optimization_model
@@ -107,13 +111,13 @@ class ModelBuilder:
 
     # Build context -------------------------------------------------------------
 
-    def element_class_of(self, component: type[GenericComponent]) -> "type[Element]":
-        """Return the element class that ``component`` belongs to.
+    def owner_of(self, component: type[GenericComponent]) -> "Owner":
+        """Return the element type that ``component`` belongs to.
 
         Raises:
             KeyError: If the component is not part of the model schema.
         """
-        return self.model_schema.element_class_of(component)
+        return self.model_schema.components.owner_of(component)
 
     def require(
         self,
@@ -157,11 +161,10 @@ class ModelBuilder:
         The components of an optional element type (``always_construct`` is
         ``False``) are only built when at least one such element is configured.
         """
-        owner = self.model_schema.components.owner_of(component)
+        owner = self.owner_of(component)
         if isinstance(owner, str) or owner.always_construct:
             return True
-        element_class = self.model_schema.element_class_of(component)
-        return bool(self.element_registry.all_names_of_elements(element_class))
+        return bool(self.input_data.elements_of(owner))
 
     def _collect(self) -> None:
         """Collect the active components of the model schema, in declared order."""

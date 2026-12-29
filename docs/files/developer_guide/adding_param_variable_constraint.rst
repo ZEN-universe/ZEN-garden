@@ -26,7 +26,7 @@ The :py:class:`ModelSchema <zen_garden.model.schema.ModelSchema>` collects all
 lists, and a single :py:class:`ModelBuilder <zen_garden.model.builder.ModelBuilder>`
 builds whatever the schema holds; you never subclass it. Each component's
 ``build`` receives the builder. Set hooks (``get_data``, ``get_combinations``)
-read the model schema, the network topology and the element registry from it;
+read the model schema, the network topology and the input data from it;
 formulation hooks (``define``, ``compute``, ``get_mask``, ``get_bounds``,
 ``should_construct``) receive the model view ``m`` (see
 :ref:`adding_elements.model_view`).
@@ -97,9 +97,9 @@ A domain set declares:
 - ``subset_of``: an optional parent domain whose relations can be reused.
 - ``get_data(cls, builder)``: a classmethod that returns the members of the set
   as a one-dimensional iterable. ``builder`` gives ``model_schema``,
-  ``network_topology``, ``element_registry``, ``time_steps``, the set registry
-  ``optimization_model.sets`` and ``element_class_of(cls)``, the element class
-  that the set belongs to.
+  ``network_topology``, ``input_data``, ``time_steps``, the set registry
+  ``optimization_model.sets`` and ``owner_of(cls)``, the element type that the
+  set belongs to.
 
 A relation set declares ``name``, ``doc``, ``dimensions``, and
 ``get_combinations()``. The ``dimensions`` are domain-set classes.
@@ -138,10 +138,7 @@ execution. For example:
 
         @classmethod
         def get_combinations(cls, builder):
-            references = builder.element_registry.get_attribute_of_all_elements(
-                builder.element_class_of(cls), "reference_carrier"
-            )
-            return references.items()
+            return cls.pairs(builder.input_data.reference_carrier)
 
 The registry stores independent labels as domains and cross-domain membership
 as named relations. Use ``m.sets.project_relation`` for semantic selections and
@@ -259,9 +256,9 @@ The final base-class ``build`` method registers the parameter. Most input
 parameters need no methods: the defaults read the named input and collect its
 stored values. Override ``get_input_data(element) -> ParameterInputData | None``
 to control preprocessing: return the raw values and units that ZEN-garden
-stores on the element (``ParameterInputData`` contains exactly ``values`` and
-``units``), or ``None`` if the values are stored on the element otherwise, e.g.
-by the time-series aggregation.
+stores for the element (``ParameterInputData`` contains exactly ``values`` and
+``units``), or ``None`` if the values are stored otherwise, e.g. by the
+time-series aggregation.
 
 .. _adding_elements.derived_parameters:
 
@@ -491,9 +488,9 @@ messages when a component is not available:
      - The members of a set; ``m.sets`` is the set registry.
    * - ``m.config``, ``m.time_steps``
      - The configuration and the time-step mappings.
-   * - ``m.elements``
-     - The element registry, for the rare hook that needs an element's
-       attributes; not recorded as a read.
+   * - ``m.input_data``
+     - The input data, for the rare hook that needs more than the components;
+       not recorded as a read.
    * - ``m.template(X)``
      - Zeros on the coordinates of variable ``X``, for broadcasting only.
 

@@ -4,20 +4,19 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar
 
-import pandas as pd
-
 from zen_garden.input.attribute_data_loader import AttributeDataLoader
 from zen_garden.input.element_data_loader import ElementDataLoader
+from zen_garden.input.input_data import ElementId
+from zen_garden.model.component_registry import element_type_named
 
 if TYPE_CHECKING:
     from zen_garden.input.dataset_path_resolver import DatasetPathResolver
+    from zen_garden.input.input_data import LoadedInputData
     from zen_garden.input.input_data_checks import InputDataChecks
     from zen_garden.input.network_topology import NetworkTopology
     from zen_garden.input.scenario_dict import ScenarioDict
     from zen_garden.input.unit_converter import UnitConverter
-    from zen_garden.model.element_registry import ElementRegistry
     from zen_garden.model.schema import ModelSchema
-    from zen_garden.utils.types import YearSpecificTs
 
 
 class _MovedToSchema:
@@ -44,15 +43,15 @@ class _MovedToSchema:
 class Element:
     """Class defining a standard Element.
 
-    An element loads and stores the input data of one carrier or technology, or
-    of the energy system. Which parameters it has is declared in the
-    :class:`~zen_garden.model.schema.ModelSchema`.
+    An element loads the input data of one carrier or technology, or of the
+    energy system, into
+    :class:`~zen_garden.input.input_data.LoadedInputData`. Which parameters it
+    has is declared in the :class:`~zen_garden.model.schema.ModelSchema`.
     """
 
     # set label
     name: str = "Element"
     label: str = "set_elements"
-    raw_time_series: dict[str, pd.Series | pd.DataFrame | None]
     own_parameters = _MovedToSchema("add_parameter")
     parameters = _MovedToSchema("add_parameter")
     own_sets = _MovedToSchema("add_set")
@@ -60,49 +59,76 @@ class Element:
     variables = _MovedToSchema("add_variable")
     expressions = _MovedToSchema("add_expression")
     constraints = _MovedToSchema("add_constraint")
-    # True for a class with exactly one element (the energy system). Its
-    # parameters are registered as stored on that element, without an index
-    # over the elements.
-    singleton: ClassVar[bool] = False
+    # Attributes that are stored in the loaded input data under another name.
+    _relations: ClassVar[dict[str, str]] = {
+        "reference_carrier": "reference_carrier",
+        "input_carrier": "input_carrier",
+        "output_carrier": "output_carrier",
+        "retrofit_base_technology": "retrofit_base_technology",
+        "set_technologies_existing": "existing_capacity_ids",
+    }
 
     @property
     def config(self):
         """Return the canonical configuration from the model schema."""
         return self.model_schema.config
 
+    @property
+    def values(self) -> dict[str, Any]:
+        """Return the loaded parameter values of this element."""
+        return self.input_data.values[self.id]
+
+    @property
+    def units(self) -> dict[str, Any]:
+        """Return the units of the parameters of this element."""
+        return self.input_data.units[self.id]
+
+    def __getattr__(self, name: str) -> Any:
+        """Return a loaded parameter value or relation as an attribute."""
+        # these two are set first, so they are only missing before that
+        if name not in ("id", "input_data"):
+            if name in self._relations:
+                relation = getattr(self.input_data, self._relations[name])
+                if self.name in relation:
+                    return relation[self.name]
+            elif name in self.values:
+                return self.values[name]
+        raise AttributeError(f"{type(self).__name__} has no attribute {name!r}")
+
     def __init__(
         self,
         element_name: str,
         model_schema: "ModelSchema",
         network_topology: "NetworkTopology",
-        element_registry: "ElementRegistry",
         unit_converter: "UnitConverter",
         dataset_path_resolver: "DatasetPathResolver",
         scenario_dict: "ScenarioDict",
         input_data_checks: "InputDataChecks",
-        year_specific_ts: "YearSpecificTs",
+        loaded_input_data: "LoadedInputData",
     ):
         """Initialization of an element.
 
         :param element_name: Name of the element
         :param model_schema: Global model schema
-        :param element_registry: ElementRegistry object
         :param unit_converter: UnitConverter object
         :param dataset_path_resolver: DatasetPathResolver object
         :param scenario_dict: ScenarioDict object
         :param input_data_checks: InputDataChecks object
+        :param loaded_input_data: container the input data is stored in
         """
         logging.info(f"Initializing {self.label} {element_name}...")
         # set attributes
         self.name = element_name
+        element_type = element_type_named(self.label)
+        assert element_type is not None
+        self.id = ElementId(element_name, element_type)
+        self.input_data = loaded_input_data
+        self.input_data.add_element(self.id)
         self.model_schema = model_schema
         self.network_topology = network_topology
-        self.element_registry = element_registry
         self.unit_converter = unit_converter
         self.dataset_path_resolver = dataset_path_resolver
         self.input_data_checks = input_data_checks
-        # set if aggregated
-        self.aggregated = False
         # create ElementDataLoader object
         folder_path = self._get_input_path()
         self.attribute_data_loader = AttributeDataLoader(folder_path)
@@ -113,13 +139,10 @@ class Element:
             unit_converter=self.unit_converter,
             scenario_dict=scenario_dict,
             input_data_checks=self.input_data_checks,
-            year_specific_ts=year_specific_ts,
+            input_data=self.input_data,
             folder_path=folder_path,
             attribute_data_loader=self.attribute_data_loader,
         )
-        # dict to save the parameter units element-wise and to save them in the results
-        self.units: dict[str, Any] = {}
-        self.raw_time_series = {}
 
         self._initialize()
 

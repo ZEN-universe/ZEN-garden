@@ -1,21 +1,17 @@
 """Tests for collecting the components of the model schema in ModelBuilder."""
 
-from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
 from zen_garden import ModelSchema
 from zen_garden.config import Config
+from zen_garden.input.input_data import ElementId, LoadedInputData
 from zen_garden.model.builder import ModelBuilder
-from zen_garden.model.component_registry import COMPONENT_KINDS
-from zen_garden.model.element import (
-    ELEMENT_TYPE_CLASSES,
-    EnergySystem,
-    RetrofittingTechnology,
+from zen_garden.model.component.set.technology.set_retrofitting_technologies import (
+    SetRetrofittingTechnologies,
 )
-
-ALL_ELEMENT_CLASSES = (EnergySystem, *ELEMENT_TYPE_CLASSES.values())
+from zen_garden.model.component_registry import COMPONENT_KINDS
 
 
 @pytest.fixture
@@ -23,17 +19,16 @@ def schema() -> ModelSchema:
     return ModelSchema(Config())
 
 
-def _builder(schema: ModelSchema, configured: tuple[type, ...]) -> ModelBuilder:
-    """Return a builder for a model with elements of the configured classes."""
-    registry = SimpleNamespace(
-        all_names_of_elements=lambda element_class: (
-            ["element"] if element_class in configured else []
-        )
-    )
+def _builder(schema: ModelSchema, *elements: ElementId) -> ModelBuilder:
+    """Return a builder for a model with these elements."""
+    input_data = LoadedInputData()
+    for element in elements:
+        input_data.add_element(element)
     # Light stand-ins for the real context objects.
     context: dict[str, Any] = {
         "model_schema": schema,
-        "element_registry": registry,
+        "input_data": input_data,
+        "unit_converter": None,
         "network_topology": None,
         "time_steps": None,
         "optimization_model": None,
@@ -42,7 +37,7 @@ def _builder(schema: ModelSchema, configured: tuple[type, ...]) -> ModelBuilder:
 
 
 def test_all_components_are_collected_in_the_order_of_the_schema(schema):
-    builder = _builder(schema, ALL_ELEMENT_CLASSES)
+    builder = _builder(schema, ElementId("dac", SetRetrofittingTechnologies))
 
     builder._collect()
 
@@ -52,7 +47,7 @@ def test_all_components_are_collected_in_the_order_of_the_schema(schema):
 
 
 def test_only_retrofitting_components_are_skipped_without_elements(schema):
-    builder = _builder(schema, configured=())
+    builder = _builder(schema)
 
     builder._collect()
 
@@ -65,5 +60,5 @@ def test_only_retrofitting_components_are_skipped_without_elements(schema):
         assert skipped == [
             component
             for component in schema.components.of_kind(kind)
-            if schema.element_class_of(component) is RetrofittingTechnology
+            if schema.components.owner_of(component) is SetRetrofittingTechnologies
         ]

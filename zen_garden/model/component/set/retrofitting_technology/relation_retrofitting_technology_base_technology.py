@@ -16,9 +16,4 @@ class RelationRetrofittingTechnologyBaseTechnology(GenericRelationSet):
 
     @classmethod
     def get_combinations(cls, builder):
-        return cls.pairs(
-            builder.element_registry.get_attribute_of_all_elements(
-                builder.element_class_of(cls),
-                "retrofit_base_technology",
-            )
-        )
+        return cls.pairs(builder.input_data.retrofit_base_technology)

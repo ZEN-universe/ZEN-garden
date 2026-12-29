@@ -2,8 +2,6 @@
 
 from pathlib import Path
 
-import pandas as pd
-
 from zen_garden.model.element.element import Element
 
 
@@ -12,15 +10,6 @@ class EnergySystem(Element):
 
     name = "EnergySystem"
     label = "energy_system"
-    singleton = True
-    carbon_emissions_annual_limit: pd.Series
-    weight_representative_hours: pd.Series | None
-    duration_representative_hours_storage: pd.Series | None
-
-    def _initialize(self) -> None:
-        """Initialize values populated during time-series processing."""
-        self.weight_representative_hours = None
-        self.duration_representative_hours_storage = None
 
     def _get_input_path(self) -> Path:
         """Return the singleton energy-system input folder."""
@@ -32,4 +21,4 @@ class EnergySystem(Element):
             self.config.system.unaggregated_time_steps_per_year
             / self.config.system.total_hours_per_year
         )
-        self.carbon_emissions_annual_limit *= fraction_year
+        self.values["carbon_emissions_annual_limit"] *= fraction_year

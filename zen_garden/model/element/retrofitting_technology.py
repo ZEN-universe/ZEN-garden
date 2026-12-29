@@ -17,6 +17,6 @@ class RetrofittingTechnology(ConversionTechnology):
     def prepare_input_data(self) -> None:
         """Load the retrofit relationship before generic parameter loading."""
         super().prepare_input_data()
-        self.retrofit_base_technology = (
+        self.input_data.retrofit_base_technology[self.name] = (
             self.element_data_loader.extract_retrofit_base_technology()
         )

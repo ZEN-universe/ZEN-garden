@@ -17,13 +17,10 @@ class Technology(Element):
     # set label
     label = "set_technologies"
     location_type: str | None = None
-    reference_carrier: list[str]
-    lifetime: pd.Series
-    lifetime_existing: pd.Series
 
     def initialize_reference_carrier(self):
         """Retrieves and stores information on reference."""
-        self.reference_carrier = cast(
+        self.input_data.reference_carrier[self.name] = cast(
             list[str],
             self.element_data_loader.extract_carriers(carrier_type="reference_carrier"),
         )
@@ -31,7 +28,7 @@ class Technology(Element):
 
     def prepare_input_data(self) -> None:
         """Load the vintage set needed by existing-capacity parameters."""
-        self.set_technologies_existing = (
+        self.input_data.existing_capacity_ids[self.name] = (
             self.element_data_loader.extract_set_technologies_existing()
         )
 
@@ -48,12 +45,14 @@ class Technology(Element):
             "capex_per_distance_transport",
         )
         for attribute in annualized_attributes:
-            if hasattr(self, attribute):
-                setattr(self, attribute, getattr(self, attribute) * fraction_year)
+            if attribute in self.values:
+                self.values[attribute] = self.values[attribute] * fraction_year
 
-        self.capex_capacity_existing = self.calculate_capex_of_capacities_existing()
-        if hasattr(self, "capacity_existing_energy"):
-            self.capex_capacity_existing_energy = (
+        self.values["capex_capacity_existing"] = (
+            self.calculate_capex_of_capacities_existing()
+        )
+        if "capacity_existing_energy" in self.values:
+            self.values["capex_capacity_existing_energy"] = (
                 self.calculate_capex_of_capacities_existing(storage_energy=True)
             )
 
@@ -140,8 +139,8 @@ class Technology(Element):
         system = self.config.system
         # reduce lifetime of existing capacities and add new remaining lifetime
         delta_lifetime = step_horizon[-1] - step_horizon[0]
-        self.lifetime_existing = (
-            self.lifetime_existing
+        self.values["lifetime_existing"] = (
+            self.values["lifetime_existing"]
             - system.interval_between_years * (delta_lifetime + 1)
         ).clip(lower=0)
         # new capacity
@@ -168,17 +167,17 @@ class Technology(Element):
                 int(max(self.set_technologies_existing)) + 1 + idx
                 for idx in index_step_horizon
             ]
-            self.set_technologies_existing = np.append(
+            self.input_data.existing_capacity_ids[self.name] = np.append(
                 self.set_technologies_existing, index_new_technology
             )
             # add new remaining lifetime
-            lifetime = self.lifetime_existing.unstack()
+            lifetime = self.values["lifetime_existing"].unstack()
             lifetime[index_new_technology] = [
                 self.lifetime[0]
                 - system.interval_between_years * (delta_lifetime - idx + 1)
                 for idx in index_step_horizon
             ]
-            self.lifetime_existing = cast(pd.Series, lifetime.stack())
+            self.values["lifetime_existing"] = cast(pd.Series, lifetime.stack())
 
             additions: tuple[tuple[str, pd.DataFrame, pd.DataFrame], ...] = (
                 ("", new_capacity_addition, new_capex),
@@ -191,21 +190,19 @@ class Technology(Element):
                     ("_energy", new_capacity_addition_energy, new_capex_energy),
                 )
             for suffix, new_capacity, new_capacity_capex in additions:
-                capacity_existing = getattr(self, "capacity_existing" + suffix)
-                capex_capacity_existing = getattr(
-                    self, "capex_capacity_existing" + suffix
-                )
+                capacity_existing = self.values["capacity_existing" + suffix]
+                capex_capacity_existing = self.values[
+                    "capex_capacity_existing" + suffix
+                ]
                 # add new existing capacity
                 capacity_existing = capacity_existing.unstack()
                 capacity_existing[index_new_technology] = new_capacity
-                setattr(self, "capacity_existing" + suffix, capacity_existing.stack())
+                self.values["capacity_existing" + suffix] = capacity_existing.stack()
                 # calculate capex of existing capacity
                 capex_capacity_existing = capex_capacity_existing.unstack()
                 capex_capacity_existing[index_new_technology] = new_capacity_capex
-                setattr(
-                    self,
-                    "capex_capacity_existing" + suffix,
-                    capex_capacity_existing.stack(),
+                self.values["capex_capacity_existing" + suffix] = (
+                    capex_capacity_existing.stack()
                 )
 
     def add_new_capacity_investment(
@@ -233,14 +230,12 @@ class Technology(Element):
             investments += (("_energy", new_capacity_investment_energy),)
         for suffix, new_investment in investments:
             if not (new_investment.stack() == 0).all():
-                capacity_investment_existing = getattr(
-                    self, "capacity_investment_existing" + suffix
-                )
+                capacity_investment_existing = self.values[
+                    "capacity_investment_existing" + suffix
+                ]
                 # add new existing invested capacity
                 capacity_investment_existing = capacity_investment_existing.unstack()
                 capacity_investment_existing[step_horizon] = new_investment
-                setattr(
-                    self,
-                    "capacity_investment_existing" + suffix,
-                    capacity_investment_existing.stack(),
+                self.values["capacity_investment_existing" + suffix] = (
+                    capacity_investment_existing.stack()
                 )

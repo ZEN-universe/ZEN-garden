@@ -12,13 +12,13 @@ import pandas as pd
 
 if TYPE_CHECKING:
     from zen_garden.input.attribute_data_loader import AttributeDataLoader
+    from zen_garden.input.input_data import LoadedInputData
     from zen_garden.input.input_data_checks import InputDataChecks
     from zen_garden.input.network_topology import NetworkTopology
     from zen_garden.input.scenario_dict import ScenarioDict
     from zen_garden.input.unit_converter import UnitConverter
     from zen_garden.model.element.element import Element
     from zen_garden.model.schema import ModelSchema
-    from zen_garden.utils.types import YearSpecificTs
 
 logger = logging.getLogger(__name__)
 
@@ -87,7 +87,7 @@ class ElementDataLoader:
         unit_converter: "UnitConverter",
         scenario_dict: "ScenarioDict",
         input_data_checks: "InputDataChecks",
-        year_specific_ts: "YearSpecificTs",
+        input_data: "LoadedInputData",
         folder_path: Path,
         attribute_data_loader: "AttributeDataLoader",
     ):
@@ -99,6 +99,8 @@ class ElementDataLoader:
         :param solver: dictionary defining the solver
         :param model_schema: global model schema
         :param unit_converter: instance of class <UnitConverter> to convert units
+        :param input_data: container the yearly variation, the year-specific time
+            series and the units are stored in
         """
         self.element = element
         self.model_schema = model_schema
@@ -106,7 +108,7 @@ class ElementDataLoader:
         self.unit_converter = unit_converter
         self.scenario_dict = scenario_dict
         self.input_data_checks = input_data_checks
-        self.year_specific_ts = year_specific_ts
+        self.input_data = input_data
         # extract folder path
         self.folder_path = folder_path
         self.attribute_data_loader = attribute_data_loader
@@ -527,7 +529,7 @@ class ElementDataLoader:
         df_output_generic,
     ):
         """Reads and saves the year specific time series data. The year specific
-        time series are saved in the dictionary self.year_specific_ts.
+        time series are saved in the loaded input data.
 
         :param file_name: name of selected file
         :param index_name_list: list of name of indices
@@ -566,9 +568,8 @@ class ElementDataLoader:
                         default_value,
                         index_sets,
                     )
-                if i not in self.year_specific_ts:
-                    self.year_specific_ts[i] = {}
-                self.year_specific_ts[i][(self.element.name, file_name)] = (
+                year_specific = self.input_data.year_specific.setdefault(i, {})
+                year_specific[(self.element.name, file_name)] = (
                     df_output_specific * scenario_factor
                 )
 
@@ -586,6 +587,7 @@ class ElementDataLoader:
         index_sets.remove("set_hours")
         index_sets.append("set_years")
         # add Yearly_variation to file_name
+        time_series_name = file_name
         file_name += "_yearly_variation"
         # read input data
         f_name, scenario_factor = self.scenario_dict.get_param_file(
@@ -605,8 +607,6 @@ class ElementDataLoader:
                 file_name=file_name,
                 manual_default_value=1,
             )
-            # set yearly variation attribute to df_output
-            name_yearly_variation = file_name
             df_output = self._extract_general_input_data(
                 df_input,
                 df_output,
@@ -617,7 +617,9 @@ class ElementDataLoader:
             )
             # apply the scenario_factor
             df_output = df_output * scenario_factor
-            setattr(self, name_yearly_variation, df_output)
+            self.input_data.yearly_variation[self.element.id][
+                time_series_name
+            ] = df_output
 
     def extract_carriers(self, carrier_type):
         """Reads input data and extracts conversion carriers.

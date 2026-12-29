@@ -80,7 +80,7 @@ def test_default_owner_is_right_for_all_built_in_parameters_and_variables(schema
 def test_built_in_components_belong_to_the_type_they_are_listed_for(schema):
     """The first index of the retrofitting expressions is another element type."""
     for expression in RETROFITTING_TECHNOLOGY_EXPRESSIONS:
-        assert schema.element_class_of(expression) is RetrofittingTechnology
+        assert schema.components.owner_of(expression) is SetRetrofittingTechnologies
 
 
 @pytest.mark.parametrize(
@@ -126,11 +126,11 @@ def test_adding_a_component_changes_no_other_schema(schema):
 def test_owner_can_be_given_explicitly(schema):
     variable = _component(GenericVariable, (SetConversionTechnologies,))
     schema.add_variable(variable, owner=SetRetrofittingTechnologies)
-    assert schema.element_class_of(variable) is RetrofittingTechnology
+    assert schema.components.owner_of(variable) is SetRetrofittingTechnologies
 
     parameter = _component(InputParameter, (SetNodes, SetTechnologies))
     schema.add_parameter(parameter, owner=ENERGY_SYSTEM)
-    assert schema.element_class_of(parameter) is EnergySystem
+    assert schema.components.owner_of(parameter) == ENERGY_SYSTEM
 
 
 def test_input_parameter_with_an_element_index_that_is_not_first_is_rejected(schema):

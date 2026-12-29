@@ -7,14 +7,14 @@ from typing import TYPE_CHECKING, Any, cast
 import numpy as np
 import pandas as pd
 
-from zen_garden.model.element.element import Element
+from zen_garden.input.input_data import ENERGY_SYSTEM_ELEMENT, ElementId
+from zen_garden.model.component_registry import element_type_named
 
 if TYPE_CHECKING:
     from zen_garden.input.attribute_data_loader import AttributeDataLoader
-    from zen_garden.model.element_registry import ElementRegistry
+    from zen_garden.input.input_data import LoadedInputData
     from zen_garden.model.schema import ModelSchema
     from zen_garden.model.time_steps import TimeStepsDicts
-    from zen_garden.utils.types import YearSpecificTs
 
 logger = logging.getLogger(__name__)
 
@@ -123,23 +123,22 @@ class TimeSeriesAggregation(object):
     def __init__(
         self,
         model_schema: "ModelSchema",
-        element_registry: "ElementRegistry",
+        loaded_input_data: "LoadedInputData",
         time_steps: "TimeStepsDicts",
-        year_specific_ts: "YearSpecificTs",
         attribute_data_loader: "AttributeDataLoader",
     ):
         """Initializes the time series aggregation. The data is aggregated
         for a single year and then concatenated.
 
         :param model_schema: The global model schema
+        :param loaded_input_data: The input data with the time series
         """
         logger.info("\n--- Time series aggregation ---\n")
         # initiate dictionary for saving year specific TSA results
         self.year_specific_tsa: dict[int, dict[tuple[str, str], Any]] = {}
         self.model_schema = model_schema
         self.time_steps = time_steps
-        self.element_registry = element_registry
-        self.year_specific_ts = year_specific_ts
+        self.input_data = loaded_input_data
         self.attribute_data_loader = attribute_data_loader
 
         self.header_set_time_steps = self.config.analysis.header_data_inputs.set_hours
@@ -201,10 +200,11 @@ class TimeSeriesAggregation(object):
             self.config.system,
         )
         self._convert_time_series_to_representative_hours()
-        self.energy_system.weight_representative_hours = (
+        energy_system_values = self.input_data.values[ENERGY_SYSTEM_ELEMENT]
+        energy_system_values["weight_representative_hours"] = (
             self.time_steps.weight_representative_hours
         )
-        self.energy_system.duration_representative_hours_storage = (
+        energy_system_values["duration_representative_hours_storage"] = (
             self.time_steps.duration_representative_hours_storage
         )
 
@@ -213,17 +213,12 @@ class TimeSeriesAggregation(object):
         """Return the canonical configuration from the model schema."""
         return self.model_schema.config
 
-    @property
-    def energy_system(self):
-        """Return the canonical energy-system element from the schema."""
-        return self.model_schema.energy_system
-
     def select_ts_of_all_elements(self):
         """This method retrieves the raw time series for the aggregation of all
         input data sets.
         """
         dict_raw_ts = {}
-        for element in self.element_registry.all_elements():
+        for element in self.input_data.elements:
             df_ts_raw = self.extract_raw_ts(element, self.header_set_time_steps)
             if not df_ts_raw.empty:
                 dict_raw_ts[element.name] = df_ts_raw
@@ -305,8 +300,8 @@ class TimeSeriesAggregation(object):
         # sort typical periods to avoid indexing past lexsort depth
         self.typical_periods = self.typical_periods.sort_index(axis=1)
         # sets the aggregated time series of each element
-        for element in self.element_registry.all_elements():
-            raw_ts = element.raw_time_series
+        for element in self.input_data.elements:
+            raw_ts = self.input_data.time_series[element]
             # iterate through raw time series
             for ts in raw_ts:
                 if raw_ts[ts] is None:
@@ -322,8 +317,7 @@ class TimeSeriesAggregation(object):
                         df_ts, element.name, ts, index_names
                     )
                     if df_aggregated_ts is not None:
-                        setattr(element, ts, df_aggregated_ts)
-                        element.aggregated = True
+                        self.input_data.values[element][ts] = df_aggregated_ts
                         continue
 
                 df_aggregated_ts = pd.DataFrame(
@@ -364,8 +358,7 @@ class TimeSeriesAggregation(object):
                 df_aggregated_ts.index = df_aggregated_ts.index.reorder_levels(
                     index_names + [self.header_set_time_steps]
                 )
-                setattr(element, ts, df_aggregated_ts)
-                element.aggregated = True
+                self.input_data.values[element][ts] = df_aggregated_ts
         # free the memory of the cached unstacked time series
         self._unstacked_raw_ts = {}
 
@@ -448,21 +441,22 @@ class TimeSeriesAggregation(object):
                 for element_name, parameters in excluded_parameters.items():
                     if isinstance(parameters, str):
                         parameters = [parameters]
-                    element = self.element_registry.get_element(Element, element_name)
+                    element = self.input_data.find_element(element_name)
                     # specific element
                     if element is not None:
+                        time_series = self.input_data.time_series[element]
                         if parameters is None:
                             logger.warning(
                                 f"Excluding all parameters "
-                                f"{', '.join(element.raw_time_series.keys())} "
+                                f"{', '.join(time_series)} "
                                 f"of {element_name} from time series "
                                 "aggregation"
                             )
-                            for parameter_name in element.raw_time_series:
+                            for parameter_name in time_series:
                                 self.excluded_ts.append((element_name, parameter_name))
                         else:
                             for parameter in parameters:
-                                if parameter in element.raw_time_series:
+                                if parameter in time_series:
                                     self.excluded_ts.append((element_name, parameter))
                     # for an entire set of elements
                     else:
@@ -473,14 +467,10 @@ class TimeSeriesAggregation(object):
                                 "providing a specific element"
                             )
                         else:
-                            element_class = self.element_registry.get_element_class(
-                                element_name
-                            )
-                            if element_class is not None:
-                                class_elements = (
-                                    self.element_registry.all_elements_of_type(
-                                        element_class
-                                    )
+                            element_type = element_type_named(element_name)
+                            if element_type is not None:
+                                type_elements = self.input_data.elements_of(
+                                    element_type
                                 )
                                 for parameter in parameters:
                                     logger.info(
@@ -488,16 +478,17 @@ class TimeSeriesAggregation(object):
                                         "time series aggregation for all elements "
                                         f"in {element_name}"
                                     )
-                                    for class_element in class_elements:
-                                        if parameter in class_element.raw_time_series:
-                                            self.excluded_ts.append(
-                                                (class_element.name, parameter)
-                                            )
+                                    self.excluded_ts.extend(
+                                        (type_element.name, parameter)
+                                        for type_element in type_elements
+                                        if parameter
+                                        in self.input_data.time_series[type_element]
+                                    )
                             else:
                                 logger.warning(
                                     f"Exclusion from time series aggregation: "
                                     f"{element_name} is neither a specific "
-                                    f"element nor an element class."
+                                    f"element nor an element type."
                                 )
             # remove duplicates
             self.excluded_ts = [*set(self.excluded_ts)]
@@ -545,7 +536,7 @@ class TimeSeriesAggregation(object):
                 agg_df.loc[time_step] = df_slice.median(axis=0)
         return agg_df.astype(float)
 
-    def extract_raw_ts(self, element, header_set_time_steps):
+    def extract_raw_ts(self, element: ElementId, header_set_time_steps):
         """Extract the time series from an element and concatenates the
         non-constant time series to a pd.DataFrame.
 
@@ -554,7 +545,7 @@ class TimeSeriesAggregation(object):
         :return: df_ts_raw: pd.DataFrame with non-constant time series
         """
         dict_raw_ts = {}
-        raw_ts = element.raw_time_series
+        raw_ts = self.input_data.time_series[element]
         for ts in raw_ts:
             if raw_ts[ts] is None:
                 continue
@@ -596,7 +587,7 @@ class TimeSeriesAggregation(object):
             self.number_typical_periods < np.size(self.set_hours_unaggregated)
             and self.config.system.conduct_time_series_aggregation
         ):
-            for year in self.year_specific_ts:
+            for year in self.input_data.year_specific:
                 # create empty dictionary for saving year specific TSA results
                 self.year_specific_tsa[year] = {}
                 # make copy of raw time series
@@ -604,25 +595,22 @@ class TimeSeriesAggregation(object):
                 elements_time_series = year_raw_ts.columns.droplevel(
                     list(range(2, year_raw_ts.columns.nlevels))
                 ).unique()
+                year_specific = self.input_data.year_specific[year]
                 for element, ts in elements_time_series:
                     unstacked = year_raw_ts.unstack(header_set_time_steps)
-                    if (element, ts) in self.year_specific_ts[year].keys():
-                        index = self.year_specific_ts[year][(element, ts)].index
+                    if (element, ts) in year_specific:
+                        index = year_specific[(element, ts)].index
                         if index.size > unstacked[element, ts].size:
                             index = pd.MultiIndex.from_tuples(
                                 [(element, ts, node, time) for node, time in index],
                                 names=[None, None, "node", "time"],
                             )
                             unstacked = unstacked.reindex(unstacked.index.union(index))
-                            unstacked[element, ts].update(
-                                self.year_specific_ts[year][(element, ts)]
-                            )
-                        unstacked[element, ts] = self.year_specific_ts[year][
-                            (element, ts)
-                        ]
+                            unstacked[element, ts].update(year_specific[(element, ts)])
+                        unstacked[element, ts] = year_specific[(element, ts)]
                     else:
                         ts_adjusted = self.multiply_yearly_variation(
-                            self.element_registry.get_element(Element, element),
+                            self.input_data.find_element(element),
                             ts,
                             year_raw_ts.unstack(header_set_time_steps)[element, ts],
                             year,
@@ -675,12 +663,12 @@ class TimeSeriesAggregation(object):
             self.time_steps.time_steps_operation_duration = time_steps_duration
             self.time_steps.sequence_time_steps_operation = sequence_time_steps
             # time series parameters
-            for element in self.element_registry.all_elements():
+            for element in self.input_data.elements:
                 self.overwrite_ts_with_expanded_timeindex(
                     element, old_sequence_time_steps
                 )
         else:
-            for element in self.element_registry.all_elements():
+            for element in self.input_data.elements:
                 # check to multiply the time series with the yearly variation
                 self.overwrite_ts_without_expanded_timeindex(element)
 
@@ -705,9 +693,10 @@ class TimeSeriesAggregation(object):
                 for idx in self.time_steps.time_steps_operation
             ]
         ).squeeze()
-        for ts in element.raw_time_series:
-            if element.raw_time_series[ts] is not None:
-                old_ts = getattr(element, ts).unstack(header_set_time_steps)
+        values = self.input_data.values[element]
+        for ts, raw_ts in self.input_data.time_series[element].items():
+            if raw_ts is not None:
+                old_ts = values[ts].unstack(header_set_time_steps)
                 new_ts = pd.DataFrame(
                     index=old_ts.index, columns=self.time_steps.time_steps_operation
                 )
@@ -725,29 +714,30 @@ class TimeSeriesAggregation(object):
                     element, ts, new_ts, header_set_time_steps
                 )
                 # overwrite time series
-                setattr(element, ts, new_ts)
+                values[ts] = new_ts
 
-    def overwrite_ts_without_expanded_timeindex(self, element):
+    def overwrite_ts_without_expanded_timeindex(self, element: ElementId):
         """Multiply the time series with the yearly variation if the element's
         time series are not aggregated.
 
         :param element: element of the optimization
         """
         header_set_time_steps = self.config.analysis.header_data_inputs.set_hours
-        for ts in element.raw_time_series:
-            if element.raw_time_series[ts] is not None:
+        values = self.input_data.values[element]
+        for ts, raw_ts in self.input_data.time_series[element].items():
+            if raw_ts is not None:
                 # multiply with yearly variation
-                new_ts = self.multiply_yearly_variation(
-                    element, ts, getattr(element, ts)
-                )
+                new_ts = self.multiply_yearly_variation(element, ts, values[ts])
                 # insert year specific TSA output
                 new_ts = self.add_year_specific_ts(
                     element, ts, new_ts, header_set_time_steps
                 )
                 # overwrite time series
-                setattr(element, ts, new_ts)
+                values[ts] = new_ts
 
-    def multiply_yearly_variation(self, element, ts_name, ts, year_specific=None):
+    def multiply_yearly_variation(
+        self, element: ElementId, ts_name, ts, year_specific=None
+    ):
         """Multiplies time series with the yearly variation of the time series.
 
         The index of the variation is the same as the original time series,
@@ -760,10 +750,8 @@ class TimeSeriesAggregation(object):
             time series of a single year
         :return: multipliedTimeSeries: ts multiplied with yearly variation
         """
-        if hasattr(element.element_data_loader, ts_name + "_yearly_variation"):
-            yearly_variation = getattr(
-                element.element_data_loader, ts_name + "_yearly_variation"
-            )
+        yearly_variation = self.input_data.yearly_variation[element].get(ts_name)
+        if yearly_variation is not None:
             header_set_time_steps = self.config.analysis.header_data_inputs.set_hours
             header_set_years = self.config.analysis.header_data_inputs.set_years
             ts_df = ts.unstack(header_set_time_steps)
@@ -799,7 +787,9 @@ class TimeSeriesAggregation(object):
             ts[ts.abs() < rounding_value] = 0
         return ts
 
-    def add_year_specific_ts(self, element, ts, new_ts, header_set_time_steps):
+    def add_year_specific_ts(
+        self, element: ElementId, ts, new_ts, header_set_time_steps
+    ):
         """This method adds a year specific time series for an element.
 
         :param element: element of the time series
@@ -827,14 +817,14 @@ class TimeSeriesAggregation(object):
                             ].values
         # insert year specific TS if not aggregated
         else:
-            for year in self.year_specific_ts.keys():
-                if (element.name, ts) in self.year_specific_ts[year].keys():
+            for year, year_specific in self.input_data.year_specific.items():
+                if (element.name, ts) in year_specific:
                     base_time_steps = self.time_steps.decode_time_step(year, "yearly")
                     element_time_steps = self.time_steps.encode_time_step(
                         base_time_steps, time_step_type="operation"
                     )
                     year_ts = (
-                        self.year_specific_ts[year][(element.name, ts)]
+                        year_specific[(element.name, ts)]
                         .unstack(header_set_time_steps)
                         .T
                     )
@@ -925,11 +915,12 @@ class TimeSeriesAggregation(object):
         mapping = self.time_steps.operation_step_to_pair
         assert mapping is not None
         input_time_name = self.config.analysis.header_data_inputs.set_hours
-        for element in self.element_registry.all_elements():
-            for parameter_name, raw_data in element.raw_time_series.items():
+        for element in self.input_data.elements:
+            time_series = self.input_data.time_series[element]
+            for parameter_name, raw_data in time_series.items():
                 if raw_data is None:
                     continue
-                parameter = getattr(element, parameter_name)
+                parameter = self.input_data.values[element][parameter_name]
                 if not isinstance(parameter, pd.Series):
                     continue
                 time_level = next(

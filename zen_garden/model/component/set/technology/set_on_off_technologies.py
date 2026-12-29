@@ -13,14 +13,12 @@ class SetOnOffTechnologies(GenericDomainSet):
     @classmethod
     def get_data(cls, builder):
         """Return the technologies whose minimum load is not zero everywhere."""
-        registry = builder.element_registry
+        data = builder.input_data
         on_off = []
         for technology in builder.model_schema.set_technologies:
-            element = registry.get_element_by_name(technology)
-            if element is None:
-                raise KeyError(f"Technology {technology!r} is not registered")
-            if not hasattr(element, "min_load"):
-                raise AttributeError(f"Technology {technology!r} has no min_load")
-            if set(element.min_load.values) != {0}:
+            values = data.values[data.get_element(technology, SetTechnologies)]
+            if "min_load" not in values:
+                raise KeyError(f"Technology {technology!r} has no min_load")
+            if set(values["min_load"].values) != {0}:
                 on_off.append(technology)
         return on_off

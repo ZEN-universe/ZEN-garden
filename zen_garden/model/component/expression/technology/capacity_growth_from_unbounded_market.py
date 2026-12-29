@@ -21,13 +21,10 @@ from zen_garden.model.model_view import ModelViewProtocol
 def _class_technologies(m: ModelViewProtocol, technology):
     """Return the technologies of the same element type as ``technology``.
 
-    The element type is looked up in the element registry (not a model
-    component), so this is not recorded as a read.
+    The element type is looked up in the input data (not a model component), so
+    this is not recorded as a read.
     """
-    element = m.elements.get_element_by_name(technology)
-    if element is None:
-        raise ValueError(f"Element {technology} not found")
-    return m.sets[element.label]
+    return m.sets[m.input_data.get_element(technology, SetTechnologies).type]
 
 
 class CapacityGrowthFromUnboundedMarket(GenericExpression):

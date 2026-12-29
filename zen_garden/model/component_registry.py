@@ -16,8 +16,8 @@ index (:func:`default_owner`).
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
-from typing import Any, Final, Literal, TypeAlias
+from collections.abc import Sequence
+from typing import Any, Literal, TypeAlias
 
 from zen_garden.model.component.component import GenericComponent
 from zen_garden.model.component.constraint.carrier import CARRIER_CONSTRAINTS
@@ -116,11 +116,8 @@ from zen_garden.model.component.variable.transport_technology import (
     TRANSPORT_TECHNOLOGY_VARIABLES,
 )
 from zen_garden.model.component.variable.variable import GenericVariable
+from zen_garden.model.element_type import ENERGY_SYSTEM, Owner, lineage, type_name
 
-ENERGY_SYSTEM: Final = "energy_system"
-"""Owner of the components that belong to no carrier or technology."""
-
-Owner: TypeAlias = type[GenericDomainSet] | Literal["energy_system"]
 ComponentKind: TypeAlias = Literal[
     "sets", "parameters", "variables", "expressions", "constraints"
 ]
@@ -315,12 +312,18 @@ class ComponentRegistry:
         subset of, e.g. also those of ``SetTechnologies`` for
         ``SetStorageTechnologies``.
         """
-        owners = {ENERGY_SYSTEM} if owner == ENERGY_SYSTEM else set(_lineage(owner))
+        owners = set(lineage(owner))
         return tuple(
             parameter
             for parameter in self.of_kind("parameters")
             if self._owners[parameter] in owners
         )
+
+
+def element_type_named(name: str) -> Owner | None:
+    """Return the element type with this name, or ``None`` if there is none."""
+    element_types: tuple[Owner, ...] = (ENERGY_SYSTEM, *ELEMENT_SETS)
+    return next((owner for owner in element_types if type_name(owner) == name), None)
 
 
 def default_owner(component: type[GenericComponent]) -> Owner:
@@ -346,16 +349,9 @@ def default_owner(component: type[GenericComponent]) -> Owner:
             None,
         )
     return next(
-        (index_set for index_set in _lineage(first_index) if index_set in ELEMENT_SETS),
+        (index_set for index_set in lineage(first_index) if index_set in ELEMENT_SETS),
         ENERGY_SYSTEM,
     )
-
-
-def _lineage(index_set: Any) -> Iterable[type[GenericDomainSet]]:
-    """Yield a set and all sets it is a subset of."""
-    while index_set is not None:
-        yield index_set
-        index_set = getattr(index_set, "subset_of", None)
 
 
 def _check_no_later_element_index(parameter: type[InputParameter]) -> None:

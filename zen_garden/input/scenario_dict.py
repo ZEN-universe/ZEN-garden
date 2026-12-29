@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from zen_garden.input.dataset_path_resolver import DatasetPathResolver
-    from zen_garden.model.element_registry import ElementRegistry
+    from zen_garden.input.input_data import LoadedInputData
     from zen_garden.model.schema import ModelSchema
 
 
@@ -304,14 +304,13 @@ class ScenarioDict(dict):
                         f"contains invalid entries: {diff}!"
                     )
 
-    def check_if_all_elements_in_model(self, element_registry: "ElementRegistry"):
-        """Checks if all elements in scenario_dict are present in the element_dict.
+    def check_if_all_elements_in_model(self, input_data: "LoadedInputData"):
+        """Checks if all elements in scenario_dict are present in the model.
 
         This is used to ensure that all elements in the scenario are defined in
         the model.
 
-        :param scenario_dict: Dictionary containing the scenario elements
-        :param element_dict: Dictionary containing the element definitions
+        :param input_data: The input data with all elements of the model
         """
         ignored_elements = (
             ScenarioDict._setting_elements
@@ -320,7 +319,7 @@ class ScenarioDict(dict):
             + ["EnergySystem"]
         )
         relevant_elements = set(self.keys()) - set(ignored_elements)
-        existing_elements = [e.name for e in element_registry.all_elements()]
+        existing_elements = [element.name for element in input_data.elements]
         for element in relevant_elements:
             if element not in existing_elements:
                 raise KeyError(

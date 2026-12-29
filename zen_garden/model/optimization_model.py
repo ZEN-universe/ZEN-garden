@@ -32,7 +32,7 @@ class OptimizationModel:
         self.model_schema = model_schema
         self.lp_model = LinopyModel(solver_dir=self.config.solver.solver_dir)
         self.sets = service_container.build(SetRegistry)
-        # Injected services: unit_converter, model_schema, element_registry;
+        # Injected services: unit_converter, model_schema, input_data;
         # explicit arguments: lp_model and sets.
         self.variables = service_container.build(
             VariableRegistry, lp_model=self.lp_model, sets=self.sets

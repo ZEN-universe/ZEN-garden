@@ -6,7 +6,6 @@ from typing import Any, TypeVar, cast
 import numpy as np
 
 from zen_garden.config import Config
-from zen_garden.model.component.component import GenericComponent
 from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.parameter.parameter import GenericParameter
@@ -173,16 +172,6 @@ class ModelSchema:
         )
         return self.components.parameters_of(owner)
 
-    def element_class_of(self, component: type[GenericComponent]) -> type[Element]:
-        """Return the element class a component belongs to."""
-        owner = self.components.owner_of(component)
-        label = owner if isinstance(owner, str) else owner.name
-        return next(
-            element_class
-            for element_class in self.element_classes_ordered
-            if element_class.label == label
-        )
-
     def register_element(self, element: Element) -> None:
         """Register an element under every element type in its inheritance tree."""
         for element_class in type(element).__mro__:
@@ -196,25 +185,6 @@ class ModelSchema:
     def all_elements_of_type(self, element_class: type[T]) -> list[T]:
         """Return registered elements of a particular type."""
         return cast(list[T], self._elements[element_class.__name__])
-
-    def all_elements_by_type_name(self, type_name: str) -> list[Element]:
-        """Return registered elements of a type, addressed by its class name.
-
-        Lets callers that must not import an element class (to avoid an import
-        cycle) still filter by type.
-        """
-        return list(self._elements[type_name])
-
-    def get_element(self, element_class: type[T], name: str) -> T | None:
-        """Return one named element of a particular type."""
-        return next(
-            (
-                element
-                for element in self.all_elements_of_type(element_class)
-                if element.name == name
-            ),
-            None,
-        )
 
     @property
     def energy_system(self) -> EnergySystem:

@@ -46,8 +46,8 @@ Class Structure
        Technology <|-- TransportTechnology
        ConversionTechnology <|-- RetrofittingTechnology
 
-An ``Element`` loads and stores the input data of one carrier or technology, or
-of the energy system. Which sets, parameters, variables, expressions and
+An ``Element`` loads the input data of one carrier or technology, or of the
+energy system, into ``LoadedInputData``. Which sets, parameters, variables, expressions and
 constraints belong to an element type is declared in the ``ModelSchema``; see
 :ref:`adding_elements.structure`. Only the methods actually overridden by a
 subclass are listed on it above; the rest are inherited unchanged from
@@ -64,12 +64,13 @@ subclass are listed on it above; the rest are inherited unchanged from
        class ModelBuilder {
            +optimization_model
            +model_schema
-           +element_registry
+           +input_data
+           +unit_converter
            +network_topology
            +time_steps
            +build()
            +require(kind, component)
-           +element_class_of(component)
+           +owner_of(component)
        }
        class LazyBuilder {
            +declare(kind, name, build)
@@ -78,11 +79,16 @@ subclass are listed on it above; the rest are inherited unchanged from
        }
        class ModelView {
            +var() param() expr() mask()
-           +sets config time_steps elements
+           +sets config time_steps input_data
            +reads
        }
        class OptimizationModel
-       class ElementRegistry
+       class LoadedInputData {
+           +elements
+           +values time_series units
+           +elements_of(element_type)
+       }
+       class UnitConverter
        class ModelSchema {
            +config
            +sets parameters variables expressions constraints
@@ -101,7 +107,8 @@ subclass are listed on it above; the rest are inherited unchanged from
        ModelBuilder --> OptimizationModel : builds into
        ModelBuilder --> ModelSchema
        ModelSchema *-- ComponentRegistry
-       ModelBuilder --> ElementRegistry
+       ModelBuilder --> LoadedInputData
+       ModelBuilder --> UnitConverter
        ModelBuilder --> NetworkTopology
        ModelBuilder --> TimeStepsDicts
        ModelView --> ModelBuilder : require()
@@ -111,7 +118,7 @@ parameters, variables, expressions and constraints from the ``ModelSchema``,
 builds them in phases into the ``OptimizationModel`` and finally sets
 the objective. Each component's ``build`` receives the builder: set hooks
 (``get_data``, ``get_combinations``) read the schema, the network topology and
-the element registry from it, while formulation hooks (``define``,
+the input data from it, while formulation hooks (``define``,
 ``compute``, ``get_mask``, ``get_bounds``, ``should_construct``) receive a
 ``ModelView`` ``m``. A parameter, mask or expression read through ``m`` is
 built on that first read (``LazyBuilder``).

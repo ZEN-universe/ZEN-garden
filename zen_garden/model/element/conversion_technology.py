@@ -25,11 +25,11 @@ class ConversionTechnology(Technology):
         # get reference carrier from class <Technology>
         super().initialize_reference_carrier()
         # define input and output carrier
-        self.input_carrier = cast(
+        self.input_data.input_carrier[self.name] = cast(
             list[str],
             self.element_data_loader.extract_carriers(carrier_type="input_carrier"),
         )
-        self.output_carrier = cast(
+        self.input_data.output_carrier[self.name] = cast(
             list[str],
             self.element_data_loader.extract_carriers(carrier_type="output_carrier"),
         )

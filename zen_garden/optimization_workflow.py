@@ -14,19 +14,18 @@ from pathlib import Path
 from zen_garden.input.attribute_data_loader import AttributeDataLoader
 from zen_garden.input.data_loading_service import DataLoadingService
 from zen_garden.input.dataset_path_resolver import DatasetPathResolver
+from zen_garden.input.input_data import LoadedInputData
 from zen_garden.input.input_data_checks import InputDataChecks
 from zen_garden.input.network_topology import NetworkTopology
 from zen_garden.input.scenario_dict import ScenarioDict
 from zen_garden.input.time_series_aggregation import TimeSeriesAggregation
 from zen_garden.input.unit_converter import UnitConverter
 from zen_garden.model.element_factory import ElementFactory
-from zen_garden.model.element_registry import ElementRegistry
 from zen_garden.model.optimization_model import OptimizationModel
 from zen_garden.model.schema import ModelSchema
 from zen_garden.model.time_steps import TimeStepsDicts
 from zen_garden.optimization_step import OptimizationStep
 from zen_garden.utils.service_container import ServiceContainer
-from zen_garden.utils.types import YearSpecificTs
 from zen_garden.utils.workflow_step import workflow_step
 
 logger = logging.getLogger(__name__)
@@ -46,7 +45,7 @@ class OptimizationWorkflow:
     service_container: ServiceContainer
     dataset_path_resolver: DatasetPathResolver
     scenario_dict: ScenarioDict
-    element_registry: ElementRegistry
+    input_data: LoadedInputData
     unit_converter: UnitConverter
     input_data_checks: InputDataChecks
 
@@ -123,9 +122,10 @@ class OptimizationWorkflow:
         self.input_data_checks.dataset_path_resolver = self.dataset_path_resolver
         self.service_container.register("input_data_checks", self.input_data_checks)
 
-        # initiate dictionary for storing extra year data
-        # Register service: year_specific_ts; instance: a new empty YearSpecificTs.
-        self.service_container.register("year_specific_ts", YearSpecificTs())
+        # Register service: loaded_input_data; instance: an empty container that the
+        # elements fill.
+        self.input_data = LoadedInputData()
+        self.service_container.register("loaded_input_data", self.input_data)
 
         # Initialize the global schema before creating any elements.
         energy_system_folder_path = Path(
@@ -147,11 +147,6 @@ class OptimizationWorkflow:
         # Injected services: model_schema, attribute_data_loader, input_data_checks,
         # unit_converter; explicit arguments: none. Register as network_topology.
         self.service_container.build_and_register("network_topology", NetworkTopology)
-        # Injected services: model_schema, unit_converter; explicit arguments: none.
-        # Register the resulting ElementRegistry as element_registry.
-        self.element_registry = self.service_container.build_and_register(
-            "element_registry", ElementRegistry
-        )
 
     def _validate_dataset(self) -> None:
         """Validate the dataset's folder and file structure."""
@@ -169,7 +164,7 @@ class OptimizationWorkflow:
         self.service_container.build(ElementFactory).register_elements()
 
         # check if all elements from the scenario_dict are in the model
-        self.scenario_dict.check_if_all_elements_in_model(self.element_registry)
+        self.scenario_dict.check_if_all_elements_in_model(self.input_data)
 
     def _load_parameters(self) -> None:
         """Load every input parameter and validate the input units."""
@@ -182,9 +177,7 @@ class OptimizationWorkflow:
         data_loading_service.load_parameters()
 
         # conduct consistency checks of input units
-        self.unit_converter.consistency_checks_input_units(
-            self.config, self.element_registry
-        )
+        self.unit_converter.consistency_checks_input_units(self.config, self.input_data)
 
     @workflow_step(
         order=7,
@@ -207,22 +200,19 @@ class OptimizationWorkflow:
             self.model_schema.sequence_time_steps_yearly
         )
 
-        # Injected services: model_schema, element_registry, time_steps,
-        # year_specific_ts, attribute_data_loader; explicit arguments: none.
+        # Injected services: model_schema, loaded_input_data, time_steps,
+        # attribute_data_loader; explicit arguments: none.
         # Register the resulting service as time_series_aggregation.
         self.service_container.build_and_register(
             "time_series_aggregation", TimeSeriesAggregation
         )
+        # Register service: input_data; instance: the data the model is built from.
+        self.service_container.register("input_data", self.input_data)
 
     @property
     def config(self):
         """Return the canonical configuration from the model schema."""
         return self.model_schema.config
-
-    @property
-    def energy_system(self):
-        """Return the canonical energy-system element from the schema."""
-        return self.model_schema.energy_system
 
     @workflow_step(
         order=8,
@@ -250,7 +240,7 @@ class OptimizationWorkflow:
 
         # iterate through horizon steps
         for step in steps_horizon_keys:
-            # Injected services: service_container, model_schema, element_registry,
+            # Injected services: service_container, model_schema, input_data,
             # unit_converter, scenario_dict, time_steps; explicit arguments:
             # optimized_time_steps and steps_horizon.
             optimization_step = self.service_container.build(

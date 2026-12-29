@@ -140,7 +140,8 @@ def make_builder(registry: SetRegistry, declarations) -> ModelBuilder:
     # Light stand-ins for the real context objects.
     context: dict[str, Any] = {
         "model_schema": model_schema,
-        "element_registry": None,
+        "input_data": None,
+        "unit_converter": None,
         "network_topology": None,
         "time_steps": None,
         "optimization_model": SimpleNamespace(sets=registry),
