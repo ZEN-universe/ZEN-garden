@@ -6,7 +6,6 @@ from zen_garden.model.component.parameter.parameter import (
     GenericParameter,
     InputParameter,
 )
-from zen_garden.model.element.energy_system import EnergySystem
 from zen_garden.model.schema import ModelSchema
 from zen_garden.utils.workflow_step import workflow_step
 
@@ -35,12 +34,16 @@ class DataLoadingService:
         for element in elements:
             element.prepare_input_data()
 
+        parameters_of_class = {
+            element_class: set(self.model_schema.parameters_of(element_class))
+            for element_class in {type(element) for element in elements}
+        }
         for parameter in self._parameter_order():
             if not issubclass(parameter, InputParameter):
                 continue
             logging.info(f"Loading parameter {parameter.name}...")
             for element in elements:
-                if parameter in element.parameters:
+                if parameter in parameters_of_class[type(element)]:
                     parameter.load_input_data(element)
 
         for element in elements:
@@ -48,7 +51,4 @@ class DataLoadingService:
 
     def _parameter_order(self) -> list[type[GenericParameter]]:
         """Topologically order every parameter declaration in the schema."""
-        parameters: list[type[GenericParameter]] = list(EnergySystem.parameters)
-        for element_class in self.model_schema.element_classes_ordered:
-            parameters.extend(element_class.parameters)
-        return GenericParameter.construction_order(parameters)
+        return GenericParameter.construction_order(list(self.model_schema.parameters))

@@ -1,5 +1,6 @@
 from .config import ConfigBase
 from .model.component.constraint.constraint import GenericConstraint
+from .model.component.expression.expression import GenericExpression
 from .model.component.parameter.parameter import (
     DerivedParameter,
     GenericParameter,
@@ -29,6 +30,7 @@ __all__ = [
     "Event",
     "EventPublisher",
     "GenericConstraint",
+    "GenericExpression",
     "GenericParameter",
     "InputParameter",
     "DerivedParameter",

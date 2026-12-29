@@ -8,7 +8,6 @@ import pandas as pd
 
 from zen_garden.input.attribute_data_loader import AttributeDataLoader
 from zen_garden.input.element_data_loader import ElementDataLoader
-from zen_garden.model.component.parameter.parameter import GenericParameter
 
 if TYPE_CHECKING:
     from zen_garden.input.dataset_path_resolver import DatasetPathResolver
@@ -16,27 +15,51 @@ if TYPE_CHECKING:
     from zen_garden.input.network_topology import NetworkTopology
     from zen_garden.input.scenario_dict import ScenarioDict
     from zen_garden.input.unit_converter import UnitConverter
-    from zen_garden.model.component.set.set import SetDeclaration
     from zen_garden.model.element_registry import ElementRegistry
     from zen_garden.model.schema import ModelSchema
     from zen_garden.utils.types import YearSpecificTs
 
 
+class _MovedToSchema:
+    """Explain where the component lists of the element classes have moved.
+
+    Reading the attribute raises an ``AttributeError`` that names the method of
+    the model schema that replaces it.
+    """
+
+    def __init__(self, method: str):
+        self.method = method
+
+    def __set_name__(self, owner: type, name: str) -> None:
+        self.name = name
+
+    def __get__(self, instance: Any, owner: type) -> Any:
+        raise AttributeError(
+            f"{owner.__name__}.{self.name} no longer exists. Element classes do not "
+            f"list their components anymore; plugins call "
+            f"model_schema.{self.method}(...) instead."
+        )
+
+
 class Element:
-    """Class defining a standard Element."""
+    """Class defining a standard Element.
+
+    An element loads and stores the input data of one carrier or technology, or
+    of the energy system. Which parameters it has is declared in the
+    :class:`~zen_garden.model.schema.ModelSchema`.
+    """
 
     # set label
     name: str = "Element"
     label: str = "set_elements"
     raw_time_series: dict[str, pd.Series | pd.DataFrame | None]
-    own_parameters: ClassVar[list[type["GenericParameter"]]] = []
-    parameters: ClassVar[list[type["GenericParameter"]]] = []
-    own_sets: ClassVar[list["SetDeclaration"]] = []
-    sets: ClassVar[list["SetDeclaration"]] = []
-    # If False, this type's model components are only built when at least one
-    # element of it is configured (see ModelBuilder._is_active). Mandatory
-    # types are referenced unconditionally by others (e.g. the carrier balance).
-    always_construct: ClassVar[bool] = True
+    own_parameters = _MovedToSchema("add_parameter")
+    parameters = _MovedToSchema("add_parameter")
+    own_sets = _MovedToSchema("add_set")
+    sets = _MovedToSchema("add_set")
+    variables = _MovedToSchema("add_variable")
+    expressions = _MovedToSchema("add_expression")
+    constraints = _MovedToSchema("add_constraint")
     # True for a class with exactly one element (the energy system). Its
     # parameters are registered as stored on that element, without an index
     # over the elements.
@@ -46,21 +69,6 @@ class Element:
     def config(self):
         """Return the canonical configuration from the model schema."""
         return self.model_schema.config
-
-    def __init_subclass__(cls, **kwargs):
-        """Compose parameter declarations inherited from element base classes."""
-        super().__init_subclass__(**kwargs)
-        inherited: list[type["GenericParameter"]] = []
-        for base in cls.__bases__:
-            inherited.extend(getattr(base, "parameters", ()))
-        own = cls.__dict__.get("own_parameters", ())
-        cls.parameters = list(dict.fromkeys([*inherited, *own]))
-
-        inherited_sets: list["SetDeclaration"] = []
-        for base in cls.__bases__:
-            inherited_sets.extend(getattr(base, "sets", ()))
-        own_sets = cls.__dict__.get("own_sets", ())
-        cls.sets = list(dict.fromkeys([*inherited_sets, *own_sets]))
 
     def __init__(
         self,

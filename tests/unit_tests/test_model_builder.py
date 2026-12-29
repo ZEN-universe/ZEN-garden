@@ -1,33 +1,30 @@
-"""Tests for collecting the components of the element types in ModelBuilder."""
+"""Tests for collecting the components of the model schema in ModelBuilder."""
 
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
+from zen_garden import ModelSchema
+from zen_garden.config import Config
 from zen_garden.model.builder import ModelBuilder
-from zen_garden.model.component.parameter.parameter import InputParameter
+from zen_garden.model.component_registry import COMPONENT_KINDS
+from zen_garden.model.element import (
+    ELEMENT_TYPE_CLASSES,
+    EnergySystem,
+    RetrofittingTechnology,
+)
+
+ALL_ELEMENT_CLASSES = (EnergySystem, *ELEMENT_TYPE_CLASSES.values())
 
 
-def _parameter(name: str) -> type[InputParameter]:
-    return type(
-        f"_Parameter_{name}",
-        (InputParameter,),
-        {
-            "name": name,
-            "doc": "Test.",
-            "symbol": "p",
-            "indices": (),
-            "unit_category": {},
-        },
-    )
+@pytest.fixture
+def schema() -> ModelSchema:
+    return ModelSchema(Config())
 
 
-def _element(name: str, *, always_construct: bool = True, **components) -> type:
-    return type(name, (), {"always_construct": always_construct, **components})
-
-
-def _builder(*element_classes: type, configured: tuple[type, ...] = ()) -> ModelBuilder:
+def _builder(schema: ModelSchema, configured: tuple[type, ...]) -> ModelBuilder:
+    """Return a builder for a model with elements of the configured classes."""
     registry = SimpleNamespace(
         all_names_of_elements=lambda element_class: (
             ["element"] if element_class in configured else []
@@ -35,7 +32,7 @@ def _builder(*element_classes: type, configured: tuple[type, ...] = ()) -> Model
     )
     # Light stand-ins for the real context objects.
     context: dict[str, Any] = {
-        "model_schema": SimpleNamespace(element_classes_ordered=element_classes),
+        "model_schema": schema,
         "element_registry": registry,
         "network_topology": None,
         "time_steps": None,
@@ -44,46 +41,29 @@ def _builder(*element_classes: type, configured: tuple[type, ...] = ()) -> Model
     return ModelBuilder(**context)
 
 
-def test_components_are_collected_in_declared_order_with_their_owner():
-    first, second, third = (_parameter(name) for name in ("p_a", "p_b", "p_c"))
-    base = _element("Base", own_parameters=[first, second])
-    other = _element("Other", own_parameters=[third])
-    builder = _builder(base, other)
+def test_all_components_are_collected_in_the_order_of_the_schema(schema):
+    builder = _builder(schema, ALL_ELEMENT_CLASSES)
 
     builder._collect()
 
-    assert builder._components["parameters"] == [first, second, third]
-    assert builder.element_class_of(second) is base
-    assert builder.element_class_of(third) is other
+    for kind in COMPONENT_KINDS:
+        assert builder._components[kind] == list(schema.components.of_kind(kind))
+    assert len(builder._masks) == len(set(builder._masks)) > 0
 
 
-def test_optional_element_types_without_elements_are_skipped():
-    parameter = _parameter("p_optional")
-    optional = _element("Optional", always_construct=False, own_parameters=[parameter])
+def test_only_retrofitting_components_are_skipped_without_elements(schema):
+    builder = _builder(schema, configured=())
 
-    unconfigured = _builder(optional)
-    unconfigured._collect()
-    assert unconfigured._components["parameters"] == []
-    with pytest.raises(KeyError, match="is not declared by an element type"):
-        unconfigured.element_class_of(parameter)
+    builder._collect()
 
-    configured = _builder(optional, configured=(optional,))
-    configured._collect()
-    assert configured._components["parameters"] == [parameter]
-
-
-def test_duplicate_names_across_element_types_are_rejected():
-    builder = _builder(
-        _element("First", own_parameters=[_parameter("p_duplicate")]),
-        _element("Second", own_parameters=[_parameter("p_duplicate")]),
-    )
-
-    with pytest.raises(ValueError, match="Multiple parameter specifications"):
-        builder._collect()
-
-
-def test_components_listed_under_the_wrong_kind_are_rejected():
-    builder = _builder(_element("Wrong", variables=[_parameter("p_not_a_variable")]))
-
-    with pytest.raises(TypeError, match=r"Wrong\.variables is not a GenericVariable"):
-        builder._collect()
+    for kind in COMPONENT_KINDS:
+        skipped = [
+            component
+            for component in schema.components.of_kind(kind)
+            if component not in builder._components[kind]
+        ]
+        assert skipped == [
+            component
+            for component in schema.components.of_kind(kind)
+            if schema.element_class_of(component) is RetrofittingTechnology
+        ]

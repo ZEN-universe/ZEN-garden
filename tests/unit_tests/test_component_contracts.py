@@ -27,28 +27,20 @@ from zen_garden.model.component.mask.mask import GenericMask
 from zen_garden.model.component.parameter.parameter import GenericParameter
 from zen_garden.model.component.set.set import GenericDomainSet, GenericRelationSet
 from zen_garden.model.component.variable.variable import GenericVariable
-from zen_garden.model.element import ELEMENT_TYPE_CLASSES, EnergySystem
+from zen_garden.model.component_registry import (
+    COMPONENT_KINDS,
+    ComponentKind,
+    ComponentRegistry,
+)
 from zen_garden.utils import notation
 from zen_garden.utils.notation import Notation
 
-ELEMENT_CLASSES: tuple[type, ...] = (EnergySystem, *ELEMENT_TYPE_CLASSES.values())
-KINDS = {
-    "sets": "own_sets",
-    "parameters": "own_parameters",
-    "variables": "variables",
-    "expressions": "expressions",
-    "constraints": "constraints",
-}
+REGISTRY = ComponentRegistry.built_in()
 
 
-def _components(kind: str) -> list[type[GenericComponent]]:
-    """Return the components of one kind declared on any element class."""
-    attribute = KINDS[kind]
-    found: dict[type, None] = {}
-    for element_class in ELEMENT_CLASSES:
-        for component in element_class.__dict__.get(attribute, ()):
-            found[component] = None
-    return list(found)
+def _components(kind: ComponentKind) -> list[type[GenericComponent]]:
+    """Return the built-in components of one kind."""
+    return list(REGISTRY.of_kind(kind))
 
 
 def _masks() -> list[type[GenericMask]]:
@@ -77,7 +69,9 @@ def _masks() -> list[type[GenericMask]]:
 
 
 def _all_components() -> list[type[GenericComponent]]:
-    return [component for kind in KINDS for component in _components(kind)] + _masks()
+    return [
+        component for kind in COMPONENT_KINDS for component in _components(kind)
+    ] + _masks()
 
 
 DOMAIN_SETS = {
@@ -102,9 +96,9 @@ def _id(component: type) -> str:
     return component.__name__
 
 
-def test_element_classes_declare_components():
-    for kind in KINDS:
-        assert _components(kind), f"no {kind} found on the element classes"
+def test_components_of_every_kind_exist():
+    for kind in COMPONENT_KINDS:
+        assert _components(kind), f"no built-in {kind} found"
     assert _masks()
 
 
@@ -223,7 +217,7 @@ def test_symbol_mixin_covers_parameters_and_variables():
 
 # Notation (plan 2.5) ---------------------------------------------------------
 
-NOTATION = Notation.for_model(ELEMENT_CLASSES)
+NOTATION = Notation.for_model(REGISTRY)
 
 SYMBOLIC = [
     component

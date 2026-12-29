@@ -1,28 +1,11 @@
 """Class defining the transport technologies."""
 
 import logging
-from typing import ClassVar
 
 import numpy as np
 import pandas as pd
 from typing_extensions import override
 
-from zen_garden.model.component.constraint.constraint import GenericConstraint
-from zen_garden.model.component.constraint.transport_technology import (
-    TRANSPORT_TECHNOLOGY_CONSTRAINTS,
-)
-from zen_garden.model.component.expression.expression import GenericExpression
-from zen_garden.model.component.expression.transport_technology import (
-    TRANSPORT_TECHNOLOGY_EXPRESSIONS,
-)
-from zen_garden.model.component.parameter.parameter import GenericParameter
-from zen_garden.model.component.parameter.transport_technology import (
-    TRANSPORT_TECHNOLOGY_PARAMETERS,
-)
-from zen_garden.model.component.variable.transport_technology import (
-    TRANSPORT_TECHNOLOGY_VARIABLES,
-)
-from zen_garden.model.component.variable.variable import GenericVariable
 from zen_garden.model.element.technology import Technology
 
 logger = logging.getLogger(__name__)
@@ -33,16 +16,6 @@ class TransportTechnology(Technology):
     label = "set_transport_technologies"
     location_type = "set_edges"
     dict_reversed_edges: dict[str, str] = {}
-    own_parameters: ClassVar[list[type[GenericParameter]]] = (
-        TRANSPORT_TECHNOLOGY_PARAMETERS
-    )
-    variables: ClassVar[list[type[GenericVariable]]] = TRANSPORT_TECHNOLOGY_VARIABLES
-    expressions: ClassVar[list[type[GenericExpression]]] = (
-        TRANSPORT_TECHNOLOGY_EXPRESSIONS
-    )
-    constraints: ClassVar[list[type[GenericConstraint]]] = (
-        TRANSPORT_TECHNOLOGY_CONSTRAINTS
-    )
 
     @override
     def _initialize(self):
