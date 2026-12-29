@@ -1599,6 +1599,57 @@ test_3i:
       - DE
       - 0
       value: 5437.681983
+test_3j:
+  none:
+    capacity:
+    - index:
+      - natural_gas_boiler
+      - power
+      - DE
+      - 0
+      value: 200.0
+    - index:
+      - natural_gas_boiler
+      - power
+      - DE
+      - 1
+      value: 212.0206
+    - index:
+      - natural_gas_storage
+      - energy
+      - DE
+      - 0
+      value: 542.543019
+    capacity_addition:
+    - index:
+      - natural_gas_boiler
+      - power
+      - DE
+      - 0
+      value: 0.0
+    - index:
+      - natural_gas_boiler
+      - power
+      - DE
+      - 1
+      value: 62.0206
+    - index:
+      - natural_gas_storage
+      - power
+      - DE
+      - 0
+      value: 112.0206
+    - index:
+      - natural_gas_storage
+      - energy
+      - DE
+      - 0
+      value: 342.543019
+    carbon_emissions_cumulative:
+    - index: 0
+      value: 1.135073
+    - index: 1
+      value: 2.366148
 test_4a:
   scenario_:
     price_import:

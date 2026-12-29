@@ -145,10 +145,8 @@ class InputDataChecks:
                             "No supported attributes file exists for the "
                             f"technology {technology}"
                         )
-                    self.config.system[set_name].extend(self.config.system[subset])
-                    self.config.system.set_technologies.extend(
-                        self.config.system[subset]
-                    )
+                self.config.system[set_name].extend(self.config.system[subset])
+                self.config.system.set_technologies.extend(self.config.system[subset])
 
     def check_existing_carrier_data(self, carriers: list[str]):
         """Checks the existing carrier data and only regards those carriers for
