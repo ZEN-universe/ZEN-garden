@@ -38,7 +38,6 @@ class ScenarioDict(dict):
         # set the attributes and expand the dict
         self.dataset_path_resolver = dataset_path_resolver
         self.model_schema = model_schema
-        self.element_type_classes = model_schema.configurable_element_type_classes
 
         self.dict = self.expand_subsets(init_dict)
 
@@ -251,9 +250,12 @@ class ScenarioDict(dict):
         :param init_dict: The initial dict
         :return: A new dict which can be used for the scenario analysis
         """
+        # imported here, because the configuration imports this module
+        from zen_garden.model.component_registry import ELEMENT_SETS
+
         new_dict = init_dict.copy()
-        for element_class in reversed(list(self.element_type_classes.values())):
-            current_set = element_class.label
+        for element_set in reversed(ELEMENT_SETS):
+            current_set = element_set.name
             if current_set not in new_dict:
                 continue
 

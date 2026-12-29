@@ -16,6 +16,6 @@ class WeightRepresentativeHours(InputParameter):
     squeeze_singleton = False
 
     @classmethod
-    def get_input_data(cls, element):
+    def get_input_data(cls, loader):
         """Retain weights populated by time-series aggregation."""
         return None

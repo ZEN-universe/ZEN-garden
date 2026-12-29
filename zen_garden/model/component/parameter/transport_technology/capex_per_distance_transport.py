@@ -20,13 +20,11 @@ class CapexPerDistanceTransport(InputParameter):
     dependencies = (CapexSpecificTransport,)
 
     @classmethod
-    def get_input_data(cls, element):
+    def get_input_data(cls, loader):
         """Return the explicit distance CAPEX or zero when it is folded in."""
         indices = ["set_edges", "set_years"]
-        if element.config.system.double_capex_transport:
-            value = element.element_data_loader.extract_input_data(
-                cls.name, indices, cls.unit_category
-            )
+        if loader.config.system.double_capex_transport:
+            value = loader.extract_input_data(cls.name, indices, cls.unit_category)
         else:
-            value = element.capex_specific_transport * 0.0
-        return ParameterInputData(value, element.units.get(cls.name))
+            value = loader.values["capex_specific_transport"] * 0.0
+        return ParameterInputData(value, loader.units.get(cls.name))

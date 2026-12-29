@@ -9,6 +9,7 @@ class SetRetrofittingTechnologies(GenericDomainSet):
     set_symbol = r"\mathcal{H}^{\mathrm{retro}}"
     doc = "Set of retrofitting technologies."
     subset_of = SetConversionTechnologies
+    location_type = "set_nodes"
     always_construct = False
 
     @classmethod

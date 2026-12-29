@@ -20,6 +20,6 @@ class CapexCapacityExistingEnergy(InputParameter):
     unit_category = {"money": 1}
 
     @classmethod
-    def get_input_data(cls, element):
+    def get_input_data(cls, loader):
         """Return no input because technology finalization calculates this value."""
         return None

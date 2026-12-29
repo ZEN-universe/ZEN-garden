@@ -33,15 +33,9 @@ from zen_garden.model.component_registry import (
     ENERGY_SYSTEM,
     ComponentRegistry,
     default_owner,
+    element_type_named,
 )
-from zen_garden.model.element import (
-    ELEMENT_TYPE_CLASSES,
-    Carrier,
-    EnergySystem,
-    RetrofittingTechnology,
-    StorageTechnology,
-    Technology,
-)
+from zen_garden.model.element_type import type_name
 
 
 def _component(base: type, indices: tuple, name: str = "new", **body) -> type:
@@ -64,12 +58,19 @@ def schema() -> ModelSchema:
     return ModelSchema(Config())
 
 
-def test_element_sets_match_the_element_classes():
-    """Their names are also the folder names in the input data."""
-    assert [s.name for s in ELEMENT_SETS] == [
-        element_class.label for element_class in ELEMENT_TYPE_CLASSES.values()
+def test_element_types_are_named_like_their_input_folders():
+    """The order matters: technologies are loaded first and define the carriers."""
+    assert [type_name(element_type) for element_type in ELEMENT_SETS] == [
+        "set_technologies",
+        "set_conversion_technologies",
+        "set_retrofitting_technologies",
+        "set_storage_technologies",
+        "set_transport_technologies",
+        "set_carriers",
     ]
-    assert EnergySystem.label == ENERGY_SYSTEM
+    for element_type in (ENERGY_SYSTEM, *ELEMENT_SETS):
+        assert element_type_named(type_name(element_type)) == element_type
+    assert element_type_named("set_nodes") is None
 
 
 def test_default_owner_is_right_for_all_built_in_parameters_and_variables(schema):
@@ -98,16 +99,6 @@ def test_built_in_components_belong_to_the_type_they_are_listed_for(schema):
 )
 def test_default_owner_is_the_element_type_of_the_first_index(indices, owner):
     assert default_owner(_component(GenericVariable, indices)) == owner
-
-
-def test_added_parameter_reaches_the_subtypes_of_its_owner(schema):
-    parameter = _component(InputParameter, (SetConversionTechnologies,))
-
-    schema.add_parameter(parameter)
-
-    assert parameter in schema.parameters_of(RetrofittingTechnology)
-    for element_class in (Technology, StorageTechnology, Carrier, EnergySystem):
-        assert parameter not in schema.parameters_of(element_class)
 
 
 def test_adding_a_component_changes_no_other_schema(schema):
@@ -164,8 +155,3 @@ def test_owner_must_be_an_element_type(schema):
 def test_unknown_component_has_no_owner():
     with pytest.raises(KeyError, match="is not a component of this model"):
         ComponentRegistry().owner_of(_component(GenericVariable, ()))
-
-
-def test_removed_lists_name_the_replacement():
-    with pytest.raises(AttributeError, match=r"model_schema\.add_parameter"):
-        _ = Technology.own_parameters

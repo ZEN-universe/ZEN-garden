@@ -32,8 +32,7 @@ _STEP_MODULES = [
     "zen_garden.model.schema",
     "zen_garden.plugin_system.loader",
     "zen_garden.input.scenario_utils",
-    "zen_garden.model.element_factory",
-    "zen_garden.input.data_loading_service",
+    "zen_garden.input.input_data_loader",
     "zen_garden.optimization_workflow",
     "zen_garden.optimization_step",
 ]

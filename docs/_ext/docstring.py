@@ -349,7 +349,7 @@ class DocstringClass(DocstringDirective):
 
     Example:
 
-    .. docstring_class:: zen_garden.model.element.carrier.Carrier
+    .. docstring_class:: zen_garden.model.schema.ModelSchema
     """
 
     def run(self):

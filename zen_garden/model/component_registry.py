@@ -305,20 +305,6 @@ class ComponentRegistry:
                 f"{component.__name__} is not a component of this model"
             ) from error
 
-    def parameters_of(self, owner: Owner) -> tuple[type[GenericParameter], ...]:
-        """Return the parameters that elements of a type have.
-
-        These are the parameters of the type itself and of all types it is a
-        subset of, e.g. also those of ``SetTechnologies`` for
-        ``SetStorageTechnologies``.
-        """
-        owners = set(lineage(owner))
-        return tuple(
-            parameter
-            for parameter in self.of_kind("parameters")
-            if self._owners[parameter] in owners
-        )
-
 
 def element_type_named(name: str) -> Owner | None:
     """Return the element type with this name, or ``None`` if there is none."""

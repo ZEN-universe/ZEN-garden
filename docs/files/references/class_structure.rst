@@ -7,51 +7,36 @@ Class Structure
    :zoom:
 
    ---
-   title: Elements
+   title: Element Types
    ---
    classDiagram
-       class Element {
-           +_initialize()
-           +prepare_input_data()
-           +finalize_input_data()
+       class SetTechnologies
+       class SetConversionTechnologies {
+           +location_type = "set_nodes"
        }
+       class SetStorageTechnologies {
+           +location_type = "set_nodes"
+       }
+       class SetTransportTechnologies {
+           +location_type = "set_edges"
+       }
+       class SetRetrofittingTechnologies {
+           +location_type = "set_nodes"
+           +always_construct = False
+       }
+       class SetCarriers
 
-       class Technology {
-           +prepare_input_data()
-       }
-       class Carrier
-       class EnergySystem {
-           +_initialize()
-           +finalize_input_data()
-       }
-       class ConversionTechnology {
-           +_initialize()
-       }
-       class StorageTechnology {
-           +_initialize()
-       }
-       class RetrofittingTechnology {
-           +prepare_input_data()
-       }
-       class TransportTechnology {
-           +_initialize()
-       }
+       SetTechnologies <|-- SetConversionTechnologies : subset_of
+       SetTechnologies <|-- SetStorageTechnologies : subset_of
+       SetTechnologies <|-- SetTransportTechnologies : subset_of
+       SetConversionTechnologies <|-- SetRetrofittingTechnologies : subset_of
 
-
-       Element <|-- Technology
-       Element <|-- Carrier
-       Element <|-- EnergySystem
-       Technology <|-- ConversionTechnology
-       Technology <|-- StorageTechnology
-       Technology <|-- TransportTechnology
-       ConversionTechnology <|-- RetrofittingTechnology
-
-An ``Element`` loads the input data of one carrier or technology, or of the
-energy system, into ``LoadedInputData``. Which sets, parameters, variables, expressions and
-constraints belong to an element type is declared in the ``ModelSchema``; see
-:ref:`adding_elements.structure`. Only the methods actually overridden by a
-subclass are listed on it above; the rest are inherited unchanged from
-``Element``.
+An element is the energy system, one carrier or one technology. Each has its own
+folder in the input data. The type of an element is the set it is a member of, or
+``"energy_system"``. There is no class for an element: ``ElementId`` is its name
+and type, and its data is in ``LoadedInputData``. Which sets, parameters,
+variables, expressions and constraints belong to an element type is declared in
+the ``ModelSchema``; see :ref:`adding_elements.structure`.
 
 
 .. mermaid::
@@ -141,15 +126,18 @@ read, and whether a component is built if no such element is configured.
    title: Data Flow
    ---
    flowchart LR
-       files[(Input files)] --> loaded[LoadedInputData]
+       schema[ModelSchema] --> loader[InputDataLoader]
+       files[(Input files)] --> loader
+       loader -->|load| loaded[LoadedInputData]
        loaded -->|TimeSeriesAggregation.aggregate| prepared[PreparedInputData]
        loaded -->|HorizonState.initial| state[HorizonState]
        prepared --> step[OptimizationStep]
        state --> step
        step -->|after each step of a rolling horizon| state
 
-The input data flows in one direction. ``LoadedInputData`` has the parameters as
-read from the dataset, with time series in full resolution. The time series
+The input data flows in one direction. ``InputDataLoader`` reads the folder of
+every element with one ``ElementDataLoader``. ``LoadedInputData`` has the
+parameters as read from the dataset, with time series in full resolution. The time series
 aggregation turns it into ``PreparedInputData``, from which every step builds its
 model. Only the existing capacity, its capital costs and remaining lifetime, past
 investments and past emissions change between the steps of a rolling horizon.
@@ -254,9 +242,6 @@ registry. A parameter is an ``InputParameter`` (read from the input data) or a
        class StringUtils
        class ScenarioUtils
        class OptimizationError
-       class ElementDataLoader
-       class TimeSeriesAggregation
        class UnitConverter
        class Scaling
        class DatasetPathResolver
-       class ElementFactory

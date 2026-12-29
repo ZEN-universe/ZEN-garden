@@ -9,6 +9,7 @@ class SetTransportTechnologies(GenericDomainSet):
     set_symbol = r"\mathcal{H}^{\mathrm{trans}}"
     doc = "Set of transport technologies."
     subset_of = SetTechnologies
+    location_type = "set_edges"
 
     @classmethod
     def get_data(cls, builder):

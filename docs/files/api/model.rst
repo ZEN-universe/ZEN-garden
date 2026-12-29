@@ -16,21 +16,6 @@ General
    modules/zen_garden.config
 
 
-Elements
-========
-.. autosummary::
-    :toctree: generated
-
-    zen_garden.model.element.element
-    zen_garden.model.element.energy_system
-    zen_garden.model.element.carrier
-    zen_garden.model.element.technology
-    zen_garden.model.element.conversion_technology
-    zen_garden.model.element.storage_technology
-    zen_garden.model.element.transport_technology
-    zen_garden.model.element.retrofitting_technology
-
-
 Model construction
 ==================
 .. autosummary::
@@ -43,7 +28,6 @@ Model construction
     zen_garden.model.model_view
     zen_garden.model.lazy_build
     zen_garden.model.horizon_state
-    zen_garden.model.element_factory
 
 
 Component types

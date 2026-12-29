@@ -20,6 +20,6 @@ class CapexCapacityExisting(InputParameter):
     unit_category = {"money": 1}
 
     @classmethod
-    def get_input_data(cls, element):
+    def get_input_data(cls, loader):
         """Return no direct input because finalization calculates this parameter."""
         return None

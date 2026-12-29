@@ -410,7 +410,7 @@ are followed by the dotted path of a class or method, respectively.
 
 .. code::
 
-    .. docstring_class:: zen_garden.model.element.carrier.Carrier
+    .. docstring_class:: zen_garden.model.schema.ModelSchema
 
 .. _documentation.component_formulation:
 

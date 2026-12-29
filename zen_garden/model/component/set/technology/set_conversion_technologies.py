@@ -9,6 +9,7 @@ class SetConversionTechnologies(GenericDomainSet):
     set_symbol = r"\mathcal{H}^{\mathrm{conv}}"
     doc = "Set of conversion technologies."
     subset_of = SetTechnologies
+    location_type = "set_nodes"
 
     @classmethod
     def get_data(cls, builder):

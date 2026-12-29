@@ -25,7 +25,9 @@ class TransportCapexDistance(InputParameter):
     dependencies = (Distance, CapexPerDistanceTransport)
 
     @classmethod
-    def get_input_data(cls, element):
+    def get_input_data(cls, loader):
         """Compute distance * capex_per_distance_transport for this element."""
-        value = element.capex_per_distance_transport * element.distance
+        value = (
+            loader.values["capex_per_distance_transport"] * loader.values["distance"]
+        )
         return ParameterInputData(value, None)

@@ -189,8 +189,8 @@ and declare:
   predefined is how the unit dimensionalities build the parameter unit, not the
   concrete unit itself, which comes from the input data.
 - ``dependencies`` (input parameters only): an optional tuple of other
-  ``InputParameter`` classes whose values ``get_input_data`` reads from the
-  element, so that they are loaded first (e.g. ``DepreciationTime`` defaults to
+  ``InputParameter`` classes whose values ``get_input_data`` reads from
+  ``loader.values``, so that they are loaded first (e.g. ``DepreciationTime`` defaults to
   the ``Lifetime``).
 - ``default_value`` and ``default_unit`` (input parameters only): optional
   metadata used together when an input may be omitted. ``default_unit`` names
@@ -254,11 +254,17 @@ structural metadata.
 
 The final base-class ``build`` method registers the parameter. Most input
 parameters need no methods: the defaults read the named input and collect its
-stored values. Override ``get_input_data(element) -> ParameterInputData | None``
-to control preprocessing: return the raw values and units that ZEN-garden
-stores for the element (``ParameterInputData`` contains exactly ``values`` and
-``units``), or ``None`` if the values are stored otherwise, e.g. by the
-time-series aggregation.
+stored values. Override ``get_input_data(loader) -> ParameterInputData | None``
+to control preprocessing: return the raw values and units of one element
+(``ParameterInputData`` contains exactly ``values`` and ``units``), or ``None``
+if the values are stored otherwise, e.g. by the time-series aggregation.
+``loader`` is the
+:py:class:`ElementDataLoader <zen_garden.input.element_data_loader.ElementDataLoader>`
+of the element: ``loader.extract_input_data(...)`` reads an input file,
+``loader.attribute_dict`` is the attributes file, ``loader.values["lifetime"]``
+is a parameter in ``dependencies``, and ``loader.units``, ``loader.config``,
+``loader.location_type`` and ``loader.element.name`` give the units, the
+configuration, the type of location and the name of the element.
 
 .. _adding_elements.derived_parameters:
 
@@ -758,5 +764,8 @@ explicitly:
 
     Up to ZEN-garden v3, plugins appended their components to the lists
     ``own_parameters``, ``parameters``, ``variables`` and ``constraints`` of an
-    element class. These lists no longer exist; accessing them raises an error
-    that names the method to use instead.
+    element class such as ``Technology``. The element classes in
+    ``zen_garden/model/element/`` no longer exist. The type of an element is now
+    given by its set, e.g. ``SetTechnologies``, and its data is in
+    ``m.input_data``. ``get_input_data`` of a parameter receives the loader of an
+    element instead of the element.

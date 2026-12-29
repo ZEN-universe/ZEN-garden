@@ -26,9 +26,10 @@ from zen_garden.model.component.building_blocks import (
     is_abstract_component,
 )
 from zen_garden.model.component.component import GenericComponent
-from zen_garden.model.element_type import ENERGY_SYSTEM
+from zen_garden.model.element_type import ENERGY_SYSTEM, lineage, type_name
 
 if TYPE_CHECKING:
+    from zen_garden.input.element_data_loader import ElementDataLoader
     from zen_garden.input.input_data import ElementId
     from zen_garden.model.builder import ModelBuilder
     from zen_garden.model.model_view import ModelViewProtocol
@@ -150,7 +151,7 @@ class InputParameter(GenericParameter):
     the name and the indices used in the input files; ``default_value`` and
     ``default_unit`` apply when an input file omits the parameter.
     ``dependencies`` lists the input parameters whose values
-    :meth:`get_input_data` reads from the element, so they are loaded first.
+    :meth:`get_input_data` reads from the loader, so they are loaded first.
     """
 
     dependencies: ClassVar[tuple[type["InputParameter"], ...]] = ()
@@ -313,43 +314,47 @@ class InputParameter(GenericParameter):
                 ) from err
 
     @classmethod
-    def get_input_data(cls, element: Any) -> ParameterInputData | None:
-        """Return this parameter's values from the input dataset.
+    def get_input_data(cls, loader: "ElementDataLoader") -> ParameterInputData | None:
+        """Return this parameter's values from the input folder of one element.
+
+        ``loader`` reads the input files (``loader.extract_input_data``) and gives
+        the values (``loader.values``) and units (``loader.units``) that are
+        already loaded for this element.
 
         Return ``None`` if the values are stored otherwise, e.g. by the
         time-series aggregation.
         """
         name = cls.input_name or cls.name
-        indices = cls._input_indices(element)
-        value = element.element_data_loader.extract_input_data(
+        indices = cls._input_indices(loader)
+        value = loader.extract_input_data(
             name,
             index_sets=indices,
             unit_category=cls.unit_category,
             parameter_default_value=cls.default_value,
             parameter_default_unit=cls.default_unit,
         )
-        return ParameterInputData(value, element.units.get(name))
+        return ParameterInputData(value, loader.units.get(name))
 
     @classmethod
-    def load_input_data(cls, element: Any) -> None:
+    def load_input_data(cls, loader: "ElementDataLoader") -> None:
         """Store this parameter's returned input data for its element."""
-        data = cls.get_input_data(element)
+        data = cls.get_input_data(loader)
         if data is None:
             return
-        cls._store_value(element, cls.name, data.values)
+        cls._store_value(loader, cls.name, data.values)
         if data.units is not None:
-            element.units[cls.name] = data.units
+            loader.units[cls.name] = data.units
 
     @classmethod
-    def _store_value(cls, element: Any, name: str, value: Any) -> None:
+    def _store_value(cls, loader: "ElementDataLoader", name: str, value: Any) -> None:
         """Store a loaded value in its time-series or scalar destination."""
         if cls.time_series:
-            element.input_data.time_series[element.id][name] = value
+            loader.input_data.time_series[loader.element][name] = value
         else:
-            element.values[name] = value
+            loader.values[name] = value
 
     @classmethod
-    def _input_indices(cls, element: Any) -> list[str]:
+    def _input_indices(cls, loader: "ElementDataLoader") -> list[str]:
         """Return the indices of this parameter in the element's input files.
 
         Without ``input_indices``, these are the model indices except the
@@ -361,20 +366,16 @@ class InputParameter(GenericParameter):
         if cls.input_indices is not None:
             indices = list(cls.input_indices)
         else:
-            owner_labels = {
-                base.__dict__["label"]
-                for base in type(element).mro()
-                if "label" in base.__dict__
-            }
-            indices = [index for index in cls.indices if index not in owner_labels]
+            own_sets = {type_name(owner) for owner in lineage(loader.element.type)}
+            indices = [index for index in cls.indices if index not in own_sets]
             if cls.time_series:
                 hourly = ("set_years", "set_representative_hours")
                 indices = [index for index in indices if index not in hourly]
                 indices.append("set_hours")
 
-        location_type = getattr(element, "location_type", None)
+        location_type = loader.location_type
         if "set_location" in indices and location_type is None:
-            raise ValueError(f"Element {element.name!r} has no location type")
+            raise ValueError(f"Element {loader.element.name!r} has no location type")
         input_names = cls._set_input_names()
         return [
             (

@@ -9,6 +9,7 @@ class SetStorageTechnologies(GenericDomainSet):
     set_symbol = r"\mathcal{H}^{\mathrm{stor}}"
     doc = "Set of storage technologies."
     subset_of = SetTechnologies
+    location_type = "set_nodes"
 
     @classmethod
     def get_data(cls, builder):

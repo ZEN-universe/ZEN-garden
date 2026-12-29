@@ -1,7 +1,6 @@
 """Configuration-only blueprint for a ZEN-garden optimization model."""
 
-from collections import defaultdict
-from typing import Any, TypeVar, cast
+from typing import Any
 
 import numpy as np
 
@@ -11,22 +10,13 @@ from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.parameter.parameter import GenericParameter
 from zen_garden.model.component.set.set import GenericDomainSet, GenericRelationSet
 from zen_garden.model.component.variable.variable import GenericVariable
-from zen_garden.model.component_registry import (
-    ELEMENT_SETS,
-    ENERGY_SYSTEM,
-    ComponentRegistry,
-    Owner,
-)
-from zen_garden.model.element import ELEMENT_TYPE_CLASSES
-from zen_garden.model.element.element import Element
-from zen_garden.model.element.energy_system import EnergySystem
+from zen_garden.model.component_registry import ComponentRegistry
+from zen_garden.model.element_type import Owner
 from zen_garden.utils.workflow_step import workflow_step
-
-T = TypeVar("T", bound=Element)
 
 
 class ModelSchema:
-    """Describe the components, elements and index structure of a model.
+    """Describe the components and index structure of a model.
 
     The schema holds the sets, parameters, variables, expressions and
     constraints the model is built from. Plugins extend it with
@@ -46,28 +36,11 @@ class ModelSchema:
         """Construct a model blueprint using configuration only."""
         self.config = config
         self.components = ComponentRegistry.built_in()
-        self.element_type_classes: dict[str, type[Element]] = {
-            "EnergySystem": EnergySystem,
-            **ELEMENT_TYPE_CLASSES,
-        }
         self.parameters_interpolation_off: dict[str, Any] | None = None
         self.dict_technology_of_carrier: dict[str, list[str]] = {}
         self.set_carriers: list[str] = []
         self._set_hours_all_years: list[int] | None = None
         self._set_years: list[int] | None = None
-        self._elements: defaultdict[str, list[Element]] = defaultdict(list)
-
-    @property
-    def element_classes_ordered(self) -> tuple[type[Element], ...]:
-        return tuple(self.element_type_classes.values())
-
-    @property
-    def configurable_element_type_classes(self) -> dict[str, type[Element]]:
-        return {
-            name: element_class
-            for name, element_class in self.element_type_classes.items()
-            if element_class is not EnergySystem
-        }
 
     @property
     def sets(self) -> tuple[type[GenericDomainSet] | type[GenericRelationSet], ...]:
@@ -163,37 +136,6 @@ class ModelSchema:
         """
         self.components.add("constraints", component, owner)
 
-    def parameters_of(
-        self, element_class: type[Element]
-    ) -> tuple[type[GenericParameter], ...]:
-        """Return the parameters of an element class, including inherited ones."""
-        owner: Owner = next(
-            (s for s in ELEMENT_SETS if s.name == element_class.label), ENERGY_SYSTEM
-        )
-        return self.components.parameters_of(owner)
-
-    def register_element(self, element: Element) -> None:
-        """Register an element under every element type in its inheritance tree."""
-        for element_class in type(element).__mro__:
-            if issubclass(element_class, Element):
-                self._elements[element_class.__name__].append(element)
-
-    def all_elements(self) -> list[Element]:
-        """Return all registered model elements."""
-        return list(self._elements[Element.__name__])
-
-    def all_elements_of_type(self, element_class: type[T]) -> list[T]:
-        """Return registered elements of a particular type."""
-        return cast(list[T], self._elements[element_class.__name__])
-
-    @property
-    def energy_system(self) -> EnergySystem:
-        """Return the singleton energy-system element."""
-        energy_systems = self.all_elements_of_type(EnergySystem)
-        if len(energy_systems) != 1:
-            raise RuntimeError("ModelSchema requires exactly one EnergySystem")
-        return energy_systems[0]
-
     @property
     def set_technologies(self) -> list[str]:
         return self.config.system.set_technologies
@@ -273,7 +215,7 @@ class ModelSchema:
         )
 
     def set_technology_of_carrier(self, technology: str, carriers: list[str]) -> None:
-        """Record carrier relationships declared by technology elements."""
+        """Record the carriers that a technology uses."""
         for carrier in carriers:
             if carrier not in self.dict_technology_of_carrier:
                 self.dict_technology_of_carrier[carrier] = [technology]

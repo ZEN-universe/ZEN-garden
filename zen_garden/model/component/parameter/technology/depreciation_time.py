@@ -20,13 +20,11 @@ class DepreciationTime(InputParameter):
     dependencies = (Lifetime,)
 
     @classmethod
-    def get_input_data(cls, element):
+    def get_input_data(cls, loader):
         """Load depreciation time or default it to technology lifetime."""
-        if cls.name in element.element_data_loader.attribute_dict:
-            value = element.element_data_loader.extract_input_data(
-                cls.name, index_sets=[], unit_category={}
-            )
-            value[0] = max(element.config.system.interval_between_years, value[0])
+        if cls.name in loader.attribute_dict:
+            value = loader.extract_input_data(cls.name, index_sets=[], unit_category={})
+            value[0] = max(loader.config.system.interval_between_years, value[0])
         else:
-            value = element.lifetime.copy()
-        return ParameterInputData(value, element.units.get(cls.name))
+            value = loader.values["lifetime"].copy()
+        return ParameterInputData(value, loader.units.get(cls.name))
