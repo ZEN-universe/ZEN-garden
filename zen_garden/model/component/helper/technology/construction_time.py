@@ -7,6 +7,7 @@ import itertools
 
 import numpy as np
 import pandas as pd
+import xarray as xr
 
 from zen_garden.model.component.parameter.energy_system.interval_between_years import (
     IntervalBetweenYears,
@@ -54,3 +55,21 @@ def get_investment_time_mapping(m: ModelViewProtocol) -> pd.Series:
         "set_time_steps_construction",
     ]
     return mapping
+
+
+def get_modeled_investment_times(
+    m: ModelViewProtocol, mapping: pd.Series
+) -> xr.DataArray:
+    """Return the part of the mapping with investments in modeled years.
+
+    The investment years cover all modeled years. Years in which no technology
+    can invest would otherwise be missing, e.g., the last year if all technologies
+    have a construction time.
+    """
+    years = list(m.sets[SetYears])
+    investment_years = mapping.index.get_level_values("set_time_steps_construction")
+    return (
+        mapping[investment_years.isin(years)]
+        .to_xarray()
+        .reindex(set_time_steps_construction=years)
+    )

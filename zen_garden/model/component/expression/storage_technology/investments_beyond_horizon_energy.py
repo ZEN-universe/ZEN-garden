@@ -4,10 +4,10 @@ from zen_garden.model.component.algebra import align_and_mask
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.helper.technology.construction_time import (
     get_investment_time_mapping,
+    get_modeled_investment_times,
 )
 from zen_garden.model.component.index import SetConstructionTimeSteps
 from zen_garden.model.component.set.energy_system import SetNodes
-from zen_garden.model.component.set.energy_system.set_years import SetYears
 from zen_garden.model.component.set.technology.set_storage_technologies import (
     SetStorageTechnologies,
 )
@@ -42,12 +42,11 @@ class InvestmentsBeyondHorizonEnergy(GenericExpression):
             index={"set_technologies": "set_storage_technologies"}
         )
         mapping = mapping.loc[m.sets[SetStorageTechnologies].members]
-        in_horizon = mapping[
-            mapping.index.get_level_values("set_time_steps_construction").isin(
-                m.sets[SetYears]
-            )
-        ]
-        current = in_horizon.to_xarray().broadcast_like(investment.mask).fillna(0)
+        current = (
+            get_modeled_investment_times(m, mapping)
+            .broadcast_like(investment.mask)
+            .fillna(0)
+        )
         outside = (1 - current).min("set_years")
         renamed = investment.rename({"set_years": "set_time_steps_construction"})
         return align_and_mask(renamed, outside)

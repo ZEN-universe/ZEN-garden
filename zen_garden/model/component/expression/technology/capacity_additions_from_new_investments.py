@@ -4,6 +4,7 @@ from zen_garden.model.component.algebra import transpose_linear_expression
 from zen_garden.model.component.expression.expression import GenericExpression
 from zen_garden.model.component.helper.technology.construction_time import (
     get_investment_time_mapping,
+    get_modeled_investment_times,
 )
 from zen_garden.model.component.set.energy_system import SetLocation, SetTechnologies
 from zen_garden.model.component.set.energy_system.set_years import SetYears
@@ -33,13 +34,8 @@ class CapacityAdditionsFromNewInvestments(GenericExpression):
         addition = m.template(CapacityAddition)
         investment = m.var(CapacityInvestment)
         mapping = get_investment_time_mapping(m)
-        in_horizon = mapping[
-            mapping.index.get_level_values("set_time_steps_construction").isin(
-                m.sets[SetYears]
-            )
-        ]
         current = (
-            in_horizon.to_xarray()
+            get_modeled_investment_times(m, mapping)
             .broadcast_like(investment.mask)
             .fillna(0)
             .transpose(*addition.dims, "set_time_steps_construction")
