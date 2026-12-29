@@ -1,9 +1,7 @@
 """Element types of the model and the base class :class:`Element`.
 
-The element classes import their component lists from
-``zen_garden.model.component``. They are loaded on first access so that
-importing the base class (``zen_garden.model.element.element``) does not load
-every model component.
+They are loaded on first access, so that importing the base class
+(``zen_garden.model.element.element``) does not load the others.
 """
 
 from importlib import import_module

@@ -86,14 +86,13 @@ def run(
     config_obj.validate_configurations()
 
     # Initialize the model schema. The schema is a blueprint of the
-    # optimization problem, including a list of all elements and their parameters,
-    # variables, and constraints. The schema is entirely conceptual,
-    # nothing has been instantiated yet. Plugins can modify the schema to add new
-    # elements, parameters, variables, and constraints.
+    # optimization problem, including a list of all sets, parameters, variables,
+    # expressions, and constraints. The schema is entirely conceptual,
+    # nothing has been instantiated yet.
     model_schema = ModelSchema(config_obj)
 
-    # Register plugins. Plugins can modify the model schema and add new elements,
-    # parameters, variables, and constraints
+    # Register plugins. Plugins can add new sets, parameters, variables,
+    # expressions, and constraints to the model schema.
     register_plugins(config_obj)
 
     # Give plugins a hook to inspect or modify the freshly created schema before

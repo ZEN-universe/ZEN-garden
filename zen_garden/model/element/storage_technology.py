@@ -1,27 +1,10 @@
 """Class defining storage technologies."""
 
 import logging
-from typing import ClassVar
 
 import pandas as pd
 from typing_extensions import override
 
-from zen_garden.model.component.constraint.constraint import GenericConstraint
-from zen_garden.model.component.constraint.storage_technology import (
-    STORAGE_TECHNOLOGY_CONSTRAINTS,
-)
-from zen_garden.model.component.expression.expression import GenericExpression
-from zen_garden.model.component.expression.storage_technology import (
-    STORAGE_TECHNOLOGY_EXPRESSIONS,
-)
-from zen_garden.model.component.parameter.parameter import GenericParameter
-from zen_garden.model.component.parameter.storage_technology import (
-    STORAGE_TECHNOLOGY_PARAMETERS,
-)
-from zen_garden.model.component.variable.storage_technology import (
-    STORAGE_TECHNOLOGY_VARIABLES,
-)
-from zen_garden.model.component.variable.variable import GenericVariable
 from zen_garden.model.element.technology import Technology
 
 logger = logging.getLogger(__name__)
@@ -33,16 +16,6 @@ class StorageTechnology(Technology):
     # set label
     label = "set_storage_technologies"
     location_type = "set_nodes"
-    own_parameters: ClassVar[list[type[GenericParameter]]] = (
-        STORAGE_TECHNOLOGY_PARAMETERS
-    )
-    variables: ClassVar[list[type[GenericVariable]]] = STORAGE_TECHNOLOGY_VARIABLES
-    expressions: ClassVar[list[type[GenericExpression]]] = (
-        STORAGE_TECHNOLOGY_EXPRESSIONS
-    )
-    constraints: ClassVar[list[type[GenericConstraint]]] = (
-        STORAGE_TECHNOLOGY_CONSTRAINTS
-    )
 
     @override
     def _initialize(self):

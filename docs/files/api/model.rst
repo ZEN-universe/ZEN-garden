@@ -37,6 +37,7 @@ Model construction
     :toctree: generated
 
     zen_garden.model.schema
+    zen_garden.model.component_registry
     zen_garden.model.builder
     zen_garden.model.model_view
     zen_garden.model.lazy_build

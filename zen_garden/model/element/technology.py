@@ -1,21 +1,11 @@
 """Class defining technologies."""
 
 import logging
-from typing import ClassVar, cast
+from typing import cast
 
 import numpy as np
 import pandas as pd
 
-from zen_garden.model.component.constraint.constraint import GenericConstraint
-from zen_garden.model.component.constraint.technology import TECHNOLOGY_CONSTRAINTS
-from zen_garden.model.component.expression.expression import GenericExpression
-from zen_garden.model.component.expression.technology import TECHNOLOGY_EXPRESSIONS
-from zen_garden.model.component.parameter.parameter import GenericParameter
-from zen_garden.model.component.parameter.technology import TECHNOLOGY_PARAMETERS
-from zen_garden.model.component.set.set import SetDeclaration
-from zen_garden.model.component.set.technology import TECHNOLOGY_SETS
-from zen_garden.model.component.variable.technology import TECHNOLOGY_VARIABLES
-from zen_garden.model.component.variable.variable import GenericVariable
 from zen_garden.model.element.element import Element
 
 logger = logging.getLogger(__name__)
@@ -30,11 +20,6 @@ class Technology(Element):
     reference_carrier: list[str]
     lifetime: pd.Series
     lifetime_existing: pd.Series
-    own_parameters: ClassVar[list[type[GenericParameter]]] = TECHNOLOGY_PARAMETERS
-    variables: ClassVar[list[type[GenericVariable]]] = TECHNOLOGY_VARIABLES
-    own_sets: ClassVar[list[SetDeclaration]] = TECHNOLOGY_SETS
-    expressions: ClassVar[list[type[GenericExpression]]] = TECHNOLOGY_EXPRESSIONS
-    constraints: ClassVar[list[type[GenericConstraint]]] = TECHNOLOGY_CONSTRAINTS
 
     def initialize_reference_carrier(self):
         """Retrieves and stores information on reference."""

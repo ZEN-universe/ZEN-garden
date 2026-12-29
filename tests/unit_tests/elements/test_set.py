@@ -9,6 +9,7 @@ import pytest
 
 from zen_garden.model.builder import ModelBuilder
 from zen_garden.model.component.set.set import GenericDomainSet, GenericRelationSet
+from zen_garden.model.component_registry import ComponentRegistry
 from zen_garden.model.registries.set import DomainSet, RelationSet
 from zen_garden.model.registries.set_registry import SetRegistry
 
@@ -128,10 +129,12 @@ def make_registry() -> SetRegistry:
 
 
 def make_builder(registry: SetRegistry, declarations) -> ModelBuilder:
-    """Return a model builder for one test element type declaring `declarations`."""
-    element_class = type("_TestElement", (), {"own_sets": declarations})
+    """Return a model builder for a model with the sets `declarations`."""
+    components = ComponentRegistry()
+    for declaration in declarations:
+        components.add("sets", declaration)
     model_schema = SimpleNamespace(
-        element_classes_ordered=(element_class,),
+        components=components,
         config=SimpleNamespace(solver=SimpleNamespace(run_diagnostics=False)),
     )
     # Light stand-ins for the real context objects.
@@ -183,7 +186,7 @@ def test_relation_set_normalizes_mapping_and_supports_named_projection():
     ) == ["boiler", "heat_pump"]
 
 
-def test_mixed_own_sets_build_domains_before_relations_in_dependency_order():
+def test_mixed_sets_build_domains_before_relations_in_dependency_order():
     registry = make_registry()
     builder = make_builder(
         registry,
@@ -208,12 +211,9 @@ def test_mixed_own_sets_build_domains_before_relations_in_dependency_order():
     assert list(registry.relations) == [RelationLocationCarrier.name]
 
 
-def test_mixed_own_sets_reject_duplicate_names_across_declaration_types():
-    registry = make_registry()
-    builder = make_builder(registry, [DuplicateDomain, DuplicateRelation])
-
+def test_mixed_sets_reject_duplicate_names_across_declaration_types():
     with pytest.raises(ValueError, match="Multiple set specifications"):
-        builder._collect()
+        make_builder(make_registry(), [DuplicateDomain, DuplicateRelation])
 
 
 def test_domain_declaration_rejects_mapping_data():

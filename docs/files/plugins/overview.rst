@@ -67,6 +67,8 @@ Creating a plugin
 
 To create your own plugin, see the full implementation guide in the documentation of the
 `ZEN-garden plugins repository <https://github.com/ZEN-universe/ZEN-garden-plugins>`_.
+How a plugin adds sets, parameters, variables, expressions and constraints to the
+model is described in :ref:`adding_elements.plugins`.
 
 See also
 --------

@@ -7,6 +7,8 @@ import pytest
 from zen_garden.model.component.building_blocks import HasSetNotation
 from zen_garden.model.component.constraint.constraint import GenericConstraint
 from zen_garden.model.component.index import STRUCTURAL_INDICES
+from zen_garden.model.component.variable.technology.capacity import Capacity
+from zen_garden.model.component_registry import ComponentRegistry
 from zen_garden.utils import notation
 from zen_garden.utils.notation import Notation
 
@@ -185,18 +187,14 @@ def test_for_model_resolves_real_symbols():
     assert Notation.for_model().resolve(r"\sym{capacity}") == "K_{h,p,y}"
 
 
-def test_for_model_collects_only_the_given_element_classes():
-    class _Element:
-        own_parameters = (CAPACITY,)
+def test_for_model_collects_only_the_given_components():
+    registry = ComponentRegistry()
+    registry.add("variables", Capacity)
 
-    class _Child(_Element):
-        variables = (LEVEL,)
-
-    notation_ = Notation.for_model([_Child])
+    notation_ = Notation.for_model(registry)
 
     assert set(notation_.sets) == {index.name for index in STRUCTURAL_INDICES}
-    # Only what a class declares itself counts, not what it inherits.
-    assert notation_.components == {"storage_level": LEVEL}
+    assert notation_.components == {"capacity": Capacity}
 
 
 # HasSetNotation --------------------------------------------------------------

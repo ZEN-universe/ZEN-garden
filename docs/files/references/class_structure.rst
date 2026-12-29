@@ -11,9 +11,6 @@ Class Structure
    ---
    classDiagram
        class Element {
-           +own_parameters
-           +own_sets
-           +always_construct
            +_initialize()
            +prepare_input_data()
            +finalize_input_data()
@@ -49,12 +46,12 @@ Class Structure
        Technology <|-- TransportTechnology
        ConversionTechnology <|-- RetrofittingTechnology
 
-Every ``Element`` subclass declares which sets, parameters, variables,
-constraints, and expressions belong to it through class attributes
-(``own_sets``, ``own_parameters``, ``variables``, ``constraints``,
-``expressions``); see :ref:`adding_elements.structure`. Only the methods
-actually overridden by a subclass are listed on it above; the rest are
-inherited unchanged from ``Element``.
+An ``Element`` loads and stores the input data of one carrier or technology, or
+of the energy system. Which sets, parameters, variables, expressions and
+constraints belong to an element type is declared in the ``ModelSchema``; see
+:ref:`adding_elements.structure`. Only the methods actually overridden by a
+subclass are listed on it above; the rest are inherited unchanged from
+``Element``.
 
 
 .. mermaid::
@@ -86,28 +83,42 @@ inherited unchanged from ``Element``.
        }
        class OptimizationModel
        class ElementRegistry
-       class ModelSchema
+       class ModelSchema {
+           +config
+           +sets parameters variables expressions constraints
+           +add_set() add_parameter() add_variable()
+           +add_expression() add_constraint()
+       }
+       class ComponentRegistry {
+           +add(kind, component, owner)
+           +of_kind(kind)
+           +owner_of(component)
+       }
        class NetworkTopology
        class TimeStepsDicts
 
        ModelBuilder *-- LazyBuilder
        ModelBuilder --> OptimizationModel : builds into
        ModelBuilder --> ModelSchema
+       ModelSchema *-- ComponentRegistry
        ModelBuilder --> ElementRegistry
        ModelBuilder --> NetworkTopology
        ModelBuilder --> TimeStepsDicts
        ModelView --> ModelBuilder : require()
 
-There is one ``ModelBuilder`` per construction run. It reads the declared
-sets, parameters, variables, expressions and constraints off every element
-class, builds them in phases into the ``OptimizationModel`` and finally sets
+There is one ``ModelBuilder`` per construction run. It reads the sets,
+parameters, variables, expressions and constraints from the ``ModelSchema``,
+builds them in phases into the ``OptimizationModel`` and finally sets
 the objective. Each component's ``build`` receives the builder: set hooks
 (``get_data``, ``get_combinations``) read the schema, the network topology and
 the element registry from it, while formulation hooks (``define``,
 ``compute``, ``get_mask``, ``get_bounds``, ``should_construct``) receive a
 ``ModelView`` ``m``. A parameter, mask or expression read through ``m`` is
-built on that first read (``LazyBuilder``). No subclassing is needed to add a
-new element type.
+built on that first read (``LazyBuilder``).
+
+The ``ComponentRegistry`` of a schema also stores the element type each component
+belongs to (its *owner*). It decides from which input folders a parameter is
+read, and whether a component is built if no such element is configured.
 
 
 .. mermaid::

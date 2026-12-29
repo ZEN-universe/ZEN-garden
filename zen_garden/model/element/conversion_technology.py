@@ -1,32 +1,12 @@
 """Class defining conversion technologies."""
 
 import logging
-from typing import ClassVar, cast
+from typing import cast
 
 import numpy as np
 import pandas as pd
 from typing_extensions import override
 
-from zen_garden.model.component.constraint.constraint import GenericConstraint
-from zen_garden.model.component.constraint.conversion_technology import (
-    CONVERSION_TECHNOLOGY_CONSTRAINTS,
-)
-from zen_garden.model.component.expression.conversion_technology import (
-    CONVERSION_TECHNOLOGY_EXPRESSIONS,
-)
-from zen_garden.model.component.expression.expression import GenericExpression
-from zen_garden.model.component.parameter.conversion_technology import (
-    CONVERSION_TECHNOLOGY_PARAMETERS,
-)
-from zen_garden.model.component.parameter.parameter import GenericParameter
-from zen_garden.model.component.set.conversion_technology import (
-    CONVERSION_TECHNOLOGY_SETS,
-)
-from zen_garden.model.component.set.set import SetDeclaration
-from zen_garden.model.component.variable.conversion_technology import (
-    CONVERSION_TECHNOLOGY_VARIABLES,
-)
-from zen_garden.model.component.variable.variable import GenericVariable
 from zen_garden.model.element.technology import Technology
 
 logger = logging.getLogger(__name__)
@@ -38,17 +18,6 @@ class ConversionTechnology(Technology):
     # set label
     label = "set_conversion_technologies"
     location_type = "set_nodes"
-    own_parameters: ClassVar[list[type[GenericParameter]]] = (
-        CONVERSION_TECHNOLOGY_PARAMETERS
-    )
-    variables: ClassVar[list[type[GenericVariable]]] = CONVERSION_TECHNOLOGY_VARIABLES
-    own_sets: ClassVar[list[SetDeclaration]] = CONVERSION_TECHNOLOGY_SETS
-    expressions: ClassVar[list[type[GenericExpression]]] = (
-        CONVERSION_TECHNOLOGY_EXPRESSIONS
-    )
-    constraints: ClassVar[list[type[GenericConstraint]]] = (
-        CONVERSION_TECHNOLOGY_CONSTRAINTS
-    )
 
     @override
     def _initialize(self):

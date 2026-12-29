@@ -4,6 +4,7 @@ Provides a base `Event` enum and an `EventPublisher` to register and trigger
 events.
 """
 
+from collections.abc import Iterable
 from enum import Enum, auto
 from typing import Callable
 
@@ -32,8 +33,9 @@ class Event(Enum):
 
     #: Fired once the :class:`~zen_garden.model.schema.ModelSchema` has been
     #: created and plugins have been registered, before any scenario is run.
-    #: Observers receive the ``ModelSchema`` instance and may modify it (add
-    #: elements, parameters, variables, constraints).
+    #: Observers receive the ``ModelSchema`` instance and may extend it with
+    #: ``add_set``, ``add_parameter``, ``add_variable``, ``add_expression`` and
+    #: ``add_constraint``.
     after_model_schema_creation = auto()
 
     #: Placeholder events used only by the test suite and the plugin template.
@@ -48,6 +50,10 @@ class EventPublisher:
     When an event is triggered, all registered observers are
     invoked in registration order with the provided arguments.
 
+    A plugin module is imported only once per process, so its observers stay
+    registered. If a later run does not use the plugin, its observers are
+    skipped (see :meth:`activate_plugins`).
+
     Example:
         An observer is defined in a plugin module as a function decorated
         with `EventPublisher.register`:
@@ -61,6 +67,9 @@ class EventPublisher:
     """
 
     __observers: dict[Event, list[Callable]] = {}
+    # Packages of all plugins loaded so far, and of those used by the current run.
+    __plugin_packages: set[str] = set()
+    __active_packages: set[str] = set()
 
     @classmethod
     def observers(cls):
@@ -90,10 +99,39 @@ class EventPublisher:
     def deregister_all(cls):
         """Deregister all observers for all events."""
         cls.__observers = {}
+        cls.__plugin_packages = set()
+        cls.__active_packages = set()
+
+    @classmethod
+    def activate_plugins(cls, packages: Iterable[str]) -> None:
+        """Set the plugins of the current run.
+
+        Observers defined in any other plugin that was loaded earlier are not
+        called until it is activated again. Observers that are not defined in a
+        plugin are always called.
+
+        Args:
+            packages: Names of the packages (or modules) that contain the plugins.
+        """
+        cls.__active_packages = set(packages)
+        cls.__plugin_packages |= cls.__active_packages
+
+    @classmethod
+    def __is_active(cls, observer: Callable) -> bool:
+        """Return whether an observer is called in the current run."""
+        module = getattr(observer, "__module__", None) or ""
+
+        def is_in(packages: set[str]) -> bool:
+            return any(
+                module == package or module.startswith(f"{package}.")
+                for package in packages
+            )
+
+        return is_in(cls.__active_packages) or not is_in(cls.__plugin_packages)
 
     @classmethod
     def trigger(cls, event: Event, *args, **kwargs):
-        """Trigger `event` and call all registered observers.
+        """Trigger `event` and call all registered observers of the current run.
 
         Args:
             event (Event): The event to trigger.
@@ -104,4 +142,5 @@ class EventPublisher:
             - Add logging
         """
         for observer in cls.__observers.get(event, []):
-            observer(*args, **kwargs)
+            if cls.__is_active(observer):
+                observer(*args, **kwargs)

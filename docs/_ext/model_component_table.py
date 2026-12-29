@@ -15,7 +15,7 @@ from zen_garden.model.component.index import STRUCTURAL_INDICES, GenericIndex
 from zen_garden.model.component.parameter.parameter import GenericParameter
 from zen_garden.model.component.set.set import GenericDomainSet, GenericRelationSet
 from zen_garden.model.component.variable.variable import GenericVariable
-from zen_garden.model.element import ELEMENT_TYPE_CLASSES, EnergySystem
+from zen_garden.model.component_registry import ComponentKind, ComponentRegistry
 from zen_garden.utils.notation import Notation
 
 ModelComponent = (
@@ -28,21 +28,10 @@ ModelComponent = (
 )
 
 
-def _registered_components(attribute: str) -> list[ModelComponent]:
-    """Return unique registered components for an element attribute."""
-    element_classes = [EnergySystem, *ELEMENT_TYPE_CLASSES.values()]
-    components: dict[str, ModelComponent] = {}
-    for element_class in element_classes:
-        for component in getattr(element_class, attribute, ()):
-            existing = components.get(component.name)
-            if existing is not None and existing is not component:
-                raise ValueError(
-                    f"Conflicting component classes define {component.name!r}: "
-                    f"{existing.__name__} and {component.__name__}"
-                )
-            components[component.name] = component
+def _registered_components(kind: ComponentKind) -> list[ModelComponent]:
+    """Return the built-in components of one kind, sorted by symbol."""
     return sorted(
-        components.values(),
+        ComponentRegistry.built_in().of_kind(kind),
         key=lambda item: (getattr(item, "symbol", ""), item.name),
     )
 
@@ -88,7 +77,7 @@ class ModelComponentTable(SphinxDirective):
     required_arguments = 1
     has_content = False
 
-    component_attributes: ClassVar[dict[str, str]] = {
+    component_attributes: ClassVar[dict[str, ComponentKind]] = {
         "sets": "sets",
         "parameters": "parameters",
         "variables": "variables",
