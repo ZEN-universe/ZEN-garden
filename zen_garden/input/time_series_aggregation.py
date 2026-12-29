@@ -756,6 +756,8 @@ class TimeSeriesAggregation(object):
         :param element: technology of the optimization
         :param ts_name: name of time series
         :param ts: time series
+        :param year_specific: year of the time series, if it is the full-resolution
+            time series of a single year
         :return: multipliedTimeSeries: ts multiplied with yearly variation
         """
         if hasattr(element.element_data_loader, ts_name + "_yearly_variation"):
@@ -770,18 +772,12 @@ class TimeSeriesAggregation(object):
             if len(np.unique(yearly_variation)) == 1:
                 ts = ts_df.stack() * np.unique(yearly_variation)[0]
             elif year_specific is not None:
-                base_time_steps = self.time_steps.decode_time_step(
-                    year_specific, "yearly"
-                )
-                element_time_steps = self.time_steps.encode_time_step(
-                    base_time_steps, time_step_type="operation"
-                )
-                ts_df.loc[:, element_time_steps] = (
-                    ts_df[element_time_steps]
-                    .multiply(yearly_variation[year_specific], axis=0)
+                # the time series is not aggregated yet and only covers this year
+                ts = (
+                    ts_df.multiply(yearly_variation[year_specific], axis=0)
                     .fillna(0)
+                    .stack()
                 )
-                ts = ts_df.stack()
             else:
                 for year in self.model_schema.set_years:
                     if not all(yearly_variation[year] == 1):
