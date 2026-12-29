@@ -40,11 +40,12 @@ from zen_garden.model.component_registry import COMPONENT_KINDS, ComponentKind
 from zen_garden.model.lazy_build import LazyBuilder
 
 if TYPE_CHECKING:
-    from zen_garden.input.input_data import LoadedInputData
+    from zen_garden.input.input_data import PreparedInputData
     from zen_garden.input.network_topology import NetworkTopology
     from zen_garden.input.unit_converter import UnitConverter
     from zen_garden.model.component.mask.mask import GenericMask
     from zen_garden.model.element_type import Owner
+    from zen_garden.model.horizon_state import HorizonState
     from zen_garden.model.optimization_model import OptimizationModel
     from zen_garden.model.schema import ModelSchema
     from zen_garden.model.time_steps import TimeStepsDicts
@@ -77,6 +78,8 @@ class ModelBuilder:
     Args:
         model_schema: The model schema (configuration and components).
         input_data: The parameter values, units and carriers of all elements.
+        horizon_state: The input data that changes between the steps of a rolling
+            horizon, e.g. the existing capacity.
         unit_converter: The base units.
         network_topology: Nodes and edges.
         time_steps: The time-step mappings.
@@ -86,7 +89,8 @@ class ModelBuilder:
     def __init__(
         self,
         model_schema: "ModelSchema",
-        input_data: "LoadedInputData",
+        input_data: "PreparedInputData",
+        horizon_state: "HorizonState",
         unit_converter: "UnitConverter",
         network_topology: "NetworkTopology",
         time_steps: "TimeStepsDicts",
@@ -94,6 +98,7 @@ class ModelBuilder:
     ):
         self.model_schema = model_schema
         self.input_data = input_data
+        self.horizon_state = horizon_state
         self.unit_converter = unit_converter
         self.network_topology = network_topology
         self.time_steps = time_steps

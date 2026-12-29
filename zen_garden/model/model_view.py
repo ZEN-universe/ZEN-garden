@@ -48,7 +48,7 @@ import xarray as xr
 if TYPE_CHECKING:
     from linopy import Variable
 
-    from zen_garden.input.input_data import LoadedInputData
+    from zen_garden.input.input_data import PreparedInputData
     from zen_garden.model.builder import ModelBuilder
     from zen_garden.model.component.building_blocks import HasFormulation, HasIndices
     from zen_garden.model.component.constraint.constraint import GenericConstraint
@@ -89,7 +89,7 @@ class ModelViewProtocol(Protocol):
     def time_steps(self) -> Any: ...
 
     @property
-    def input_data(self) -> LoadedInputData: ...
+    def input_data(self) -> PreparedInputData: ...
 
 
 def _name(key: Any) -> str:
@@ -222,7 +222,7 @@ class ModelView:
         return self._builder.time_steps
 
     @property
-    def input_data(self) -> LoadedInputData:
+    def input_data(self) -> PreparedInputData:
         """The input data; not recorded as a read."""
         return self._builder.input_data
 

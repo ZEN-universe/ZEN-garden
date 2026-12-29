@@ -15,4 +15,4 @@ class RelationTechnologyExistingCapacity(GenericRelationSet):
 
     @classmethod
     def get_combinations(cls, builder):
-        return cls.pairs(builder.input_data.existing_capacity_ids)
+        return cls.pairs(builder.horizon_state.existing_capacity_ids)

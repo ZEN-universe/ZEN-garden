@@ -14,7 +14,7 @@ from zen_garden.model.registries.set import DomainSet
 if TYPE_CHECKING:
     from linopy import Model as LinopyModel
 
-    from zen_garden.input.input_data import LoadedInputData
+    from zen_garden.input.input_data import PreparedInputData
     from zen_garden.input.unit_converter import UnitConverter
     from zen_garden.model.registries.set_registry import SetRegistry
     from zen_garden.model.schema import ModelSchema
@@ -58,7 +58,7 @@ class VariableRegistry(Registry):
         sets: "SetRegistry",
         lp_model: "LinopyModel",
         model_schema: "ModelSchema",
-        input_data: "LoadedInputData",
+        input_data: "PreparedInputData",
     ):
         """Initialization of a variable.
 

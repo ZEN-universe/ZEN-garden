@@ -7,12 +7,17 @@ from typing import TYPE_CHECKING, Any, cast
 import numpy as np
 import pandas as pd
 
-from zen_garden.input.input_data import ENERGY_SYSTEM_ELEMENT, ElementId
+from zen_garden.input.input_data import (
+    ENERGY_SYSTEM_ELEMENT,
+    ElementId,
+    LoadedInputData,
+    PreparedInputData,
+)
 from zen_garden.model.component_registry import element_type_named
+from zen_garden.model.horizon_state import HORIZON_PARAMETERS
 
 if TYPE_CHECKING:
     from zen_garden.input.attribute_data_loader import AttributeDataLoader
-    from zen_garden.input.input_data import LoadedInputData
     from zen_garden.model.schema import ModelSchema
     from zen_garden.model.time_steps import TimeStepsDicts
 
@@ -118,27 +123,31 @@ def _is_constant(df: pd.DataFrame) -> np.ndarray:
 
 
 class TimeSeriesAggregation(object):
-    """Class containing methods to apply time series aggregation."""
+    """Aggregate the time series of the loaded input data.
+
+    :meth:`aggregate` returns the data the model is built from and sets the time
+    steps in ``time_steps``. An instance is used for one aggregation.
+    """
+
+    input_data: LoadedInputData
+    prepared: PreparedInputData
 
     def __init__(
         self,
         model_schema: "ModelSchema",
-        loaded_input_data: "LoadedInputData",
         time_steps: "TimeStepsDicts",
         attribute_data_loader: "AttributeDataLoader",
     ):
-        """Initializes the time series aggregation. The data is aggregated
-        for a single year and then concatenated.
+        """Initializes the time series aggregation.
 
         :param model_schema: The global model schema
-        :param loaded_input_data: The input data with the time series
+        :param time_steps: The time steps, which the aggregation sets
+        :param attribute_data_loader: Loader for the energy_system folder
         """
-        logger.info("\n--- Time series aggregation ---\n")
         # initiate dictionary for saving year specific TSA results
         self.year_specific_tsa: dict[int, dict[tuple[str, str], Any]] = {}
         self.model_schema = model_schema
         self.time_steps = time_steps
-        self.input_data = loaded_input_data
         self.attribute_data_loader = attribute_data_loader
 
         self.header_set_time_steps = self.config.analysis.header_data_inputs.set_hours
@@ -152,6 +161,20 @@ class TimeSeriesAggregation(object):
         self.conducted_tsa = False
         # unstacked raw time series, reused when setting the aggregated time series
         self._unstacked_raw_ts: dict[tuple[str, str], pd.DataFrame] = {}
+
+    def aggregate(self, loaded: LoadedInputData) -> PreparedInputData:
+        """Aggregate the time series and set the time steps.
+
+        The data is aggregated for a single year and then concatenated.
+
+        :param loaded: The input data with the time series
+        :return: The input data with aggregated time series
+        """
+        logger.info("\n--- Time series aggregation ---\n")
+        self.input_data = loaded
+        self.prepared = PreparedInputData.from_loaded(
+            loaded, exclude=HORIZON_PARAMETERS
+        )
         self.get_excluded_ts()
         # if number of time steps >= number of base time steps, skip aggregation
         if (
@@ -200,13 +223,14 @@ class TimeSeriesAggregation(object):
             self.config.system,
         )
         self._convert_time_series_to_representative_hours()
-        energy_system_values = self.input_data.values[ENERGY_SYSTEM_ELEMENT]
+        energy_system_values = self.prepared.values[ENERGY_SYSTEM_ELEMENT]
         energy_system_values["weight_representative_hours"] = (
             self.time_steps.weight_representative_hours
         )
         energy_system_values["duration_representative_hours_storage"] = (
             self.time_steps.duration_representative_hours_storage
         )
+        return self.prepared
 
     @property
     def config(self):
@@ -317,7 +341,7 @@ class TimeSeriesAggregation(object):
                         df_ts, element.name, ts, index_names
                     )
                     if df_aggregated_ts is not None:
-                        self.input_data.values[element][ts] = df_aggregated_ts
+                        self.prepared.values[element][ts] = df_aggregated_ts
                         continue
 
                 df_aggregated_ts = pd.DataFrame(
@@ -358,7 +382,7 @@ class TimeSeriesAggregation(object):
                 df_aggregated_ts.index = df_aggregated_ts.index.reorder_levels(
                     index_names + [self.header_set_time_steps]
                 )
-                self.input_data.values[element][ts] = df_aggregated_ts
+                self.prepared.values[element][ts] = df_aggregated_ts
         # free the memory of the cached unstacked time series
         self._unstacked_raw_ts = {}
 
@@ -693,7 +717,7 @@ class TimeSeriesAggregation(object):
                 for idx in self.time_steps.time_steps_operation
             ]
         ).squeeze()
-        values = self.input_data.values[element]
+        values = self.prepared.values[element]
         for ts, raw_ts in self.input_data.time_series[element].items():
             if raw_ts is not None:
                 old_ts = values[ts].unstack(header_set_time_steps)
@@ -723,7 +747,7 @@ class TimeSeriesAggregation(object):
         :param element: element of the optimization
         """
         header_set_time_steps = self.config.analysis.header_data_inputs.set_hours
-        values = self.input_data.values[element]
+        values = self.prepared.values[element]
         for ts, raw_ts in self.input_data.time_series[element].items():
             if raw_ts is not None:
                 # multiply with yearly variation
@@ -920,7 +944,7 @@ class TimeSeriesAggregation(object):
             for parameter_name, raw_data in time_series.items():
                 if raw_data is None:
                     continue
-                parameter = self.input_data.values[element][parameter_name]
+                parameter = self.prepared.values[element][parameter_name]
                 if not isinstance(parameter, pd.Series):
                     continue
                 time_level = next(

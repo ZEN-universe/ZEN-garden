@@ -200,7 +200,7 @@ class InputParameter(GenericParameter):
         """Return the value of the energy system, without an index over elements."""
         sets = builder.optimization_model.sets
         resolved = sets.resolve_component_indices(cls, list(cls.indices))
-        component_data = builder.input_data.values[energy_system][cls.name]
+        component_data = cls._stored_value(builder, energy_system)
         if cls.set_time_steps is not None:
             component_data = component_data[sets[cls.set_time_steps]]
         elif cls.squeeze_singleton and not isinstance(component_data, float):
@@ -254,15 +254,11 @@ class InputParameter(GenericParameter):
     @classmethod
     def _stored_value(cls, builder: "ModelBuilder", element: "ElementId") -> Any:
         """Return the stored value of an element, ``None`` if it has no data."""
-        data = builder.input_data
-        if cls.name in data.values[element]:
-            value = data.values[element][cls.name]
-        else:
-            time_series = data.time_series[element]
-            assert (
-                cls.name in time_series and time_series[cls.name] is None
-            ), f"{element.name} has no value for {cls.name}"
-            return None
+        values = builder.horizon_state.values[element]
+        if cls.name not in values:
+            values = builder.input_data.values[element]
+        assert cls.name in values, f"{element.name} has no value for {cls.name}"
+        value = values[cls.name]
         assert not isinstance(value, pd.DataFrame), (
             f"The value of {cls.name} for {element.name} must be a Series, not a "
             "DataFrame"

@@ -28,6 +28,7 @@ def _builder(schema: ModelSchema, *elements: ElementId) -> ModelBuilder:
     context: dict[str, Any] = {
         "model_schema": schema,
         "input_data": input_data,
+        "horizon_state": None,
         "unit_converter": None,
         "network_topology": None,
         "time_steps": None,

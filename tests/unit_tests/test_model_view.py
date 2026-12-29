@@ -56,6 +56,7 @@ def _builder(**registries) -> ModelBuilder:
     context: dict[str, Any] = {
         "model_schema": SimpleNamespace(config="config"),
         "input_data": "input_data",
+        "horizon_state": None,
         "unit_converter": None,
         "network_topology": None,
         "time_steps": "time_steps",

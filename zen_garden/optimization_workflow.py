@@ -21,6 +21,7 @@ from zen_garden.input.scenario_dict import ScenarioDict
 from zen_garden.input.time_series_aggregation import TimeSeriesAggregation
 from zen_garden.input.unit_converter import UnitConverter
 from zen_garden.model.element_factory import ElementFactory
+from zen_garden.model.horizon_state import HorizonState
 from zen_garden.model.optimization_model import OptimizationModel
 from zen_garden.model.schema import ModelSchema
 from zen_garden.model.time_steps import TimeStepsDicts
@@ -45,7 +46,7 @@ class OptimizationWorkflow:
     service_container: ServiceContainer
     dataset_path_resolver: DatasetPathResolver
     scenario_dict: ScenarioDict
-    input_data: LoadedInputData
+    loaded_input_data: LoadedInputData
     unit_converter: UnitConverter
     input_data_checks: InputDataChecks
 
@@ -124,8 +125,8 @@ class OptimizationWorkflow:
 
         # Register service: loaded_input_data; instance: an empty container that the
         # elements fill.
-        self.input_data = LoadedInputData()
-        self.service_container.register("loaded_input_data", self.input_data)
+        self.loaded_input_data = LoadedInputData()
+        self.service_container.register("loaded_input_data", self.loaded_input_data)
 
         # Initialize the global schema before creating any elements.
         energy_system_folder_path = Path(
@@ -164,7 +165,7 @@ class OptimizationWorkflow:
         self.service_container.build(ElementFactory).register_elements()
 
         # check if all elements from the scenario_dict are in the model
-        self.scenario_dict.check_if_all_elements_in_model(self.input_data)
+        self.scenario_dict.check_if_all_elements_in_model(self.loaded_input_data)
 
     def _load_parameters(self) -> None:
         """Load every input parameter and validate the input units."""
@@ -177,7 +178,9 @@ class OptimizationWorkflow:
         data_loading_service.load_parameters()
 
         # conduct consistency checks of input units
-        self.unit_converter.consistency_checks_input_units(self.config, self.input_data)
+        self.unit_converter.consistency_checks_input_units(
+            self.config, self.loaded_input_data
+        )
 
     @workflow_step(
         order=7,
@@ -200,14 +203,21 @@ class OptimizationWorkflow:
             self.model_schema.sequence_time_steps_yearly
         )
 
-        # Injected services: model_schema, loaded_input_data, time_steps,
-        # attribute_data_loader; explicit arguments: none.
-        # Register the resulting service as time_series_aggregation.
-        self.service_container.build_and_register(
-            "time_series_aggregation", TimeSeriesAggregation
-        )
+        # Injected services: model_schema, time_steps, attribute_data_loader;
+        # explicit arguments: none.
+        aggregation = self.service_container.build(TimeSeriesAggregation)
         # Register service: input_data; instance: the data the model is built from.
-        self.service_container.register("input_data", self.input_data)
+        self.service_container.register(
+            "input_data", aggregation.aggregate(self.loaded_input_data)
+        )
+        # Register service: horizon_state; instance: the values that change between
+        # the steps of a rolling horizon.
+        self.service_container.register(
+            "horizon_state",
+            HorizonState.initial(
+                self.loaded_input_data, self.config.system.interval_between_years
+            ),
+        )
 
     @property
     def config(self):
@@ -241,8 +251,8 @@ class OptimizationWorkflow:
         # iterate through horizon steps
         for step in steps_horizon_keys:
             # Injected services: service_container, model_schema, input_data,
-            # unit_converter, scenario_dict, time_steps; explicit arguments:
-            # optimized_time_steps and steps_horizon.
+            # horizon_state, unit_converter, scenario_dict, time_steps; explicit
+            # arguments: optimized_time_steps and steps_horizon.
             optimization_step = self.service_container.build(
                 OptimizationStep,
                 optimized_time_steps=optimized_time_steps,

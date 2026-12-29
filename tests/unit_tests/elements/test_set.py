@@ -141,6 +141,7 @@ def make_builder(registry: SetRegistry, declarations) -> ModelBuilder:
     context: dict[str, Any] = {
         "model_schema": model_schema,
         "input_data": None,
+        "horizon_state": None,
         "unit_converter": None,
         "network_topology": None,
         "time_steps": None,

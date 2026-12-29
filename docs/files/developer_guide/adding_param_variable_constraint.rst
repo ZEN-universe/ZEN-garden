@@ -97,8 +97,8 @@ A domain set declares:
 - ``subset_of``: an optional parent domain whose relations can be reused.
 - ``get_data(cls, builder)``: a classmethod that returns the members of the set
   as a one-dimensional iterable. ``builder`` gives ``model_schema``,
-  ``network_topology``, ``input_data``, ``time_steps``, the set registry
-  ``optimization_model.sets`` and ``owner_of(cls)``, the element type that the
+  ``network_topology``, ``input_data``, ``horizon_state``, ``time_steps``, the
+  set registry ``optimization_model.sets`` and ``owner_of(cls)``, the element type that the
   set belongs to.
 
 A relation set declares ``name``, ``doc``, ``dimensions``, and

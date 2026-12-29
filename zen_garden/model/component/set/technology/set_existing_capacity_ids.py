@@ -15,7 +15,7 @@ class SetExistingCapacityIds(GenericDomainSet):
         return list(
             dict.fromkeys(
                 identifier
-                for identifiers in builder.input_data.existing_capacity_ids.values()
+                for identifiers in builder.horizon_state.existing_capacity_ids.values()
                 for identifier in identifiers
             )
         )

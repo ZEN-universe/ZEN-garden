@@ -42,6 +42,7 @@ Model construction
     zen_garden.model.builder
     zen_garden.model.model_view
     zen_garden.model.lazy_build
+    zen_garden.model.horizon_state
     zen_garden.model.element_factory
 
 

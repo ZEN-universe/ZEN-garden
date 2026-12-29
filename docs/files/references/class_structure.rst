@@ -65,6 +65,7 @@ subclass are listed on it above; the rest are inherited unchanged from
            +optimization_model
            +model_schema
            +input_data
+           +horizon_state
            +unit_converter
            +network_topology
            +time_steps
@@ -83,10 +84,14 @@ subclass are listed on it above; the rest are inherited unchanged from
            +reads
        }
        class OptimizationModel
-       class LoadedInputData {
+       class PreparedInputData {
            +elements
-           +values time_series units
+           +values units
            +elements_of(element_type)
+       }
+       class HorizonState {
+           +values
+           +existing_capacity_ids
        }
        class UnitConverter
        class ModelSchema {
@@ -107,7 +112,8 @@ subclass are listed on it above; the rest are inherited unchanged from
        ModelBuilder --> OptimizationModel : builds into
        ModelBuilder --> ModelSchema
        ModelSchema *-- ComponentRegistry
-       ModelBuilder --> LoadedInputData
+       ModelBuilder --> PreparedInputData
+       ModelBuilder --> HorizonState
        ModelBuilder --> UnitConverter
        ModelBuilder --> NetworkTopology
        ModelBuilder --> TimeStepsDicts
@@ -126,6 +132,28 @@ built on that first read (``LazyBuilder``).
 The ``ComponentRegistry`` of a schema also stores the element type each component
 belongs to (its *owner*). It decides from which input folders a parameter is
 read, and whether a component is built if no such element is configured.
+
+
+.. mermaid::
+   :zoom:
+
+   ---
+   title: Data Flow
+   ---
+   flowchart LR
+       files[(Input files)] --> loaded[LoadedInputData]
+       loaded -->|TimeSeriesAggregation.aggregate| prepared[PreparedInputData]
+       loaded -->|HorizonState.initial| state[HorizonState]
+       prepared --> step[OptimizationStep]
+       state --> step
+       step -->|after each step of a rolling horizon| state
+
+The input data flows in one direction. ``LoadedInputData`` has the parameters as
+read from the dataset, with time series in full resolution. The time series
+aggregation turns it into ``PreparedInputData``, from which every step builds its
+model. Only the existing capacity, its capital costs and remaining lifetime, past
+investments and past emissions change between the steps of a rolling horizon.
+These parameters are in ``HorizonState`` instead of ``PreparedInputData``.
 
 
 .. mermaid::
